@@ -1,0 +1,4 @@
+Faker
+psycopg[binary]
+pymongo
+python-dotenv
