@@ -1,0 +1,12 @@
+﻿              List of relations
+ Schema |      Name      | Type  |   Owner    
+--------+----------------+-------+------------
+ public | driver         | table | tvde_admin
+ public | driver_vehicle | table | tvde_admin
+ public | passenger      | table | tvde_admin
+ public | payment        | table | tvde_admin
+ public | rating         | table | tvde_admin
+ public | trip           | table | tvde_admin
+ public | vehicle        | table | tvde_admin
+(7 rows)
+
