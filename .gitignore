@@ -1,4 +1,25 @@
+# Credentials
+.env
+.env.*
+!.env.example
+
+# Python
 .venv/
+venv/
 __pycache__/
 *.pyc
-.env
+
+# Database backups
+*.dump
+backups/
+
+# IDE
+.vscode/
+.idea/
+
+# Logs
+*.log
+
+# Operating system
+.DS_Store
+Thumbs.db
