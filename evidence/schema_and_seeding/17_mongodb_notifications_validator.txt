@@ -1,0 +1,121 @@
+tvde_operations> printjson(
+|     db.getCollectionInfos({
+|         name: "notifications"
+|     })[0].options
+| )
+{
+  validator: {
+    '$and': [
+      {
+        '$jsonSchema': {
+          bsonType: 'object',
+          required: [
+            'recipient_type',
+            'recipient_id',
+            'type',
+            'message',
+            'status',
+            'created_at'
+          ],
+          properties: {
+            recipient_type: {
+              enum: [
+                'PASSENGER',
+                'DRIVER'
+              ]
+            },
+            recipient_id: {
+              bsonType: [
+                'int',
+                'long'
+              ]
+            },
+            type: {
+              bsonType: 'string'
+            },
+            message: {
+              bsonType: 'string'
+            },
+            related_trip_id: {
+              bsonType: [
+                'int',
+                'long',
+                'null'
+              ]
+            },
+            status: {
+              enum: [
+                'UNREAD',
+                'READ'
+              ]
+            },
+            created_at: {
+              bsonType: 'date'
+            },
+            read_at: {
+              bsonType: [
+                'date',
+                'null'
+              ]
+            }
+          }
+        }
+      },
+      {
+        '$expr': {
+          '$or': [
+            {
+              '$and': [
+                {
+                  '$eq': [
+                    '$status',
+                    'UNREAD'
+                  ]
+                },
+                {
+                  '$eq': [
+                    {
+                      '$ifNull': [
+                        '$read_at',
+                        null
+                      ]
+                    },
+                    null
+                  ]
+                }
+              ]
+            },
+            {
+              '$and': [
+                {
+                  '$eq': [
+                    '$status',
+                    'READ'
+                  ]
+                },
+                {
+                  '$eq': [
+                    {
+                      '$type': '$read_at'
+                    },
+                    'date'
+                  ]
+                },
+                {
+                  '$gte': [
+                    '$read_at',
+                    '$created_at'
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    ]
+  },
+  validationLevel: 'strict',
+  validationAction: 'error'
+}
+
+tvde_operations> 

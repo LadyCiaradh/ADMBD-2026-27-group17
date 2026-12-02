@@ -1,0 +1,763 @@
+============================================================
+ADMBD 2026/2027 - GROUP 17
+Ride-Hailing Platform (TVDE)
+Iteration 2 - MongoDB Integrity Tests
+============================================================
+
+1. TEST ENVIRONMENT
+------------------------------------------------------------
+Database Management System: MongoDB 8.0
+Container: tvde_mongodb
+Database: tvde_operations
+Database user: tvde_admin
+Deployment environment: Docker Desktop
+Deployment architecture: Standalone instance
+
+Collection schema script:
+database/mongodb/01_collections.js
+
+Additional validation script:
+database/mongodb/02_validation.js
+
+Collections under test:
+
+- driver_locations
+- trip_events
+- notifications
+
+2. TEST OBJECTIVE
+------------------------------------------------------------
+The purpose of these tests is to validate the MongoDB
+document schemas and additional integrity rules
+implemented for the operational component of the
+Ride-Hailing Platform.
+
+The tests cover:
+
+- Mandatory document fields.
+- BSON data type validation.
+- Allowed enumeration values.
+- Geographic coordinate boundaries.
+- Optional event location validation.
+- Notification status consistency.
+- Temporal integrity.
+- Validation during document insertion and updates.
+- Safe removal of temporary test documents.
+
+All temporary documents were identified using a unique
+test_run_id to ensure that the cleanup process did not
+affect unrelated documents.
+
+Test initialization:
+
+var testRun = new ObjectId()
+
+============================================================
+TEST M01 - Valid driver location
+============================================================
+
+Objective:
+Verify that a driver location document containing all
+mandatory fields and valid geographic coordinates
+can be successfully inserted.
+
+Operation:
+
+```javascript
+db.driver_locations.insertOne({
+    test_run_id: testRun,
+    driver_id: NumberInt(1),
+    location: {
+        type: "Point",
+        coordinates: [-8.629105, 41.157944]
+    },
+    availability: "AVAILABLE",
+    timestamp: new Date()
+})
+```
+
+Expected result:
+The document must be successfully inserted.
+
+Observed result:
+The document was accepted by the collection validator.
+
+Test status: PASS
+
+============================================================
+TEST M02 - Missing mandatory driver identifier
+============================================================
+
+Objective:
+Verify that a driver location document without the
+mandatory driver_id field is rejected.
+
+Operation:
+
+```javascript
+db.driver_locations.insertOne({
+    test_run_id: testRun,
+    location: {
+        type: "Point",
+        coordinates: [-8.629105, 41.157944]
+    },
+    availability: "AVAILABLE",
+    timestamp: new Date()
+})
+```
+
+Expected result:
+The insertion must be rejected because the mandatory
+driver_id field is missing.
+
+Observed result:
+The document was successfully rejected.
+
+Expected error:
+MongoServerError: Document failed validation
+
+Test status: PASS
+
+============================================================
+TEST M03 - Invalid driver availability
+============================================================
+
+Objective:
+Verify that only the defined availability states
+are accepted.
+
+Allowed values:
+
+AVAILABLE
+BUSY
+OFFLINE
+
+Operation:
+
+```javascript
+db.driver_locations.insertOne({
+    test_run_id: testRun,
+    driver_id: NumberInt(1),
+    location: {
+        type: "Point",
+        coordinates: [-8.629105, 41.157944]
+    },
+    availability: "UNKNOWN",
+    timestamp: new Date()
+})
+```
+
+Expected result:
+The insertion must be rejected because UNKNOWN is
+not an allowed availability value.
+
+Observed result:
+The invalid availability value was rejected.
+
+Expected error:
+MongoServerError: Document failed validation
+
+Test status: PASS
+
+============================================================
+TEST M04 - Invalid longitude
+============================================================
+
+Objective:
+Verify that longitude values outside the geographic
+range of -180 to 180 are rejected.
+
+Operation:
+
+```javascript
+db.driver_locations.insertOne({
+    test_run_id: testRun,
+    driver_id: NumberInt(1),
+    location: {
+        type: "Point",
+        coordinates: [200, 41.157944]
+    },
+    availability: "AVAILABLE",
+    timestamp: new Date()
+})
+```
+
+Expected result:
+The insertion must be rejected because the longitude
+exceeds the maximum permitted value.
+
+Observed result:
+The geographic validation rule rejected the document.
+
+Expected error:
+MongoServerError: Document failed validation
+
+Test status: PASS
+
+============================================================
+TEST M05 - Invalid latitude
+============================================================
+
+Objective:
+Verify that latitude values outside the geographic
+range of -90 to 90 are rejected.
+
+Operation:
+
+```javascript
+db.driver_locations.insertOne({
+    test_run_id: testRun,
+    driver_id: NumberInt(1),
+    location: {
+        type: "Point",
+        coordinates: [-8.629105, 95]
+    },
+    availability: "AVAILABLE",
+    timestamp: new Date()
+})
+```
+
+Expected result:
+The insertion must be rejected because the latitude
+exceeds the maximum permitted value.
+
+Observed result:
+The geographic validation rule rejected the document.
+
+Expected error:
+MongoServerError: Document failed validation
+
+Test status: PASS
+
+============================================================
+TEST M06 - Invalid timestamp data type
+============================================================
+
+Objective:
+Verify that the timestamp field must contain a BSON
+Date rather than a string.
+
+Operation:
+
+```javascript
+db.driver_locations.insertOne({
+    test_run_id: testRun,
+    driver_id: NumberInt(1),
+    location: {
+        type: "Point",
+        coordinates: [-8.629105, 41.157944]
+    },
+    availability: "AVAILABLE",
+    timestamp: "2026-10-01"
+})
+```
+
+Expected result:
+The insertion must be rejected because timestamp
+contains an invalid BSON data type.
+
+Observed result:
+The document was rejected by the JSON Schema validator.
+
+Expected error:
+MongoServerError: Document failed validation
+
+Test status: PASS
+
+============================================================
+TEST M07 - Valid trip event
+============================================================
+
+Objective:
+Verify that an operational trip event containing
+valid mandatory fields, location and metadata
+can be inserted.
+
+Operation:
+
+```javascript
+db.trip_events.insertOne({
+    test_run_id: testRun,
+    trip_id: NumberInt(1),
+    event_type: "DRIVER_ASSIGNED",
+    timestamp: new Date(),
+    location: {
+        type: "Point",
+        coordinates: [-8.629105, 41.157944]
+    },
+    metadata: {
+        driver_id: NumberInt(1),
+        vehicle_id: NumberInt(1)
+    }
+})
+```
+
+Expected result:
+The trip event must be successfully inserted.
+
+Observed result:
+The document was accepted by the collection validator.
+
+Test status: PASS
+
+============================================================
+TEST M08 - Trip event without optional location
+============================================================
+
+Objective:
+Verify that trip events without geographic information
+are accepted when all mandatory fields are present.
+
+Operation:
+
+```javascript
+db.trip_events.insertOne({
+    test_run_id: testRun,
+    trip_id: NumberInt(1),
+    event_type: "PAYMENT_REGISTERED",
+    timestamp: new Date(),
+    metadata: {
+        amount: 17.50,
+        currency: "EUR"
+    }
+})
+```
+
+Expected result:
+The insertion must be accepted because location is
+an optional field.
+
+Observed result:
+The document was successfully inserted without
+geographic information.
+
+This test demonstrates the flexibility of the
+MongoDB document model.
+
+Test status: PASS
+
+============================================================
+TEST M09 - Trip event with invalid coordinates
+============================================================
+
+Objective:
+Verify that optional trip event locations must comply
+with geographic validation rules when provided.
+
+Operation:
+
+```javascript
+db.trip_events.insertOne({
+    test_run_id: testRun,
+    trip_id: NumberInt(1),
+    event_type: "DRIVER_ASSIGNED",
+    timestamp: new Date(),
+    location: {
+        type: "Point",
+        coordinates: [250, 100]
+    },
+    metadata: {}
+})
+```
+
+Expected result:
+The insertion must be rejected because both
+geographic coordinates exceed their permitted limits.
+
+Observed result:
+The invalid location was successfully rejected.
+
+Expected error:
+MongoServerError: Document failed validation
+
+Test status: PASS
+
+============================================================
+TEST M10 - Valid unread notification
+============================================================
+
+Objective:
+Verify that a notification with status UNREAD and
+no read timestamp can be successfully created.
+
+Operation:
+
+```javascript
+var notificationResult = db.notifications.insertOne({
+    test_run_id: testRun,
+    recipient_type: "PASSENGER",
+    recipient_id: NumberInt(1),
+    type: "DRIVER_ASSIGNED",
+    message: "Your driver is on the way.",
+    related_trip_id: NumberInt(1),
+    status: "UNREAD",
+    created_at: new Date(),
+    read_at: null
+})
+
+var notificationId = notificationResult.insertedId
+```
+
+Expected result:
+The notification must be successfully inserted.
+
+Observed result:
+The document was accepted and its identifier
+was stored for subsequent update tests.
+
+Test status: PASS
+
+============================================================
+TEST M11 - Invalid notification status update
+============================================================
+
+Objective:
+Verify that a notification cannot be marked as READ
+without providing a valid read_at timestamp.
+
+Operation:
+
+```javascript
+db.notifications.updateOne(
+    {
+        _id: notificationId
+    },
+    {
+        $set: {
+            status: "READ"
+        }
+    }
+)
+```
+
+Expected result:
+The update must be rejected because read_at
+remains null.
+
+Observed result:
+The update was rejected by the additional
+notification validation rule.
+
+Expected error:
+MongoServerError: Document failed validation
+
+This test demonstrates that document validation
+is enforced during update operations as well as
+insert operations.
+
+Test status: PASS
+
+============================================================
+TEST M12 - Valid notification status update
+============================================================
+
+Objective:
+Verify that a notification can be marked as READ
+when a valid read timestamp is provided.
+
+Operation:
+
+```javascript
+db.notifications.updateOne(
+    {
+        _id: notificationId
+    },
+    {
+        $set: {
+            status: "READ",
+            read_at: new Date()
+        }
+    }
+)
+```
+
+Verification:
+
+```javascript
+db.notifications.findOne({
+    _id: notificationId
+})
+```
+
+Expected result:
+The update must be accepted.
+The notification status must become READ.
+The read_at field must contain a valid timestamp.
+
+Observed result:
+The document was successfully updated.
+The notification status became READ and the
+read timestamp was correctly recorded.
+
+Test status: PASS
+
+============================================================
+TEST M13 - Invalid notification temporal sequence
+============================================================
+
+Objective:
+Verify that a notification cannot be read before
+its creation timestamp.
+
+Operation:
+
+```javascript
+db.notifications.insertOne({
+    test_run_id: testRun,
+    recipient_type: "DRIVER",
+    recipient_id: NumberInt(1),
+    type: "TRIP_REQUESTED",
+    message: "New trip request.",
+    related_trip_id: NumberInt(1),
+    status: "READ",
+    created_at: ISODate("2026-10-01T10:00:00Z"),
+    read_at: ISODate("2026-10-01T09:00:00Z")
+})
+```
+
+Expected result:
+The insertion must be rejected because read_at
+is earlier than created_at.
+
+Observed result:
+The temporal validation rule rejected the document.
+
+Expected error:
+MongoServerError: Document failed validation
+
+Test status: PASS
+
+============================================================
+TEST M14 - Unread notification with read timestamp
+============================================================
+
+Objective:
+Verify that a notification with status UNREAD
+cannot contain a read timestamp.
+
+Operation:
+
+```javascript
+db.notifications.insertOne({
+    test_run_id: testRun,
+    recipient_type: "PASSENGER",
+    recipient_id: NumberInt(1),
+    type: "TRIP_COMPLETED",
+    message: "Your trip has been completed.",
+    status: "UNREAD",
+    created_at: ISODate("2026-10-01T10:00:00Z"),
+    read_at: ISODate("2026-10-01T10:05:00Z")
+})
+```
+
+Expected result:
+The insertion must be rejected because the notification
+status is inconsistent with its read timestamp.
+
+Observed result:
+The inconsistent document was successfully rejected.
+
+Expected error:
+MongoServerError: Document failed validation
+
+Test status: PASS
+
+============================================================
+TEST M15 - Temporary test document cleanup
+============================================================
+
+Objective:
+Verify that temporary test documents can be removed
+without deleting the collections, validation rules
+or unrelated documents.
+
+Pre-cleanup verification:
+
+```javascript
+db.driver_locations.countDocuments({
+    test_run_id: testRun
+})
+
+db.trip_events.countDocuments({
+    test_run_id: testRun
+})
+
+db.notifications.countDocuments({
+    test_run_id: testRun
+})
+```
+
+Expected temporary document counts:
+
+driver_locations: 1
+trip_events:      2
+notifications:    1
+
+Total temporary documents: 4
+
+Cleanup operations:
+
+```javascript
+db.driver_locations.deleteMany({
+    test_run_id: testRun
+})
+
+db.trip_events.deleteMany({
+    test_run_id: testRun
+})
+
+db.notifications.deleteMany({
+    test_run_id: testRun
+})
+```
+
+Expected deleted document counts:
+
+driver_locations: 1
+trip_events:      2
+notifications:    1
+
+Post-cleanup verification:
+
+```javascript
+printjson({
+    driver_locations: db.driver_locations.countDocuments({
+        test_run_id: testRun
+    }),
+    trip_events: db.trip_events.countDocuments({
+        test_run_id: testRun
+    }),
+    notifications: db.notifications.countDocuments({
+        test_run_id: testRun
+    })
+})
+```
+
+Expected result:
+
+```javascript
+{
+    driver_locations: 0,
+    trip_events: 0,
+    notifications: 0
+}
+```
+
+Observed result:
+All four temporary documents were successfully removed.
+
+No temporary documents remained in the collections.
+The collections and their validation rules remained
+available for subsequent data seeding operations.
+
+Test status: PASS
+
+============================================================
+3. TEST RESULTS SUMMARY
+============================================================
+
+M01 | Valid driver location              | PASS
+M02 | Missing mandatory driver ID       | PASS
+M03 | Invalid availability               | PASS
+M04 | Invalid longitude                  | PASS
+M05 | Invalid latitude                   | PASS
+M06 | Invalid timestamp data type        | PASS
+M07 | Valid trip event                   | PASS
+M08 | Trip event without location        | PASS
+M09 | Invalid trip event coordinates     | PASS
+M10 | Valid unread notification          | PASS
+M11 | READ notification without read_at  | PASS
+M12 | Valid notification update          | PASS
+M13 | Invalid temporal sequence          | PASS
+M14 | UNREAD notification with read_at    | PASS
+M15 | Temporary document cleanup         | PASS
+
+Total tests executed: 15
+Tests passed:         15
+Tests failed:          0
+Success rate:        100%
+
+============================================================
+4. VALIDATION MECHANISMS
+============================================================
+
+The following MongoDB validation mechanisms were tested:
+
+- JSON Schema validation ($jsonSchema).
+- Mandatory document attributes (required).
+- BSON data type validation (bsonType).
+- Enumeration constraints (enum).
+- Geographic coordinate validation.
+- Expression-based validation ($expr).
+- Conditional validation ($cond).
+- Logical operators ($and and $or).
+- Temporal comparisons between document fields.
+- Strict document validation.
+- Error-based rejection of invalid documents.
+- Validation of insert and update operations.
+
+============================================================
+5. LIMITATIONS
+============================================================
+
+MongoDB document validation guarantees compliance with
+the implemented collection-level validation rules.
+
+However, MongoDB does not provide native foreign-key
+constraints referencing PostgreSQL tables.
+
+The following cross-database references require
+additional application-level validation:
+
+- driver_locations.driver_id
+- trip_events.trip_id
+- notifications.recipient_id
+- notifications.related_trip_id
+
+The identifiers used during these document validation
+tests were synthetic and were not intended to
+demonstrate cross-database referential integrity.
+
+Cross-database consistency will be addressed during
+the data seeding and validation stages through the
+Python application scripts.
+
+Furthermore, the current MongoDB deployment is a
+standalone instance. Temporary test documents were
+therefore removed through targeted delete operations
+rather than multidocument transaction rollback.
+
+============================================================
+6. CONCLUSION
+============================================================
+
+All fifteen MongoDB integrity tests produced the
+expected results.
+
+The implemented JSON Schema validators and additional
+expression-based validation rules successfully
+enforced the tested document integrity requirements.
+
+Valid operational documents were accepted, while
+documents containing missing mandatory fields,
+invalid data types, unsupported enumeration values,
+invalid geographic coordinates or inconsistent
+notification timestamps were rejected.
+
+The tests also demonstrated that validation rules
+are enforced during both document insertion and
+update operations.
+
+The temporary test documents were successfully
+removed without affecting the implemented collection
+schemas and validation mechanisms.
+
+The MongoDB operational database is ready for the
+next implementation stage: synthetic data generation
+and cross-database consistency validation.
+
+Overall result: PASSED
+
+============================================================
+END OF MONGODB INTEGRITY TEST REPORT
+============================================================

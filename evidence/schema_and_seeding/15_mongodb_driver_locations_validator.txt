@@ -1,0 +1,145 @@
+tvde_operations> printjson(
+|     db.getCollectionInfos({
+|         name: "driver_locations"
+|     })[0].options
+| )
+{
+  validator: {
+    '$and': [
+      {
+        '$jsonSchema': {
+          bsonType: 'object',
+          required: [
+            'driver_id',
+            'location',
+            'availability',
+            'timestamp'
+          ],
+          properties: {
+            driver_id: {
+              bsonType: [
+                'int',
+                'long'
+              ]
+            },
+            location: {
+              bsonType: 'object',
+              required: [
+                'type',
+                'coordinates'
+              ],
+              properties: {
+                type: {
+                  enum: [
+                    'Point'
+                  ]
+                },
+                coordinates: {
+                  bsonType: 'array',
+                  minItems: 2,
+                  maxItems: 2,
+                  items: {
+                    bsonType: [
+                      'double',
+                      'int',
+                      'long'
+                    ]
+                  }
+                }
+              }
+            },
+            availability: {
+              enum: [
+                'AVAILABLE',
+                'BUSY',
+                'OFFLINE'
+              ]
+            },
+            timestamp: {
+              bsonType: 'date'
+            }
+          }
+        }
+      },
+      {
+        '$expr': {
+          '$cond': [
+            {
+              '$isArray': '$location.coordinates'
+            },
+            {
+              '$cond': [
+                {
+                  '$eq': [
+                    {
+                      '$size': '$location.coordinates'
+                    },
+                    2
+                  ]
+                },
+                {
+                  '$let': {
+                    vars: {
+                      longitude: {
+                        '$arrayElemAt': [
+                          '$location.coordinates',
+                          0
+                        ]
+                      },
+                      latitude: {
+                        '$arrayElemAt': [
+                          '$location.coordinates',
+                          1
+                        ]
+                      }
+                    },
+                    in: {
+                      '$and': [
+                        {
+                          '$isNumber': '$$longitude'
+                        },
+                        {
+                          '$isNumber': '$$latitude'
+                        },
+                        {
+                          '$gte': [
+                            '$$longitude',
+                            -180
+                          ]
+                        },
+                        {
+                          '$lte': [
+                            '$$longitude',
+                            180
+                          ]
+                        },
+                        {
+                          '$gte': [
+                            '$$latitude',
+                            -90
+                          ]
+                        },
+                        {
+                          '$lte': [
+                            '$$latitude',
+                            90
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                },
+                false
+              ]
+            },
+            false
+          ]
+        }
+      }
+    ]
+  },
+  validationLevel: 'strict',
+  validationAction: 'error'
+}
+
+tvde_operations> 

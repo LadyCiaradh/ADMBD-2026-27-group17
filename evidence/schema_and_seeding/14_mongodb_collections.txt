@@ -1,0 +1,6 @@
+tvde_operations> printjson(db.getCollectionNames().sort())
+[
+  'driver_locations',
+  'notifications',
+  'trip_events'
+]

@@ -1,0 +1,149 @@
+tvde_operations> printjson(
+|     db.getCollectionInfos({
+|         name: "trip_events"
+|     })[0].options
+| )
+{
+  validator: {
+    '$and': [
+      {
+        '$jsonSchema': {
+          bsonType: 'object',
+          required: [
+            'trip_id',
+            'event_type',
+            'timestamp'
+          ],
+          properties: {
+            trip_id: {
+              bsonType: [
+                'int',
+                'long'
+              ]
+            },
+            event_type: {
+              bsonType: 'string'
+            },
+            timestamp: {
+              bsonType: 'date'
+            },
+            location: {
+              bsonType: [
+                'object',
+                'null'
+              ]
+            },
+            metadata: {
+              bsonType: 'object'
+            }
+          }
+        }
+      },
+      {
+        '$expr': {
+          '$cond': [
+            {
+              '$eq': [
+                {
+                  '$ifNull': [
+                    '$location',
+                    null
+                  ]
+                },
+                null
+              ]
+            },
+            true,
+            {
+              '$and': [
+                {
+                  '$eq': [
+                    '$location.type',
+                    'Point'
+                  ]
+                },
+                {
+                  '$cond': [
+                    {
+                      '$isArray': '$location.coordinates'
+                    },
+                    {
+                      '$cond': [
+                        {
+                          '$eq': [
+                            {
+                              '$size': '$location.coordinates'
+                            },
+                            2
+                          ]
+                        },
+                        {
+                          '$let': {
+                            vars: {
+                              longitude: {
+                                '$arrayElemAt': [
+                                  '$location.coordinates',
+                                  0
+                                ]
+                              },
+                              latitude: {
+                                '$arrayElemAt': [
+                                  '$location.coordinates',
+                                  1
+                                ]
+                              }
+                            },
+                            in: {
+                              '$and': [
+                                {
+                                  '$isNumber': '$$longitude'
+                                },
+                                {
+                                  '$isNumber': '$$latitude'
+                                },
+                                {
+                                  '$gte': [
+                                    '$$longitude',
+                                    -180
+                                  ]
+                                },
+                                {
+                                  '$lte': [
+                                    '$$longitude',
+                                    180
+                                  ]
+                                },
+                                {
+                                  '$gte': [
+                                    '$$latitude',
+                                    -90
+                                  ]
+                                },
+                                {
+                                  '$lte': [
+                                    '$$latitude',
+                                    90
+                                  ]
+                                }
+                              ]
+                            }
+                          }
+                        },
+                        false
+                      ]
+                    },
+                    false
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    ]
+  },
+  validationLevel: 'strict',
+  validationAction: 'error'
+}
+
+tvde_operations> 
