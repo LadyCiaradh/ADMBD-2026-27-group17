@@ -1,0 +1,19 @@
+test> use tvde_operations
+switched to db tvde_operations
+tvde_operations> printjson({
+|     driver_locations:
+|         db.driver_locations.countDocuments({}),
+| 
+|     trip_events:
+|         db.trip_events.countDocuments({}),
+| 
+|     notifications:
+|         db.notifications.countDocuments({})
+| })
+{
+  driver_locations: 40000,
+  trip_events: 53350,
+  notifications: 18300
+}
+
+tvde_operations> 

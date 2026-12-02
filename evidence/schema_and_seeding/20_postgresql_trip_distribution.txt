@@ -1,0 +1,10 @@
+﻿     status      | total 
+-----------------+-------
+ COMPLETED       |  8300
+ CANCELLED       |  1200
+ REQUESTED       |   200
+ IN_PROGRESS     |   150
+ DRIVER_ASSIGNED |   100
+ DRIVER_ARRIVING |    50
+(6 rows)
+

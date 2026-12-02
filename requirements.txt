@@ -1,4 +1,7 @@
-Faker
-psycopg[binary]
-pymongo
-python-dotenv
+dnspython==2.9.2
+Faker==40.63.0
+psycopg==3.3.9
+psycopg-binary==3.3.9
+pymongo==4.20.2
+python-dotenv==1.2.4
+tzdata==2026.6

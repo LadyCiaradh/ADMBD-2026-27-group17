@@ -1,0 +1,11 @@
+﻿   table_name   | count 
+----------------+-------
+ passenger      |  2000
+ driver         |   300
+ vehicle        |   300
+ driver_vehicle |   300
+ trip           | 10000
+ payment        |  8300
+ rating         | 12375
+(7 rows)
+

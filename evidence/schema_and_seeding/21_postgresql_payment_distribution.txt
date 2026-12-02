@@ -1,0 +1,20 @@
+﻿ method |  status  | total 
+--------+----------+-------
+ CARD   | FAILED   |   125
+ CARD   | PAID     |  3786
+ CARD   | PENDING  |   118
+ CARD   | REFUNDED |    77
+ CASH   | FAILED   |    28
+ CASH   | PAID     |   803
+ CASH   | PENDING  |    21
+ CASH   | REFUNDED |    14
+ MBWAY  | FAILED   |    79
+ MBWAY  | PAID     |  2319
+ MBWAY  | PENDING  |    75
+ MBWAY  | REFUNDED |    41
+ PAYPAL | FAILED   |    30
+ PAYPAL | PAID     |   744
+ PAYPAL | PENDING  |    26
+ PAYPAL | REFUNDED |    14
+(16 rows)
+

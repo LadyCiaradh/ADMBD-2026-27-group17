@@ -1,0 +1,10 @@
+tvde_operations> db.notifications.aggregate([
+|     {
+|         $group: {
+|             _id: "$status",
+|             total: { $sum: 1 }
+|         }
+|     }
+| ])
+[ { _id: 'UNREAD', total: 3922 }, { _id: 'READ', total: 14378 } ]
+tvde_operations> 
