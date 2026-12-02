@@ -1,0 +1,10 @@
+﻿         trigger_name          | table_name 
+-------------------------------+------------
+ trg_passenger_updated_at      | passenger
+ trg_driver_updated_at         | driver
+ trg_protect_trip_participants | trip
+ trg_validate_driver_vehicle   | trip
+ trg_validate_trip_status      | trip
+ trg_validate_rating_trip      | rating
+(6 rows)
+

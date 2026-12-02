@@ -1,0 +1,397 @@
+============================================================
+ADMBD 2026/2027 - GROUP 17
+Ride-Hailing Platform (TVDE)
+Iteration 2 - PostgreSQL Integrity Tests
+============================================================
+
+1. TEST ENVIRONMENT
+------------------------------------------------------------
+Database Management System: PostgreSQL 17
+Container: tvde_postgres
+Database: tvde
+Database user: tvde_admin
+Deployment environment: Docker Desktop
+Schema script: database/postgresql/01_schema.sql
+Constraints script: database/postgresql/02_constraints.sql
+
+2. TEST OBJECTIVE
+------------------------------------------------------------
+The purpose of these tests is to validate the integrity
+constraints, triggers, business rules and transactional
+mechanisms implemented in the PostgreSQL database.
+
+Temporary records were created within a transaction to
+perform the tests without permanently modifying the database.
+
+SAVEPOINT and ROLLBACK TO SAVEPOINT were used to recover
+the transaction after intentionally rejected operations.
+
+============================================================
+TEST T01 - Rating a non-completed trip
+============================================================
+
+Objective:
+Verify that ratings cannot be submitted for trips that
+have not been completed.
+
+Operation:
+
+INSERT INTO rating (
+    trip_id,
+    rater_type,
+    score,
+    comment
+)
+VALUES (
+    :trip_id,
+    'PASSENGER',
+    5,
+    'Test rating'
+);
+
+Expected result:
+The insertion must be rejected because the trip status
+is REQUESTED.
+
+Observed result:
+The insertion was rejected by the
+trg_validate_rating_trip trigger.
+
+Expected error:
+Ratings are only allowed for completed trips
+
+Test status: PASS
+
+============================================================
+TEST T02 - Invalid trip status transition
+============================================================
+
+Objective:
+Verify that a trip cannot transition directly from
+REQUESTED to COMPLETED.
+
+Operation:
+
+UPDATE trip
+SET status = 'COMPLETED'
+WHERE trip_id = :trip_id;
+
+Expected result:
+The status transition must be rejected.
+
+Observed result:
+The invalid transition was successfully rejected.
+
+Expected error:
+Invalid trip status transition: REQUESTED -> COMPLETED
+
+Test status: PASS
+
+============================================================
+TEST T03 - Unauthorized driver-vehicle assignment
+============================================================
+
+Objective:
+Verify that a driver cannot accept a trip using a vehicle
+without a valid driver-vehicle association.
+
+Operation:
+
+SELECT assign_trip(
+    :trip_id,
+    :driver_id,
+    :unauthorized_vehicle_id
+);
+
+Expected result:
+The assignment must be rejected.
+
+Observed result:
+The validate_driver_vehicle function prevented the
+unauthorized assignment.
+
+Test status: PASS
+
+============================================================
+TEST T04 - Valid trip assignment
+============================================================
+
+Objective:
+Verify that a trip can be assigned to a driver using
+an authorized vehicle.
+
+Operation:
+
+SELECT assign_trip(
+    :trip_id,
+    :driver_id,
+    :vehicle_id
+);
+
+Expected result:
+assign_trip = TRUE
+
+Observed result:
+The function returned TRUE.
+The trip status changed to DRIVER_ASSIGNED.
+The driver and vehicle were successfully assigned.
+
+Test status: PASS
+
+============================================================
+TEST T05 - Repeated trip assignment
+============================================================
+
+Objective:
+Verify that an already assigned trip cannot be accepted
+again through the assign_trip function.
+
+Operation:
+
+SELECT assign_trip(
+    :trip_id,
+    :driver_id,
+    :vehicle_id
+);
+
+Expected result:
+assign_trip = FALSE
+
+Observed result:
+The function returned FALSE.
+The existing assignment was preserved.
+
+Test status: PASS
+
+Note:
+This test validates repeated assignment prevention.
+A separate concurrent-session test is required to
+demonstrate simultaneous assignment attempts.
+
+============================================================
+TEST T06 - Valid trip lifecycle
+============================================================
+
+Objective:
+Verify that valid trip status transitions are accepted
+and that the corresponding timestamps are recorded.
+
+Operations:
+
+UPDATE trip
+SET status = 'DRIVER_ARRIVING'
+WHERE trip_id = :trip_id;
+
+UPDATE trip
+SET
+    status = 'IN_PROGRESS',
+    started_at = clock_timestamp()
+WHERE trip_id = :trip_id;
+
+UPDATE trip
+SET
+    status = 'COMPLETED',
+    completed_at = clock_timestamp(),
+    final_price = 17.50
+WHERE trip_id = :trip_id;
+
+Expected lifecycle:
+
+REQUESTED
+    -> DRIVER_ASSIGNED
+    -> DRIVER_ARRIVING
+    -> IN_PROGRESS
+    -> COMPLETED
+
+Expected result:
+All valid transitions must be accepted.
+
+Observed result:
+All lifecycle transitions were successfully executed.
+The final trip status was COMPLETED.
+The required timestamps and final price were recorded.
+
+Test status: PASS
+
+============================================================
+TEST T07 - Ratings for a completed trip
+============================================================
+
+Objective:
+Verify that both passengers and drivers can submit
+ratings after a trip has been completed.
+
+Operations:
+
+INSERT INTO rating (
+    trip_id,
+    rater_type,
+    score,
+    comment
+)
+VALUES (
+    :trip_id,
+    'PASSENGER',
+    5,
+    'Excellent service'
+);
+
+INSERT INTO rating (
+    trip_id,
+    rater_type,
+    score,
+    comment
+)
+VALUES (
+    :trip_id,
+    'DRIVER',
+    4,
+    'Good passenger'
+);
+
+Expected result:
+Both ratings must be successfully inserted.
+
+Observed result:
+The passenger rating was accepted.
+The driver rating was accepted.
+
+Passenger score: 5
+Driver score: 4
+Total ratings for the test trip: 2
+
+Test status: PASS
+
+============================================================
+TEST T08 - Duplicate rating prevention
+============================================================
+
+Objective:
+Verify that the same rater type cannot submit more than
+one rating for the same trip.
+
+Operation:
+
+INSERT INTO rating (
+    trip_id,
+    rater_type,
+    score
+)
+VALUES (
+    :trip_id,
+    'PASSENGER',
+    3
+);
+
+Expected result:
+The insertion must be rejected by the composite
+UNIQUE constraint on (trip_id, rater_type).
+
+Observed result:
+The duplicate rating was successfully rejected.
+
+Expected error:
+Duplicate key value violates unique constraint.
+
+Test status: PASS
+
+============================================================
+TEST T09 - Protection of existing ratings
+============================================================
+
+Objective:
+Verify that a completed trip with existing ratings
+cannot be changed to CANCELLED.
+
+Operation:
+
+UPDATE trip
+SET status = 'CANCELLED'
+WHERE trip_id = :trip_id;
+
+Expected result:
+The operation must be rejected to preserve the
+integrity of existing ratings.
+
+Observed result:
+The operation was rejected.
+The completed trip and its ratings were preserved.
+
+Expected error:
+Cannot invalidate existing trip ratings
+
+Test status: PASS
+
+============================================================
+TEST T10 - Transaction rollback
+============================================================
+
+Objective:
+Verify that temporary test data can be removed by
+rolling back the test transaction.
+
+Operation:
+
+ROLLBACK;
+
+Expected result:
+All changes made during the test transaction must
+be reverted.
+
+Observed result:
+The test transaction was successfully rolled back.
+
+The previously installed tables, constraints,
+functions and triggers remained available.
+
+Test status: PASS
+
+============================================================
+3. TEST RESULTS SUMMARY
+============================================================
+
+T01 | Rating a non-completed trip        | PASS
+T02 | Invalid status transition          | PASS
+T03 | Unauthorized vehicle assignment    | PASS
+T04 | Valid trip assignment              | PASS
+T05 | Repeated trip assignment           | PASS
+T06 | Valid trip lifecycle               | PASS
+T07 | Ratings for a completed trip       | PASS
+T08 | Duplicate rating prevention        | PASS
+T09 | Protection of existing ratings     | PASS
+T10 | Transaction rollback               | PASS
+
+Total tests executed: 10
+Tests passed:         10
+Tests failed:          0
+Success rate:        100%
+
+============================================================
+4. CONCLUSION
+============================================================
+
+All ten integrity tests produced the expected results.
+
+The implemented PostgreSQL constraints, functions and
+triggers successfully enforced the tested business rules
+and prevented invalid database operations.
+
+The tests demonstrated the validation of trip lifecycle
+transitions, driver-vehicle authorization, rating
+eligibility, duplicate rating prevention and repeated
+trip assignment prevention.
+
+Transaction rollback allowed the temporary test
+operations to be reverted without affecting the
+previously implemented database schema.
+
+Further tests are required to independently validate
+simultaneous trip assignment using concurrent database
+sessions, automatic timestamp updates and additional
+temporal integrity scenarios.
+
+Overall result: PASSED
+
+============================================================
+END OF INTEGRITY TEST REPORT
+============================================================

@@ -1,0 +1,11 @@
+﻿                                                    List of functions
+ Schema |           Name            | Result data type |                    Argument data types                    | Type 
+--------+---------------------------+------------------+-----------------------------------------------------------+------
+ public | assign_trip               | boolean          | p_trip_id bigint, p_driver_id bigint, p_vehicle_id bigint | func
+ public | protect_trip_participants | trigger          |                                                           | func
+ public | update_timestamp          | trigger          |                                                           | func
+ public | validate_driver_vehicle   | trigger          |                                                           | func
+ public | validate_rating_trip      | trigger          |                                                           | func
+ public | validate_trip_status      | trigger          |                                                           | func
+(6 rows)
+
