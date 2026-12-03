@@ -1,0 +1,62 @@
+POSTGRESQL RESULTS
+
+tvde=# SELECT *
+FROM payment
+WHERE trip_id = 433;
+
+ payment_id | trip_id | amount | method | status | provider_reference |       created_at       |        paid_at         
+------------+---------+--------+--------+--------+--------------------+------------------------+------------------------
+        361 |     433 |  44.10 | CARD   | PAID   | PAY-000000000433   | 2026-10-26 09:04:00+00 | 2026-10-26 09:05:18+00
+(1 row)
+
+
+MONGO DB RESULT
+
+test> use tvde_operations
+switched to db tvde_operations
+tvde_operations> db.trip_events.find(
+|     {
+|         trip_id: NumberLong("433")
+|     },
+|     {
+|         _id: 0,
+|         trip_id: 1,
+|         event_type: 1,
+|         timestamp: 1
+|     }
+| ).sort({
+|     timestamp: 1
+| })
+[
+  {
+    trip_id: Long('433'),
+    event_type: 'TRIP_REQUESTED',
+    timestamp: ISODate('2026-10-26T08:05:00.000Z')
+  },
+  {
+    trip_id: Long('433'),
+    event_type: 'DRIVER_ASSIGNED',
+    timestamp: ISODate('2026-10-26T08:08:00.000Z')
+  },
+  {
+    trip_id: Long('433'),
+    event_type: 'DRIVER_ARRIVING',
+    timestamp: ISODate('2026-10-26T08:12:30.000Z')
+  },
+  {
+    trip_id: Long('433'),
+    event_type: 'TRIP_STARTED',
+    timestamp: ISODate('2026-10-26T08:17:00.000Z')
+  },
+  {
+    trip_id: Long('433'),
+    event_type: 'TRIP_COMPLETED',
+    timestamp: ISODate('2026-10-26T09:04:00.000Z')
+  },
+  {
+    trip_id: Long('433'),
+    event_type: 'PAYMENT_REGISTERED',
+    timestamp: ISODate('2026-10-26T09:04:00.000Z')
+  }
+]
+tvde_operations> 

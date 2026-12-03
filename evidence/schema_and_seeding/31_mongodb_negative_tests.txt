@@ -1,0 +1,20 @@
+(.venv) PS C:\Users\joana\Desktop\isep\2_ano_1semestre\ADMBD\Project\ADMBD-2026-27-group17> docker exec -it tvde_mongodb mongosh -u tvde_admin --authenticationDatabase admin --file /tmp/03_negative_tests.js -p
+Enter password: *************************
+T09 - Missing driver identifier | PASS
+Error code: 121
+Error message: Document failed validation
+T10 - Invalid availability | PASS
+Error code: 121
+Error message: Document failed validation
+T11 - Missing trip identifier | PASS
+Error code: 121
+Error message: Document failed validation
+T12 - Missing notification recipient | PASS
+Error code: 121
+Error message: Document failed validation
+==============================
+MongoDB Negative Test Summary
+Tests executed: 4
+Tests passed: 4
+Tests failed: 0
+==============================
