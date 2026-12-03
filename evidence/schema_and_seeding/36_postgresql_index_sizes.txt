@@ -1,0 +1,19 @@
+﻿   table_name   |           index_name            | index_size 
+----------------+---------------------------------+------------
+ rating         | rating_trip_id_rater_type_key   | 456 kB
+ rating         | rating_pkey                     | 288 kB
+ trip           | trip_pkey                       | 240 kB
+ payment        | payment_trip_id_key             | 200 kB
+ payment        | payment_pkey                    | 200 kB
+ passenger      | passenger_email_key             | 176 kB
+ passenger      | passenger_phone_number_key      | 80 kB
+ passenger      | passenger_pkey                  | 64 kB
+ driver         | driver_email_key                | 40 kB
+ driver         | driver_license_number_key       | 32 kB
+ vehicle        | vehicle_registration_number_key | 32 kB
+ driver         | driver_phone_number_key         | 32 kB
+ driver         | driver_pkey                     | 16 kB
+ vehicle        | vehicle_pkey                    | 16 kB
+ driver_vehicle | driver_vehicle_pkey             | 16 kB
+(15 rows)
+

@@ -1,0 +1,11 @@
+﻿   table_name   | table_size | indexes_size | total_size 
+----------------+------------+--------------+------------
+ trip           | 1608 kB    | 240 kB       | 1848 kB
+ rating         | 1064 kB    | 744 kB       | 1808 kB
+ payment        | 848 kB     | 400 kB       | 1248 kB
+ passenger      | 280 kB     | 320 kB       | 600 kB
+ driver         | 80 kB      | 120 kB       | 200 kB
+ vehicle        | 56 kB      | 48 kB        | 104 kB
+ driver_vehicle | 48 kB      | 16 kB        | 64 kB
+(7 rows)
+

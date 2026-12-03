@@ -1,0 +1,19 @@
+test> use tvde_operations
+switched to db tvde_operations
+tvde_operations> db.stats(1024 * 1024)
+{
+  db: 'tvde_operations',
+  collections: Long('3'),
+  views: Long('0'),
+  objects: Long('111650'),
+  avgObjSize: 181.11347962382445,
+  dataSize: 19.28455352783203,
+  storageSize: 4.67578125,
+  indexes: Long('3'),
+  indexSize: 1.4921875,
+  totalSize: 6.16796875,
+  scaleFactor: Long('1048576'),
+  fsUsedSize: 56336.3671875,
+  fsTotalSize: 1031018.42578125,
+  ok: 1
+}

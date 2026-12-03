@@ -1,0 +1,32 @@
+tvde_operations> for (const name of [
+|     "driver_locations",
+|     "trip_events",
+|     "notifications"
+| ]) {
+|     printjson({
+|         collection: name,
+|         indexes: db[name].stats({
+|             scale: 1
+|         }).indexSizes
+|     });
+| }
+{
+  collection: 'driver_locations',
+  indexes: {
+    _id_: 815104
+  }
+}
+{
+  collection: 'trip_events',
+  indexes: {
+    _id_: 548864
+  }
+}
+{
+  collection: 'notifications',
+  indexes: {
+    _id_: 200704
+  }
+}
+
+tvde_operations> 

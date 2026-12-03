@@ -1,0 +1,60 @@
+tvde_operations> for (const name of [
+|     "driver_locations",
+|     "trip_events",
+|     "notifications"
+| ]) {
+|     const stats = db[name].stats({
+|         scale: 1
+|     });
+| 
+|     printjson({
+|         collection: name,
+| 
+|         documents:
+|             db[name].countDocuments({}),
+| 
+|         logical_size_mib:
+|             (stats.size / 1048576).toFixed(3),
+| 
+|         storage_size_mib:
+|             (stats.storageSize / 1048576).toFixed(3),
+| 
+|         indexes_size_mib:
+|             (stats.totalIndexSize / 1048576).toFixed(3),
+| 
+|         total_size_mib:
+|             (stats.totalSize / 1048576).toFixed(3),
+| 
+|         number_of_indexes:
+|             stats.nindexes
+|     });
+| }
+{
+  collection: 'driver_locations',
+  documents: 40000,
+  logical_size_mib: '5.939',
+  storage_size_mib: '1.770',
+  indexes_size_mib: '0.777',
+  total_size_mib: '2.547',
+  number_of_indexes: 1
+}
+{
+  collection: 'trip_events',
+  documents: 53350,
+  logical_size_mib: '9.541',
+  storage_size_mib: '2.074',
+  indexes_size_mib: '0.523',
+  total_size_mib: '2.598',
+  number_of_indexes: 1
+}
+{
+  collection: 'notifications',
+  documents: 18300,
+  logical_size_mib: '3.805',
+  storage_size_mib: '0.832',
+  indexes_size_mib: '0.191',
+  total_size_mib: '1.023',
+  number_of_indexes: 1
+}
+
+tvde_operations> 

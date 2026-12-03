@@ -1,0 +1,402 @@
+{
+    "measured_at": "2026-12-03T00:25:14.810260+00:00",
+    "profile": "recommended",
+    "expected_counts": {
+        "passenger": 10000,
+        "driver": 1000,
+        "vehicle": 1000,
+        "driver_vehicle": 1000,
+        "trip": 50000,
+        "payment": 42000,
+        "rating": 63000,
+        "driver_locations": 200000,
+        "trip_events": 268167,
+        "notifications": 92000
+    },
+    "postgresql": {
+        "database": {
+            "database": "tvde",
+            "version": "PostgreSQL 17.12 (Debian 17.12-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit",
+            "size_bytes": 14112435
+        },
+        "tables": [
+            {
+                "dbms": "PostgreSQL",
+                "entity": "passenger",
+                "records": 2000,
+                "logical_bytes": null,
+                "storage_bytes": 286720,
+                "indexes_bytes": 327680,
+                "total_bytes": 614400
+            },
+            {
+                "dbms": "PostgreSQL",
+                "entity": "driver",
+                "records": 300,
+                "logical_bytes": null,
+                "storage_bytes": 81920,
+                "indexes_bytes": 122880,
+                "total_bytes": 204800
+            },
+            {
+                "dbms": "PostgreSQL",
+                "entity": "vehicle",
+                "records": 300,
+                "logical_bytes": null,
+                "storage_bytes": 57344,
+                "indexes_bytes": 49152,
+                "total_bytes": 106496
+            },
+            {
+                "dbms": "PostgreSQL",
+                "entity": "driver_vehicle",
+                "records": 300,
+                "logical_bytes": null,
+                "storage_bytes": 49152,
+                "indexes_bytes": 16384,
+                "total_bytes": 65536
+            },
+            {
+                "dbms": "PostgreSQL",
+                "entity": "trip",
+                "records": 10000,
+                "logical_bytes": null,
+                "storage_bytes": 1646592,
+                "indexes_bytes": 245760,
+                "total_bytes": 1892352
+            },
+            {
+                "dbms": "PostgreSQL",
+                "entity": "payment",
+                "records": 8300,
+                "logical_bytes": null,
+                "storage_bytes": 868352,
+                "indexes_bytes": 409600,
+                "total_bytes": 1277952
+            },
+            {
+                "dbms": "PostgreSQL",
+                "entity": "rating",
+                "records": 12375,
+                "logical_bytes": null,
+                "storage_bytes": 1089536,
+                "indexes_bytes": 761856,
+                "total_bytes": 1851392
+            }
+        ],
+        "indexes": [
+            {
+                "table_name": "driver",
+                "index_name": "driver_email_key",
+                "size_bytes": 40960
+            },
+            {
+                "table_name": "driver",
+                "index_name": "driver_license_number_key",
+                "size_bytes": 32768
+            },
+            {
+                "table_name": "driver",
+                "index_name": "driver_phone_number_key",
+                "size_bytes": 32768
+            },
+            {
+                "table_name": "driver",
+                "index_name": "driver_pkey",
+                "size_bytes": 16384
+            },
+            {
+                "table_name": "driver_vehicle",
+                "index_name": "driver_vehicle_pkey",
+                "size_bytes": 16384
+            },
+            {
+                "table_name": "passenger",
+                "index_name": "passenger_email_key",
+                "size_bytes": 180224
+            },
+            {
+                "table_name": "passenger",
+                "index_name": "passenger_phone_number_key",
+                "size_bytes": 81920
+            },
+            {
+                "table_name": "passenger",
+                "index_name": "passenger_pkey",
+                "size_bytes": 65536
+            },
+            {
+                "table_name": "payment",
+                "index_name": "payment_pkey",
+                "size_bytes": 204800
+            },
+            {
+                "table_name": "payment",
+                "index_name": "payment_trip_id_key",
+                "size_bytes": 204800
+            },
+            {
+                "table_name": "rating",
+                "index_name": "rating_pkey",
+                "size_bytes": 294912
+            },
+            {
+                "table_name": "rating",
+                "index_name": "rating_trip_id_rater_type_key",
+                "size_bytes": 466944
+            },
+            {
+                "table_name": "trip",
+                "index_name": "trip_pkey",
+                "size_bytes": 245760
+            },
+            {
+                "table_name": "vehicle",
+                "index_name": "vehicle_pkey",
+                "size_bytes": 16384
+            },
+            {
+                "table_name": "vehicle",
+                "index_name": "vehicle_registration_number_key",
+                "size_bytes": 32768
+            }
+        ],
+        "trip_distribution": [
+            {
+                "status": "CANCELLED",
+                "total": 1200
+            },
+            {
+                "status": "COMPLETED",
+                "total": 8300
+            },
+            {
+                "status": "DRIVER_ARRIVING",
+                "total": 50
+            },
+            {
+                "status": "DRIVER_ASSIGNED",
+                "total": 100
+            },
+            {
+                "status": "IN_PROGRESS",
+                "total": 150
+            },
+            {
+                "status": "REQUESTED",
+                "total": 200
+            }
+        ],
+        "payment_distribution": [
+            {
+                "method": "CARD",
+                "status": "FAILED",
+                "total": 125
+            },
+            {
+                "method": "CARD",
+                "status": "PAID",
+                "total": 3786
+            },
+            {
+                "method": "CARD",
+                "status": "PENDING",
+                "total": 118
+            },
+            {
+                "method": "CARD",
+                "status": "REFUNDED",
+                "total": 77
+            },
+            {
+                "method": "CASH",
+                "status": "FAILED",
+                "total": 28
+            },
+            {
+                "method": "CASH",
+                "status": "PAID",
+                "total": 803
+            },
+            {
+                "method": "CASH",
+                "status": "PENDING",
+                "total": 21
+            },
+            {
+                "method": "CASH",
+                "status": "REFUNDED",
+                "total": 14
+            },
+            {
+                "method": "MBWAY",
+                "status": "FAILED",
+                "total": 79
+            },
+            {
+                "method": "MBWAY",
+                "status": "PAID",
+                "total": 2319
+            },
+            {
+                "method": "MBWAY",
+                "status": "PENDING",
+                "total": 75
+            },
+            {
+                "method": "MBWAY",
+                "status": "REFUNDED",
+                "total": 41
+            },
+            {
+                "method": "PAYPAL",
+                "status": "FAILED",
+                "total": 30
+            },
+            {
+                "method": "PAYPAL",
+                "status": "PAID",
+                "total": 744
+            },
+            {
+                "method": "PAYPAL",
+                "status": "PENDING",
+                "total": 26
+            },
+            {
+                "method": "PAYPAL",
+                "status": "REFUNDED",
+                "total": 14
+            }
+        ],
+        "rating_distribution": [
+            {
+                "score": 1,
+                "total": 228
+            },
+            {
+                "score": 2,
+                "total": 376
+            },
+            {
+                "score": 3,
+                "total": 1201
+            },
+            {
+                "score": 4,
+                "total": 3698
+            },
+            {
+                "score": 5,
+                "total": 6872
+            }
+        ]
+    },
+    "mongodb": {
+        "database": {
+            "database": "tvde_operations",
+            "version": "8.0.38",
+            "collections": 3,
+            "documents": 111650,
+            "logical_bytes": 20221320.0,
+            "storage_bytes": 4902912.0,
+            "indexes_bytes": 1564672.0,
+            "total_bytes": 6467584.0
+        },
+        "collections": [
+            {
+                "dbms": "MongoDB",
+                "entity": "driver_locations",
+                "records": 40000,
+                "logical_bytes": 6227174,
+                "storage_bytes": 1855488,
+                "indexes_bytes": 815104,
+                "total_bytes": 2670592,
+                "number_of_indexes": 1,
+                "index_sizes": {
+                    "_id_": 815104
+                }
+            },
+            {
+                "dbms": "MongoDB",
+                "entity": "trip_events",
+                "records": 53350,
+                "logical_bytes": 10004578,
+                "storage_bytes": 2174976,
+                "indexes_bytes": 548864,
+                "total_bytes": 2723840,
+                "number_of_indexes": 1,
+                "index_sizes": {
+                    "_id_": 548864
+                }
+            },
+            {
+                "dbms": "MongoDB",
+                "entity": "notifications",
+                "records": 18300,
+                "logical_bytes": 3989568,
+                "storage_bytes": 872448,
+                "indexes_bytes": 200704,
+                "total_bytes": 1073152,
+                "number_of_indexes": 1,
+                "index_sizes": {
+                    "_id_": 200704
+                }
+            }
+        ],
+        "event_distribution": [
+            {
+                "_id": "DRIVER_ARRIVING",
+                "total": 8500
+            },
+            {
+                "_id": "DRIVER_ASSIGNED",
+                "total": 8600
+            },
+            {
+                "_id": "PAYMENT_REGISTERED",
+                "total": 8300
+            },
+            {
+                "_id": "TRIP_CANCELLED",
+                "total": 1200
+            },
+            {
+                "_id": "TRIP_COMPLETED",
+                "total": 8300
+            },
+            {
+                "_id": "TRIP_REQUESTED",
+                "total": 10000
+            },
+            {
+                "_id": "TRIP_STARTED",
+                "total": 8450
+            }
+        ],
+        "availability_distribution": [
+            {
+                "_id": "AVAILABLE",
+                "total": 12146
+            },
+            {
+                "_id": "BUSY",
+                "total": 25706
+            },
+            {
+                "_id": "OFFLINE",
+                "total": 2148
+            }
+        ],
+        "notification_distribution": [
+            {
+                "_id": "READ",
+                "total": 14378
+            },
+            {
+                "_id": "UNREAD",
+                "total": 3922
+            }
+        ]
+    }
+}
