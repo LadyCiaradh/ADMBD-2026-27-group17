@@ -1,0 +1,379 @@
+# ADMBD 2026/2027 — Group 17
+
+## TVDE — Local database setup (Iteration 2)
+
+This guide allows each group member to reproduce the PostgreSQL and MongoDB environment on their own computer. Git contains the scripts, not the contents of the local Docker volumes. No shared VM or database dump is required.
+
+## 1. Install prerequisites
+
+- [Git](https://git-scm.com/downloads)
+- [Docker Desktop](https://www.docker.com/products/docker-desktop/) (Windows/macOS), or Docker Engine with Compose v2 on Linux.
+- [Python](https://www.python.org/downloads/) (3.12 or 3.13 recommended, subject to compatibility with the pinned dependencies).
+- [Visual Studio Code](https://code.visualstudio.com/) (optional).
+- DBeaver and MongoDB Compass (optional).
+
+On Windows, enable the WSL 2 backend in Docker Desktop and start Docker Desktop. Open PowerShell or the VS Code terminal:
+
+```powershell
+git --version
+docker --version
+docker compose version
+docker info
+python --version
+```
+
+On Linux/macOS, use `python3` if `python` is unavailable. Ensure the Docker daemon is running and your account is authorized to use it.
+
+## 2. Clone the repository
+
+```bash
+git clone --branch main https://github.com/LadyCiaradh/ADMBD-2026-27-group17.git
+cd ADMBD-2026-27-group17
+git branch --show-current
+git rev-parse --short HEAD
+```
+
+Use `main`, which contains the implemented database setup. The older `iteration2/schema-and-seeding` branch contains placeholders.
+
+If you already cloned the repository, check for uncommitted changes before switching branches:
+
+```bash
+git status
+git switch main
+git pull --ff-only origin main
+```
+
+Do not discard local changes. Record the commit SHA when comparing experiments. Run all subsequent terminal commands from the repository root.
+
+## 3. Configure local credentials
+
+Only copy the template if `.env` does not already exist.
+
+Windows PowerShell:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+Linux/macOS:
+
+```bash
+cp .env.example .env
+```
+
+Open `.env` in your editor and replace the two password placeholders with strong, unique local passwords:
+
+```dotenv
+POSTGRES_DB=tvde
+POSTGRES_USER=tvde_admin
+POSTGRES_PASSWORD=REPLACE_WITH_LOCAL_PASSWORD
+
+MONGO_INITDB_ROOT_USERNAME=tvde_admin
+MONGO_INITDB_ROOT_PASSWORD=REPLACE_WITH_ANOTHER_LOCAL_PASSWORD
+MONGO_DATABASE=tvde_operations
+```
+
+Keep the database and username values unchanged. Use long random alphanumeric passwords to avoid interpolation or escaping issues. Never commit or share `.env`.
+
+```bash
+git check-ignore .env
+git ls-files -- .env
+```
+
+The first command should print `.env`; the second should print nothing.
+
+## 4. Start the databases
+
+```bash
+docker compose config --quiet
+docker compose pull
+docker compose up -d
+docker compose ps
+```
+
+| Service | Container | Image | Host address | Database |
+|---|---|---|---|---|
+| postgres | tvde_postgres | postgres:17 | 127.0.0.1:5432 | tvde |
+| mongodb | tvde_mongodb | mongo:8.0 | 127.0.0.1:27017 | tvde_operations |
+
+Each team member has independent local databases and named persistent volumes. The ports are bound to loopback.
+
+Check PostgreSQL readiness and MongoDB authentication:
+
+```bash
+docker exec tvde_postgres pg_isready -U tvde_admin -d tvde
+docker exec -it tvde_mongodb mongosh -u tvde_admin --authenticationDatabase admin --eval "db.adminCommand({ping:1})" -p
+```
+
+Enter your MongoDB password when prompted. PostgreSQL should accept connections and MongoDB should report `ok: 1`. If either fails, inspect the logs before continuing.
+
+## 5. Install the PostgreSQL schema
+
+**First installation only.** Docker Compose does not automatically execute the schema scripts. Run each command in order and stop if any fails. These commands work in PowerShell and Bash.
+
+```bash
+docker cp database/postgresql/01_schema.sql tvde_postgres:/tmp/01_schema.sql
+docker exec tvde_postgres psql -v ON_ERROR_STOP=1 -U tvde_admin -d tvde -f /tmp/01_schema.sql
+
+docker cp database/postgresql/02_constraints.sql tvde_postgres:/tmp/02_constraints.sql
+docker exec tvde_postgres psql -v ON_ERROR_STOP=1 -U tvde_admin -d tvde -f /tmp/02_constraints.sql
+```
+
+Both scripts should finish with `COMMIT`. Verify:
+
+```bash
+docker exec tvde_postgres psql -U tvde_admin -d tvde -c '\dt'
+docker exec tvde_postgres psql -U tvde_admin -d tvde -c '\df public.*'
+```
+
+Expected tables: `passenger`, `driver`, `vehicle`, `driver_vehicle`, `trip`, `payment`, `rating`.
+
+## 6. Install the MongoDB schema
+
+**First installation only.** Enter your MongoDB password when requested.
+
+```bash
+docker cp database/mongodb/01_collections.js tvde_mongodb:/tmp/01_collections.js
+docker exec -it tvde_mongodb mongosh -u tvde_admin --authenticationDatabase admin --file /tmp/01_collections.js -p
+
+docker cp database/mongodb/02_validation.js tvde_mongodb:/tmp/02_validation.js
+docker exec -it tvde_mongodb mongosh -u tvde_admin --authenticationDatabase admin --file /tmp/02_validation.js -p
+```
+
+The first script creates the collections; the second adds geographic and notification validation rules. Do not rerun these scripts on an initialized database.
+
+```bash
+docker exec -it tvde_mongodb mongosh -u tvde_admin --authenticationDatabase admin -p
+```
+
+Inside mongosh:
+
+```javascript
+use tvde_operations
+show collections
+db.getCollectionInfos({name: "driver_locations"})
+exit
+```
+
+Expected collections: `driver_locations`, `trip_events`, `notifications`.
+
+## 7. Create the Python environment
+
+Windows PowerShell:
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+```
+
+If activation is blocked, use a session-only policy and activate again:
+
+```powershell
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy RemoteSigned
+.\.venv\Scripts\Activate.ps1
+```
+
+Alternatively, use `.\.venv\Scripts\python.exe` instead of `python` in subsequent commands.
+
+Linux/macOS:
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+```
+
+Verify dependencies and connections:
+
+```bash
+python -c "import faker, psycopg, pymongo, dotenv; print('Dependencies OK')"
+python -c "from scripts.seed_config import get_postgres_connection; c=get_postgres_connection(); print('PostgreSQL OK'); c.close()"
+python -c "from scripts.seed_config import get_mongo_client; c=get_mongo_client(); print(c.admin.command('ping')); c.close()"
+```
+
+Use the pinned requirements. If installation fails, record the error and coordinate with the group before modifying `requirements.txt`.
+
+## 8. Generate synthetic data
+
+Choose **one** profile on an empty, initialized database:
+
+| Profile | Passengers | Drivers | Vehicles | Trips | Driver locations |
+|---|---:|---:|---:|---:|---:|
+| minimum | 2,000 | 300 | 300 | 10,000 | 40,000 |
+| recommended | 10,000 | 1,000 | 1,000 | 50,000 | 200,000 |
+| extended | 50,000 | 5,000 | 5,000 | 250,000 | 1,000,000 |
+
+Payments, ratings, events and notifications are derived from trips. Use `recommended` for a first functional installation, or the agreed performance baseline. All members comparing performance should use the same profile and commit.
+
+```bash
+python scripts/seed_all.py --profile recommended
+```
+
+Alternatively, for a larger fresh dataset:
+
+```bash
+python scripts/seed_all.py --profile recommended
+```
+
+Do not execute both commands on the same populated database. The script runs PostgreSQL first and MongoDB second. It refuses to overwrite existing data. The seed and reference date are defined in `scripts/seed_config.py`. Generated IDs may vary with database history.
+
+If PostgreSQL completed successfully but MongoDB failed before inserting any documents, resolve the error and run only:
+
+```bash
+python scripts/seed_mongodb.py --profile minimum
+```
+
+Use the original profile. If MongoDB contains partially inserted documents, stop and inspect or restore the local dataset before retrying.
+
+## 9. Verify and validate the dataset
+
+```bash
+python scripts/validate_data.py
+```
+
+Expected: `Overall result: PASSED`, exit code 0. Run without concurrent writers.
+
+Check PostgreSQL:
+
+```bash
+docker exec tvde_postgres psql -U tvde_admin -d tvde -c "SELECT COUNT(*) FROM trip;"
+docker exec tvde_postgres psql -U tvde_admin -d tvde -c "SELECT status, COUNT(*) FROM trip GROUP BY status ORDER BY status;"
+```
+
+Check MongoDB:
+
+```bash
+docker exec -it tvde_mongodb mongosh -u tvde_admin --authenticationDatabase admin -p
+```
+
+Inside mongosh:
+
+```javascript
+use tvde_operations
+db.driver_locations.countDocuments({})
+db.trip_events.countDocuments({})
+db.notifications.countDocuments({})
+exit
+```
+
+For `minimum`, expect 10,000 trips and 40,000 driver locations. For `recommended`, expect 50,000 trips and 200,000 driver locations.
+
+## 10. Optional integrity tests
+
+Execute on your local test database, not during performance measurements or concurrent workloads.
+
+```bash
+docker cp database/postgresql/03_validation.sql tvde_postgres:/tmp/03_validation.sql
+docker exec tvde_postgres psql -v ON_ERROR_STOP=1 -U tvde_admin -d tvde -f /tmp/03_validation.sql
+
+docker cp database/postgresql/04_negative_tests.sql tvde_postgres:/tmp/04_negative_tests.sql
+docker exec tvde_postgres psql -v ON_ERROR_STOP=1 -U tvde_admin -d tvde -f /tmp/04_negative_tests.sql
+
+docker cp database/mongodb/03_negative_tests.js tvde_mongodb:/tmp/03_negative_tests.js
+docker exec -it tvde_mongodb mongosh -u tvde_admin --authenticationDatabase admin --file /tmp/03_negative_tests.js -p
+
+python scripts/validate_data.py --negative-test
+```
+
+Check each PASS/FAIL line. PostgreSQL negative tests roll back changes, but identity sequences may advance. The cross-database test intentionally inserts a temporary orphan reference, detects it and removes it. An intermediate FAIL is expected; the final overall result should be PASSED.
+
+## 11. Collect baseline statistics
+
+Use the same profile used for seeding:
+
+```bash
+python scripts/database_stats.py --profile minimum
+```
+
+This reports actual counts, table/collection storage and index sizes and exports statistics to `evidence/schema_and_seeding/`. It does not generate data. Use `--profile recommended` if that was your selected profile. Preserve existing baseline evidence before running again; the exported files use fixed names.
+
+## 12. Connect using graphical clients (optional)
+
+| Setting | DBeaver (PostgreSQL) | MongoDB Compass |
+|---|---|---|
+| Host | 127.0.0.1 | 127.0.0.1 |
+| Port | 5432 | 27017 |
+| Database | tvde | tvde_operations |
+| Username | tvde_admin | tvde_admin |
+| Password | Local PostgreSQL password | Local MongoDB password |
+| Authentication database | Not applicable | admin |
+
+Administrator credentials are for local setup and testing. Security experiments should use appropriate separate users and roles.
+
+## 13. Stop and restart without losing data
+
+```bash
+docker compose stop
+docker compose start
+```
+
+Alternatively, `docker compose down` removes containers and networks but preserves named volumes by default. To recreate containers and reuse the data:
+
+```bash
+docker compose down
+docker compose up -d
+```
+
+Do not repeat schema installation or seeding when resuming an existing environment.
+
+## 14. Reset the local environment (only when necessary)
+
+> **WARNING:** The following command permanently removes the local Compose database volumes and all their contents, including changes made for other experiments. Back up any data you need and confirm the correct project before proceeding. Never run this on a shared or production environment.
+
+```bash
+docker compose down -v
+docker compose up -d
+```
+
+After both services are ready, repeat steps 5, 6, 8 and 9, reusing your Python environment and local credentials. This also allows switching profiles after backing up the old dataset.
+
+## 15. Troubleshooting
+
+| Problem | Action |
+|---|---|
+| Docker daemon unavailable | Start Docker Desktop or the Docker service. |
+| Port 5432 or 27017 already in use | Identify and stop the conflicting service if safe. If changing ports, also update `scripts/seed_config.py` and client settings. |
+| Container name already in use | Inspect `docker ps -a`; do not remove another project's container without checking ownership and data. |
+| Authentication failed | Check `.env` and the password used to initialize the existing volume. Changing `.env` does not reset existing users. |
+| Relation or collection already exists | Inspect existing objects instead of rerunning schema scripts blindly. |
+| Table or collection is not empty | Validate existing data or perform an intentional backed-up reset. |
+| Missing Python module | Activate `.venv` and install `requirements.txt`. |
+| Script missing or empty | Check that you are on `main` and that the pull succeeded. |
+
+```bash
+docker compose ps
+docker compose logs --tail=100 postgres
+docker compose logs --tail=100 mongodb
+git status
+git branch --show-current
+```
+
+Do not share logs containing credentials.
+
+## 16. Team workflow
+
+Create a separate branch for your own administration tasks from the agreed baseline commit. Keep credentials, virtual environments and backups out of Git. Do not overwrite another member's evidence or change shared schema scripts without coordination.
+
+```bash
+git switch -c feature/my-task
+git status
+```
+
+### Final checklist
+
+- [ ] Both database containers are running.
+- [ ] Seven PostgreSQL tables exist.
+- [ ] Three MongoDB collections exist.
+- [ ] Python dependencies and connections work.
+- [ ] The chosen dataset profile is populated.
+- [ ] Data validation passes.
+- [ ] Baseline statistics are recorded.
+
+## Project documentation
+
+- [Repository](https://github.com/LadyCiaradh/ADMBD-2026-27-group17)
+- [Iteration 1 documentation](docs/iteration1/README.md)
+- [Schema Implementation and Data Seeding](docs/iteration2/01_schema_and_seeding.md)
+
+The instructions were reviewed against the repository scripts; an independent clean installation should be used to confirm the complete setup on each platform.
