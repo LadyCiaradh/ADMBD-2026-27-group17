@@ -1,0 +1,234 @@
+{
+  "explainVersion": "1",
+  "queryPlanner": {
+    "namespace": "tvde_operations.notifications",
+    "parsedQuery": {
+      "$and": [
+        {
+          "recipient_id": {
+            "$eq": 141
+          }
+        },
+        {
+          "recipient_type": {
+            "$eq": "DRIVER"
+          }
+        },
+        {
+          "status": {
+            "$eq": "UNREAD"
+          }
+        }
+      ]
+    },
+    "indexFilterSet": false,
+    "queryHash": "EE867DCF",
+    "planCacheShapeHash": "EE867DCF",
+    "planCacheKey": "16C792B4",
+    "optimizationTimeMillis": 0,
+    "maxIndexedOrSolutionsReached": false,
+    "maxIndexedAndSolutionsReached": false,
+    "maxScansToExplodeReached": false,
+    "prunedSimilarIndexes": false,
+    "winningPlan": {
+      "isCached": false,
+      "stage": "LIMIT",
+      "limitAmount": 20,
+      "inputStage": {
+        "stage": "PROJECTION_SIMPLE",
+        "transformBy": {
+          "_id": 0,
+          "message": 1,
+          "type": 1,
+          "related_trip_id": 1,
+          "created_at": 1
+        },
+        "inputStage": {
+          "stage": "FETCH",
+          "inputStage": {
+            "stage": "IXSCAN",
+            "keyPattern": {
+              "recipient_type": 1,
+              "recipient_id": 1,
+              "status": 1,
+              "created_at": -1
+            },
+            "indexName": "idx_recipient_inbox",
+            "isMultiKey": false,
+            "multiKeyPaths": {
+              "recipient_type": [],
+              "recipient_id": [],
+              "status": [],
+              "created_at": []
+            },
+            "isUnique": false,
+            "isSparse": false,
+            "isPartial": false,
+            "indexVersion": 2,
+            "direction": "forward",
+            "indexBounds": {
+              "recipient_type": [
+                "[\"DRIVER\", \"DRIVER\"]"
+              ],
+              "recipient_id": [
+                "[141, 141]"
+              ],
+              "status": [
+                "[\"UNREAD\", \"UNREAD\"]"
+              ],
+              "created_at": [
+                "[MaxKey, MinKey]"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "rejectedPlans": []
+  },
+  "executionStats": {
+    "executionSuccess": true,
+    "nReturned": 10,
+    "executionTimeMillis": 0,
+    "totalKeysExamined": 10,
+    "totalDocsExamined": 10,
+    "executionStages": {
+      "isCached": false,
+      "stage": "LIMIT",
+      "nReturned": 10,
+      "executionTimeMillisEstimate": 0,
+      "works": 11,
+      "advanced": 10,
+      "needTime": 0,
+      "needYield": 0,
+      "saveState": 0,
+      "restoreState": 0,
+      "isEOF": 1,
+      "limitAmount": 20,
+      "inputStage": {
+        "stage": "PROJECTION_SIMPLE",
+        "nReturned": 10,
+        "executionTimeMillisEstimate": 0,
+        "works": 11,
+        "advanced": 10,
+        "needTime": 0,
+        "needYield": 0,
+        "saveState": 0,
+        "restoreState": 0,
+        "isEOF": 1,
+        "transformBy": {
+          "_id": 0,
+          "message": 1,
+          "type": 1,
+          "related_trip_id": 1,
+          "created_at": 1
+        },
+        "inputStage": {
+          "stage": "FETCH",
+          "nReturned": 10,
+          "executionTimeMillisEstimate": 0,
+          "works": 11,
+          "advanced": 10,
+          "needTime": 0,
+          "needYield": 0,
+          "saveState": 0,
+          "restoreState": 0,
+          "isEOF": 1,
+          "docsExamined": 10,
+          "alreadyHasObj": 0,
+          "inputStage": {
+            "stage": "IXSCAN",
+            "nReturned": 10,
+            "executionTimeMillisEstimate": 0,
+            "works": 11,
+            "advanced": 10,
+            "needTime": 0,
+            "needYield": 0,
+            "saveState": 0,
+            "restoreState": 0,
+            "isEOF": 1,
+            "keyPattern": {
+              "recipient_type": 1,
+              "recipient_id": 1,
+              "status": 1,
+              "created_at": -1
+            },
+            "indexName": "idx_recipient_inbox",
+            "isMultiKey": false,
+            "multiKeyPaths": {
+              "recipient_type": [],
+              "recipient_id": [],
+              "status": [],
+              "created_at": []
+            },
+            "isUnique": false,
+            "isSparse": false,
+            "isPartial": false,
+            "indexVersion": 2,
+            "direction": "forward",
+            "indexBounds": {
+              "recipient_type": [
+                "[\"DRIVER\", \"DRIVER\"]"
+              ],
+              "recipient_id": [
+                "[141, 141]"
+              ],
+              "status": [
+                "[\"UNREAD\", \"UNREAD\"]"
+              ],
+              "created_at": [
+                "[MaxKey, MinKey]"
+              ]
+            },
+            "keysExamined": 10,
+            "seeks": 1,
+            "dupsTested": 0,
+            "dupsDropped": 0
+          }
+        }
+      }
+    },
+    "allPlansExecution": []
+  },
+  "queryShapeHash": "ECC74F07481685EE83187C5CC50BA7D68A2100DE3B51EDF83DDBF3C4847837A2",
+  "command": {
+    "find": "notifications",
+    "filter": {
+      "recipient_type": "DRIVER",
+      "recipient_id": 141,
+      "status": "UNREAD"
+    },
+    "sort": {
+      "created_at": -1
+    },
+    "projection": {
+      "_id": 0,
+      "message": 1,
+      "type": 1,
+      "related_trip_id": 1,
+      "created_at": 1
+    },
+    "limit": 20,
+    "singleBatch": true,
+    "$db": "tvde_operations"
+  },
+  "serverInfo": {
+    "host": "f582abd62ee9",
+    "port": 27017,
+    "version": "8.0.38",
+    "gitVersion": "b2f7afe3a6838999fd375c7a7ea678189f795568"
+  },
+  "serverParameters": {
+    "internalQueryFacetBufferSizeBytes": 104857600,
+    "internalQueryFacetMaxOutputDocSizeBytes": 104857600,
+    "internalLookupStageIntermediateDocumentMaxSizeBytes": 104857600,
+    "internalDocumentSourceGroupMaxMemoryBytes": 104857600,
+    "internalQueryMaxBlockingSortMemoryUsageBytes": 104857600,
+    "internalQueryProhibitBlockingMergeOnMongoS": 0,
+    "internalQueryMaxAddToSetBytes": 104857600,
+    "internalDocumentSourceSetWindowFieldsMaxMemoryBytes": 104857600,
+    "internalQueryFrameworkControl": "trySbeRestricted",
+    "internalQueryPlannerIgnoreIndexWithCollationForRegex": 1
+  },
+  "ok": 1.0
+}

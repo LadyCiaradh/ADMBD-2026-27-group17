@@ -1,0 +1,167 @@
+{
+  "explainVersion": "1",
+  "queryPlanner": {
+    "namespace": "tvde_operations.trip_events",
+    "parsedQuery": {
+      "trip_id": {
+        "$eq": 14160
+      }
+    },
+    "indexFilterSet": false,
+    "queryHash": "8D15D325",
+    "planCacheShapeHash": "8D15D325",
+    "planCacheKey": "038B8C1E",
+    "optimizationTimeMillis": 0,
+    "maxIndexedOrSolutionsReached": false,
+    "maxIndexedAndSolutionsReached": false,
+    "maxScansToExplodeReached": false,
+    "prunedSimilarIndexes": false,
+    "winningPlan": {
+      "isCached": false,
+      "stage": "PROJECTION_SIMPLE",
+      "transformBy": {
+        "_id": 0
+      },
+      "inputStage": {
+        "stage": "FETCH",
+        "inputStage": {
+          "stage": "IXSCAN",
+          "keyPattern": {
+            "trip_id": 1,
+            "timestamp": 1
+          },
+          "indexName": "idx_trip_timeline",
+          "isMultiKey": false,
+          "multiKeyPaths": {
+            "trip_id": [],
+            "timestamp": []
+          },
+          "isUnique": false,
+          "isSparse": false,
+          "isPartial": false,
+          "indexVersion": 2,
+          "direction": "forward",
+          "indexBounds": {
+            "trip_id": [
+              "[14160, 14160]"
+            ],
+            "timestamp": [
+              "[MinKey, MaxKey]"
+            ]
+          }
+        }
+      }
+    },
+    "rejectedPlans": []
+  },
+  "executionStats": {
+    "executionSuccess": true,
+    "nReturned": 6,
+    "executionTimeMillis": 0,
+    "totalKeysExamined": 6,
+    "totalDocsExamined": 6,
+    "executionStages": {
+      "isCached": false,
+      "stage": "PROJECTION_SIMPLE",
+      "nReturned": 6,
+      "executionTimeMillisEstimate": 0,
+      "works": 7,
+      "advanced": 6,
+      "needTime": 0,
+      "needYield": 0,
+      "saveState": 0,
+      "restoreState": 0,
+      "isEOF": 1,
+      "transformBy": {
+        "_id": 0
+      },
+      "inputStage": {
+        "stage": "FETCH",
+        "nReturned": 6,
+        "executionTimeMillisEstimate": 0,
+        "works": 7,
+        "advanced": 6,
+        "needTime": 0,
+        "needYield": 0,
+        "saveState": 0,
+        "restoreState": 0,
+        "isEOF": 1,
+        "docsExamined": 6,
+        "alreadyHasObj": 0,
+        "inputStage": {
+          "stage": "IXSCAN",
+          "nReturned": 6,
+          "executionTimeMillisEstimate": 0,
+          "works": 7,
+          "advanced": 6,
+          "needTime": 0,
+          "needYield": 0,
+          "saveState": 0,
+          "restoreState": 0,
+          "isEOF": 1,
+          "keyPattern": {
+            "trip_id": 1,
+            "timestamp": 1
+          },
+          "indexName": "idx_trip_timeline",
+          "isMultiKey": false,
+          "multiKeyPaths": {
+            "trip_id": [],
+            "timestamp": []
+          },
+          "isUnique": false,
+          "isSparse": false,
+          "isPartial": false,
+          "indexVersion": 2,
+          "direction": "forward",
+          "indexBounds": {
+            "trip_id": [
+              "[14160, 14160]"
+            ],
+            "timestamp": [
+              "[MinKey, MaxKey]"
+            ]
+          },
+          "keysExamined": 6,
+          "seeks": 1,
+          "dupsTested": 0,
+          "dupsDropped": 0
+        }
+      }
+    },
+    "allPlansExecution": []
+  },
+  "queryShapeHash": "77F02FE3CCE3F251F5C0C1A5C8B4253D4DC4317C56067782F055E0EBB5F49100",
+  "command": {
+    "find": "trip_events",
+    "filter": {
+      "trip_id": 14160
+    },
+    "sort": {
+      "timestamp": 1
+    },
+    "projection": {
+      "_id": 0
+    },
+    "$db": "tvde_operations"
+  },
+  "serverInfo": {
+    "host": "f582abd62ee9",
+    "port": 27017,
+    "version": "8.0.38",
+    "gitVersion": "b2f7afe3a6838999fd375c7a7ea678189f795568"
+  },
+  "serverParameters": {
+    "internalQueryFacetBufferSizeBytes": 104857600,
+    "internalQueryFacetMaxOutputDocSizeBytes": 104857600,
+    "internalLookupStageIntermediateDocumentMaxSizeBytes": 104857600,
+    "internalDocumentSourceGroupMaxMemoryBytes": 104857600,
+    "internalQueryMaxBlockingSortMemoryUsageBytes": 104857600,
+    "internalQueryProhibitBlockingMergeOnMongoS": 0,
+    "internalQueryMaxAddToSetBytes": 104857600,
+    "internalDocumentSourceSetWindowFieldsMaxMemoryBytes": 104857600,
+    "internalQueryFrameworkControl": "trySbeRestricted",
+    "internalQueryPlannerIgnoreIndexWithCollationForRegex": 1
+  },
+  "ok": 1.0
+}

@@ -1,0 +1,1423 @@
+{
+  "environment": {
+    "measured_at": "2026-12-06T16:00:10.586617+00:00",
+    "phase": "indexed",
+    "runs": 10,
+    "warmup_runs": 3,
+    "cache_state": "warm (warm-up runs executed first)",
+    "host": {
+      "os": "Windows-11-10.0.26200-SP0",
+      "python": "3.14.3",
+      "logical_cpus": 16,
+      "cpu_model": "AMD Ryzen 7 5700U with Radeon Graphics",
+      "memory_gib": 15.3,
+      "docker": {
+        "server_version": "29.10.1",
+        "operating_system": "Docker Desktop",
+        "kernel": "6.6.87.2-microsoft-standard-WSL2",
+        "cpus": 16,
+        "memory_gib": 7.4
+      }
+    },
+    "postgresql": {
+      "server_version": "17.12 (Debian 17.12-1.pgdg13+1)",
+      "shared_buffers": "128MB",
+      "work_mem": "4MB",
+      "effective_cache_size": "4GB",
+      "random_page_cost": "4",
+      "max_parallel_workers_per_gather": "2",
+      "jit": "on",
+      "jit_above_cost": "100000",
+      "database_size_mib": 40.29,
+      "record_counts": {
+        "passenger": 10000,
+        "driver": 1000,
+        "vehicle": 1000,
+        "driver_vehicle": 1000,
+        "trip": 50000,
+        "payment": 42000,
+        "rating": 63123
+      }
+    },
+    "mongodb": {
+      "server_version": "8.0.38",
+      "wiredtiger_cache_mib": 3287,
+      "internalQueryFrameworkControl": "trySbeRestricted",
+      "journalCommitInterval": 100,
+      "internalQueryMaxBlockingSortMemoryUsageBytes": 104857600,
+      "data_size_mib": 96.77,
+      "storage_size_mib": 22.14,
+      "record_counts": {
+        "driver_locations": 200000,
+        "trip_events": 268167,
+        "notifications": 92000
+      }
+    }
+  },
+  "postgresql": {
+    "queries": [
+      {
+        "query": "P1",
+        "parameter_sets": 10,
+        "client_ms_per_execution": {
+          "runs": 10,
+          "median_ms": 2.514,
+          "q1_ms": 2.482,
+          "q3_ms": 2.553,
+          "iqr_ms": 0.07,
+          "min_ms": 2.424,
+          "max_ms": 2.682,
+          "stdev_ms": 0.079,
+          "cv_percent": 3.1,
+          "samples_ms": [
+            2.527,
+            2.511,
+            2.495,
+            2.439,
+            2.517,
+            2.424,
+            2.682,
+            2.561,
+            2.478,
+            2.621
+          ]
+        },
+        "server_execution_ms": {
+          "runs": 10,
+          "median_ms": 0.074,
+          "q1_ms": 0.071,
+          "q3_ms": 0.079,
+          "iqr_ms": 0.008,
+          "min_ms": 0.066,
+          "max_ms": 0.085,
+          "stdev_ms": 0.007,
+          "cv_percent": 9.0,
+          "samples_ms": [
+            0.083,
+            0.066,
+            0.071,
+            0.071,
+            0.071,
+            0.067,
+            0.079,
+            0.078,
+            0.079,
+            0.085
+          ]
+        },
+        "server_planning_ms": {
+          "runs": 10,
+          "median_ms": 0.127,
+          "q1_ms": 0.121,
+          "q3_ms": 0.132,
+          "iqr_ms": 0.011,
+          "min_ms": 0.119,
+          "max_ms": 0.14,
+          "stdev_ms": 0.007,
+          "cv_percent": 5.7,
+          "samples_ms": [
+            0.137,
+            0.119,
+            0.121,
+            0.125,
+            0.14,
+            0.129,
+            0.129,
+            0.123,
+            0.121,
+            0.134
+          ]
+        },
+        "rows_returned": [
+          4,
+          6,
+          5,
+          7,
+          3,
+          1,
+          4,
+          4,
+          4,
+          6
+        ],
+        "shared_buffers_accessed": [
+          6,
+          8,
+          7,
+          9,
+          5,
+          3,
+          6,
+          6,
+          6,
+          8
+        ],
+        "plan": "Limit > Sort > Bitmap Heap Scan on trip > Bitmap Index Scan using idx_trip_passenger_requested",
+        "plan_details": {
+          "Sort Method": [
+            "quicksort"
+          ],
+          "Sort Space Used": [
+            25
+          ],
+          "Sort Space Type": [
+            "Memory"
+          ]
+        },
+        "jit": null,
+        "title": "Passenger trip history (latest 20 trips)",
+        "parameters": [
+          [
+            328
+          ],
+          [
+            671
+          ],
+          [
+            1677
+          ],
+          [
+            2488
+          ],
+          [
+            4965
+          ],
+          [
+            6417
+          ],
+          [
+            7852
+          ],
+          [
+            8011
+          ],
+          [
+            8624
+          ],
+          [
+            8897
+          ]
+        ]
+      },
+      {
+        "query": "P2",
+        "parameter_sets": 10,
+        "client_ms_per_execution": {
+          "runs": 10,
+          "median_ms": 11.163,
+          "q1_ms": 10.97,
+          "q3_ms": 11.427,
+          "iqr_ms": 0.457,
+          "min_ms": 10.707,
+          "max_ms": 17.472,
+          "stdev_ms": 2.358,
+          "cv_percent": 19.4,
+          "samples_ms": [
+            11.264,
+            11.209,
+            10.77,
+            10.949,
+            11.481,
+            11.032,
+            10.707,
+            11.116,
+            15.591,
+            17.472
+          ]
+        },
+        "server_execution_ms": {
+          "runs": 10,
+          "median_ms": 10.294,
+          "q1_ms": 9.838,
+          "q3_ms": 11.796,
+          "iqr_ms": 1.958,
+          "min_ms": 9.576,
+          "max_ms": 19.338,
+          "stdev_ms": 2.936,
+          "cv_percent": 25.7,
+          "samples_ms": [
+            10.548,
+            11.643,
+            11.889,
+            9.586,
+            9.837,
+            10.04,
+            19.338,
+            11.847,
+            9.576,
+            9.842
+          ]
+        },
+        "server_planning_ms": {
+          "runs": 10,
+          "median_ms": 0.393,
+          "q1_ms": 0.38,
+          "q3_ms": 0.407,
+          "iqr_ms": 0.027,
+          "min_ms": 0.36,
+          "max_ms": 0.451,
+          "stdev_ms": 0.028,
+          "cv_percent": 7.0,
+          "samples_ms": [
+            0.36,
+            0.393,
+            0.408,
+            0.392,
+            0.402,
+            0.376,
+            0.434,
+            0.451,
+            0.369,
+            0.394
+          ]
+        },
+        "rows_returned": [
+          3,
+          6,
+          10,
+          10,
+          10,
+          10,
+          10,
+          10,
+          10,
+          10
+        ],
+        "shared_buffers_accessed": [
+          30,
+          58,
+          748,
+          1280,
+          1494,
+          1903,
+          3036,
+          3900,
+          3993,
+          4032
+        ],
+        "plan": "Limit > Sort > Aggregate > Sort > Nested Loop > Index Scan using idx_trip_completed_at > Index Scan using payment_trip_id_key",
+        "plan_details": {
+          "Sort Method": [
+            "quicksort",
+            "quicksort"
+          ],
+          "Sort Space Used": [
+            25,
+            25
+          ],
+          "Sort Space Type": [
+            "Memory",
+            "Memory"
+          ]
+        },
+        "jit": null,
+        "title": "Weekly driver revenue ranking (join + aggregation)",
+        "parameters": [
+          [
+            "2026-06-18T00:00:00+00:00",
+            "2026-06-25T00:00:00+00:00"
+          ],
+          [
+            "2026-06-23T00:00:00+00:00",
+            "2026-06-30T00:00:00+00:00"
+          ],
+          [
+            "2026-07-11T00:00:00+00:00",
+            "2026-07-18T00:00:00+00:00"
+          ],
+          [
+            "2026-07-15T00:00:00+00:00",
+            "2026-07-22T00:00:00+00:00"
+          ],
+          [
+            "2026-07-26T00:00:00+00:00",
+            "2026-08-02T00:00:00+00:00"
+          ],
+          [
+            "2026-07-31T00:00:00+00:00",
+            "2026-08-07T00:00:00+00:00"
+          ],
+          [
+            "2026-08-12T00:00:00+00:00",
+            "2026-08-19T00:00:00+00:00"
+          ],
+          [
+            "2026-08-29T00:00:00+00:00",
+            "2026-09-05T00:00:00+00:00"
+          ],
+          [
+            "2026-09-21T00:00:00+00:00",
+            "2026-09-28T00:00:00+00:00"
+          ],
+          [
+            "2026-09-28T00:00:00+00:00",
+            "2026-10-05T00:00:00+00:00"
+          ]
+        ]
+      },
+      {
+        "query": "P3",
+        "parameter_sets": 10,
+        "client_ms_per_execution": {
+          "runs": 10,
+          "median_ms": 3.89,
+          "q1_ms": 3.84,
+          "q3_ms": 3.932,
+          "iqr_ms": 0.092,
+          "min_ms": 3.782,
+          "max_ms": 4.128,
+          "stdev_ms": 0.095,
+          "cv_percent": 2.4,
+          "samples_ms": [
+            3.943,
+            3.782,
+            3.914,
+            3.851,
+            3.836,
+            4.128,
+            3.903,
+            3.938,
+            3.876,
+            3.834
+          ]
+        },
+        "server_execution_ms": {
+          "runs": 10,
+          "median_ms": 1.033,
+          "q1_ms": 0.989,
+          "q3_ms": 1.111,
+          "iqr_ms": 0.122,
+          "min_ms": 0.949,
+          "max_ms": 1.296,
+          "stdev_ms": 0.108,
+          "cv_percent": 10.1,
+          "samples_ms": [
+            1.004,
+            1.064,
+            1.164,
+            1.043,
+            1.023,
+            1.296,
+            0.984,
+            0.958,
+            0.949,
+            1.126
+          ]
+        },
+        "server_planning_ms": {
+          "runs": 10,
+          "median_ms": 0.177,
+          "q1_ms": 0.169,
+          "q3_ms": 0.186,
+          "iqr_ms": 0.017,
+          "min_ms": 0.163,
+          "max_ms": 0.219,
+          "stdev_ms": 0.016,
+          "cv_percent": 9.1,
+          "samples_ms": [
+            0.168,
+            0.188,
+            0.174,
+            0.182,
+            0.18,
+            0.219,
+            0.171,
+            0.167,
+            0.163,
+            0.192
+          ]
+        },
+        "rows_returned": [
+          20,
+          20,
+          20,
+          20,
+          20,
+          20,
+          20,
+          20,
+          20,
+          20
+        ],
+        "shared_buffers_accessed": [
+          633,
+          633,
+          633,
+          633,
+          78,
+          121,
+          633,
+          633,
+          633,
+          633
+        ],
+        "plan": "Limit > Sort > Bitmap Heap Scan on trip > Bitmap Index Scan using idx_trip_requested_queue",
+        "plan_details": {
+          "Sort Method": [
+            "top-N heapsort"
+          ],
+          "Sort Space Used": [
+            28
+          ],
+          "Sort Space Type": [
+            "Memory"
+          ]
+        },
+        "jit": null,
+        "title": "Pending trip requests in an area (dispatch queue)",
+        "parameters": [
+          [
+            40.6205,
+            40.6605,
+            -8.6738,
+            -8.6338
+          ],
+          [
+            41.5254,
+            41.5654,
+            -8.4465,
+            -8.4065
+          ],
+          [
+            40.1833,
+            40.2233,
+            -8.4303,
+            -8.3903
+          ],
+          [
+            36.9994,
+            37.0394,
+            -7.9504,
+            -7.9104
+          ],
+          [
+            38.7023,
+            38.7423,
+            -9.1593,
+            -9.1193
+          ],
+          [
+            41.1379,
+            41.1779,
+            -8.6491,
+            -8.6091
+          ],
+          [
+            40.6205,
+            40.6605,
+            -8.6738,
+            -8.6338
+          ],
+          [
+            41.5254,
+            41.5654,
+            -8.4465,
+            -8.4065
+          ],
+          [
+            40.1833,
+            40.2233,
+            -8.4303,
+            -8.3903
+          ],
+          [
+            36.9994,
+            37.0394,
+            -7.9504,
+            -7.9104
+          ]
+        ]
+      },
+      {
+        "query": "P4",
+        "parameter_sets": 1,
+        "client_ms_per_execution": {
+          "runs": 10,
+          "median_ms": 50.617,
+          "q1_ms": 49.672,
+          "q3_ms": 51.828,
+          "iqr_ms": 2.156,
+          "min_ms": 47.942,
+          "max_ms": 69.744,
+          "stdev_ms": 6.3,
+          "cv_percent": 12.0,
+          "samples_ms": [
+            47.942,
+            50.686,
+            51.806,
+            55.204,
+            50.548,
+            49.271,
+            49.406,
+            50.472,
+            69.744,
+            51.835
+          ]
+        },
+        "server_execution_ms": {
+          "runs": 10,
+          "median_ms": 49.731,
+          "q1_ms": 46.92,
+          "q3_ms": 50.939,
+          "iqr_ms": 4.019,
+          "min_ms": 41.989,
+          "max_ms": 53.297,
+          "stdev_ms": 3.259,
+          "cv_percent": 6.7,
+          "samples_ms": [
+            50.854,
+            53.297,
+            51.098,
+            49.477,
+            50.967,
+            49.986,
+            46.688,
+            46.143,
+            47.616,
+            41.989
+          ]
+        },
+        "server_planning_ms": {
+          "runs": 10,
+          "median_ms": 0.468,
+          "q1_ms": 0.439,
+          "q3_ms": 0.512,
+          "iqr_ms": 0.074,
+          "min_ms": 0.383,
+          "max_ms": 0.529,
+          "stdev_ms": 0.047,
+          "cv_percent": 10.0,
+          "samples_ms": [
+            0.493,
+            0.523,
+            0.472,
+            0.529,
+            0.434,
+            0.45,
+            0.435,
+            0.464,
+            0.519,
+            0.383
+          ]
+        },
+        "rows_returned": [
+          10
+        ],
+        "shared_buffers_accessed": [
+          1648
+        ],
+        "plan": "Limit > Sort > Aggregate > Hash Join > Hash Join > Seq Scan on trip > Hash > Seq Scan on rating > Hash > Seq Scan on driver",
+        "plan_details": {
+          "Sort Method": [
+            "top-N heapsort"
+          ],
+          "Sort Space Used": [
+            26
+          ],
+          "Sort Space Type": [
+            "Memory"
+          ],
+          "Peak Memory Usage": [
+            321,
+            2186,
+            62
+          ],
+          "Disk Usage": [
+            0
+          ],
+          "Hash Batches": [
+            1,
+            1
+          ],
+          "Original Hash Batches": [
+            1,
+            1
+          ]
+        },
+        "jit": null,
+        "title": "Top-rated drivers (3-table join + HAVING)",
+        "parameters": [
+          [
+            20
+          ]
+        ]
+      }
+    ],
+    "write": {
+      "operation": "W1 bulk: INSERT 5000 trip requests (rolled back)",
+      "batch_size": 5000,
+      "ms_per_batch": {
+        "runs": 10,
+        "median_ms": 96.478,
+        "q1_ms": 94.331,
+        "q3_ms": 99.646,
+        "iqr_ms": 5.315,
+        "min_ms": 91.69,
+        "max_ms": 124.507,
+        "stdev_ms": 9.419,
+        "cv_percent": 9.5,
+        "samples_ms": [
+          93.548,
+          94.223,
+          101.813,
+          95.431,
+          97.525,
+          99.258,
+          99.775,
+          124.507,
+          94.653,
+          91.69
+        ]
+      },
+      "us_per_row_median": 19.3
+    },
+    "storage": {
+      "indexes": [
+        {
+          "table": "driver",
+          "index": "driver_email_key",
+          "size_kib": 72.0,
+          "part2": false
+        },
+        {
+          "table": "driver",
+          "index": "driver_license_number_key",
+          "size_kib": 48.0,
+          "part2": false
+        },
+        {
+          "table": "driver",
+          "index": "driver_phone_number_key",
+          "size_kib": 48.0,
+          "part2": false
+        },
+        {
+          "table": "driver",
+          "index": "driver_pkey",
+          "size_kib": 40.0,
+          "part2": false
+        },
+        {
+          "table": "driver_vehicle",
+          "index": "driver_vehicle_pkey",
+          "size_kib": 40.0,
+          "part2": false
+        },
+        {
+          "table": "driver_vehicle",
+          "index": "idx_driver_vehicle_lookup",
+          "size_kib": 56.0,
+          "part2": true
+        },
+        {
+          "table": "passenger",
+          "index": "passenger_email_key",
+          "size_kib": 856.0,
+          "part2": false
+        },
+        {
+          "table": "passenger",
+          "index": "passenger_phone_number_key",
+          "size_kib": 328.0,
+          "part2": false
+        },
+        {
+          "table": "passenger",
+          "index": "passenger_pkey",
+          "size_kib": 240.0,
+          "part2": false
+        },
+        {
+          "table": "payment",
+          "index": "payment_pkey",
+          "size_kib": 936.0,
+          "part2": false
+        },
+        {
+          "table": "payment",
+          "index": "payment_trip_id_key",
+          "size_kib": 936.0,
+          "part2": false
+        },
+        {
+          "table": "rating",
+          "index": "rating_pkey",
+          "size_kib": 1400.0,
+          "part2": false
+        },
+        {
+          "table": "rating",
+          "index": "rating_trip_id_rater_type_key",
+          "size_kib": 2264.0,
+          "part2": false
+        },
+        {
+          "table": "trip",
+          "index": "idx_trip_completed_at",
+          "size_kib": 848.0,
+          "part2": true
+        },
+        {
+          "table": "trip",
+          "index": "idx_trip_driver_requested",
+          "size_kib": 2072.0,
+          "part2": true
+        },
+        {
+          "table": "trip",
+          "index": "idx_trip_passenger_requested",
+          "size_kib": 2312.0,
+          "part2": true
+        },
+        {
+          "table": "trip",
+          "index": "idx_trip_requested_queue",
+          "size_kib": 240.0,
+          "part2": true
+        },
+        {
+          "table": "trip",
+          "index": "trip_pkey",
+          "size_kib": 1328.0,
+          "part2": false
+        },
+        {
+          "table": "vehicle",
+          "index": "vehicle_pkey",
+          "size_kib": 40.0,
+          "part2": false
+        },
+        {
+          "table": "vehicle",
+          "index": "vehicle_registration_number_key",
+          "size_kib": 48.0,
+          "part2": false
+        }
+      ],
+      "tables": [
+        {
+          "table": "driver",
+          "table_kib": 176.0,
+          "indexes_kib": 208.0
+        },
+        {
+          "table": "driver_vehicle",
+          "table_kib": 104.0,
+          "indexes_kib": 96.0
+        },
+        {
+          "table": "passenger",
+          "table_kib": 1224.0,
+          "indexes_kib": 1424.0
+        },
+        {
+          "table": "payment",
+          "table_kib": 4144.0,
+          "indexes_kib": 1872.0
+        },
+        {
+          "table": "rating",
+          "table_kib": 5232.0,
+          "indexes_kib": 3664.0
+        },
+        {
+          "table": "trip",
+          "table_kib": 7888.0,
+          "indexes_kib": 6872.0
+        },
+        {
+          "table": "vehicle",
+          "table_kib": 128.0,
+          "indexes_kib": 88.0
+        }
+      ]
+    }
+  },
+  "mongodb": {
+    "queries": [
+      {
+        "query": "M1",
+        "parameter_sets": 10,
+        "client_ms_per_execution": {
+          "runs": 10,
+          "median_ms": 2.823,
+          "q1_ms": 2.708,
+          "q3_ms": 2.879,
+          "iqr_ms": 0.171,
+          "min_ms": 2.606,
+          "max_ms": 3.324,
+          "stdev_ms": 0.21,
+          "cv_percent": 7.4,
+          "samples_ms": [
+            3.324,
+            2.894,
+            2.713,
+            2.707,
+            2.976,
+            2.833,
+            2.814,
+            2.832,
+            2.606,
+            2.615
+          ]
+        },
+        "server_ms_median": 0.0,
+        "plan": "PROJECTION_SIMPLE > FETCH > IXSCAN(idx_trip_timeline)",
+        "docs_examined": [
+          6,
+          6,
+          6,
+          2,
+          6,
+          6,
+          6,
+          2,
+          6,
+          6
+        ],
+        "keys_examined": [
+          6,
+          6,
+          6,
+          2,
+          6,
+          6,
+          6,
+          2,
+          6,
+          6
+        ],
+        "returned": [
+          6,
+          6,
+          6,
+          2,
+          6,
+          6,
+          6,
+          2,
+          6,
+          6
+        ],
+        "title": "Trip event timeline (equality + sort)",
+        "parameters": [
+          [
+            14160
+          ],
+          [
+            23640
+          ],
+          [
+            29917
+          ],
+          [
+            31634
+          ],
+          [
+            32904
+          ],
+          [
+            34116
+          ],
+          [
+            40445
+          ],
+          [
+            46623
+          ],
+          [
+            47049
+          ],
+          [
+            48093
+          ]
+        ]
+      },
+      {
+        "query": "M2",
+        "parameter_sets": 10,
+        "client_ms_per_execution": {
+          "runs": 10,
+          "median_ms": 2.811,
+          "q1_ms": 2.758,
+          "q3_ms": 2.914,
+          "iqr_ms": 0.156,
+          "min_ms": 2.696,
+          "max_ms": 3.157,
+          "stdev_ms": 0.155,
+          "cv_percent": 5.4,
+          "samples_ms": [
+            2.752,
+            3.157,
+            2.901,
+            2.838,
+            2.776,
+            2.751,
+            2.783,
+            2.696,
+            3.104,
+            2.919
+          ]
+        },
+        "server_ms_median": 0.0,
+        "plan": "LIMIT > PROJECTION_SIMPLE > FETCH > IXSCAN(idx_recipient_inbox)",
+        "docs_examined": [
+          10,
+          5,
+          9,
+          10,
+          4,
+          2,
+          4,
+          2,
+          1,
+          1
+        ],
+        "keys_examined": [
+          10,
+          5,
+          9,
+          10,
+          4,
+          2,
+          4,
+          2,
+          1,
+          1
+        ],
+        "returned": [
+          10,
+          5,
+          9,
+          10,
+          4,
+          2,
+          4,
+          2,
+          1,
+          1
+        ],
+        "title": "Unread notification inbox (equality + sort + limit)",
+        "parameters": [
+          [
+            "DRIVER",
+            141
+          ],
+          [
+            "DRIVER",
+            306
+          ],
+          [
+            "DRIVER",
+            450
+          ],
+          [
+            "DRIVER",
+            570
+          ],
+          [
+            "DRIVER",
+            936
+          ],
+          [
+            "PASSENGER",
+            1108
+          ],
+          [
+            "PASSENGER",
+            1841
+          ],
+          [
+            "PASSENGER",
+            2392
+          ],
+          [
+            "PASSENGER",
+            3686
+          ],
+          [
+            "PASSENGER",
+            9002
+          ]
+        ]
+      },
+      {
+        "query": "M3",
+        "parameter_sets": 10,
+        "client_ms_per_execution": {
+          "runs": 10,
+          "median_ms": 2.945,
+          "q1_ms": 2.912,
+          "q3_ms": 3.104,
+          "iqr_ms": 0.191,
+          "min_ms": 2.868,
+          "max_ms": 3.652,
+          "stdev_ms": 0.24,
+          "cv_percent": 7.9,
+          "samples_ms": [
+            2.881,
+            3.652,
+            2.939,
+            2.868,
+            2.952,
+            2.951,
+            3.154,
+            2.916,
+            3.177,
+            2.911
+          ]
+        },
+        "server_ms_median": 0.0,
+        "plan": "PROJECTION_SIMPLE > FETCH > IXSCAN(idx_available_time_location)",
+        "docs_examined": [
+          2,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          3,
+          1,
+          1
+        ],
+        "keys_examined": [
+          6,
+          13,
+          5,
+          12,
+          9,
+          7,
+          5,
+          9,
+          7,
+          4
+        ],
+        "returned": [
+          2,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          3,
+          1,
+          1
+        ],
+        "title": "Available drivers within 1 km in the last 30 min (geo + range)",
+        "parameters": [
+          [
+            -9.125403,
+            38.740182,
+            "2026-05-07T07:00:02+00:00"
+          ],
+          [
+            -9.133839,
+            38.737681,
+            "2026-07-02T05:16:39+00:00"
+          ],
+          [
+            -9.13547,
+            38.733464,
+            "2026-07-25T11:31:40+00:00"
+          ],
+          [
+            -8.414907,
+            41.562348,
+            "2026-08-05T04:11:08+00:00"
+          ],
+          [
+            -8.672765,
+            40.637735,
+            "2026-08-14T18:21:27+00:00"
+          ],
+          [
+            -9.131114,
+            38.713346,
+            "2026-08-18T12:07:21+00:00"
+          ],
+          [
+            -7.933131,
+            37.004668,
+            "2026-08-21T18:09:18+00:00"
+          ],
+          [
+            -9.121454,
+            38.715899,
+            "2026-09-08T22:55:58+00:00"
+          ],
+          [
+            -8.620613,
+            41.166894,
+            "2026-10-01T03:46:53+00:00"
+          ],
+          [
+            -8.644839,
+            41.173838,
+            "2026-10-17T01:32:22+00:00"
+          ]
+        ]
+      },
+      {
+        "query": "M4",
+        "parameter_sets": 3,
+        "client_ms_per_execution": {
+          "runs": 10,
+          "median_ms": 330.875,
+          "q1_ms": 325.556,
+          "q3_ms": 336.81,
+          "iqr_ms": 11.254,
+          "min_ms": 312.674,
+          "max_ms": 380.501,
+          "stdev_ms": 18.183,
+          "cv_percent": 5.4,
+          "samples_ms": [
+            330.469,
+            325.03,
+            331.281,
+            338.001,
+            340.546,
+            312.674,
+            380.501,
+            333.239,
+            327.135,
+            321.683
+          ]
+        },
+        "server_ms_median": 329,
+        "plan": "GROUP > COLLSCAN",
+        "docs_examined": [
+          268167,
+          268167,
+          268167
+        ],
+        "keys_examined": [
+          0,
+          0,
+          0
+        ],
+        "returned": [
+          14,
+          14,
+          14
+        ],
+        "title": "Average pickup time by hour of day (aggregation pipeline)",
+        "parameters": [
+          [
+            "2026-08-01T00:00:00+00:00",
+            "2026-09-01T00:00:00+00:00"
+          ],
+          [
+            "2026-09-01T00:00:00+00:00",
+            "2026-10-01T00:00:00+00:00"
+          ],
+          [
+            "2026-10-01T00:00:00+00:00",
+            "2026-11-01T00:00:00+00:00"
+          ]
+        ]
+      },
+      {
+        "query": "M5",
+        "parameter_sets": 10,
+        "client_ms_per_execution": {
+          "runs": 10,
+          "median_ms": 2.65,
+          "q1_ms": 2.593,
+          "q3_ms": 2.675,
+          "iqr_ms": 0.082,
+          "min_ms": 2.547,
+          "max_ms": 2.803,
+          "stdev_ms": 0.074,
+          "cv_percent": 2.8,
+          "samples_ms": [
+            2.678,
+            2.648,
+            2.803,
+            2.669,
+            2.559,
+            2.68,
+            2.576,
+            2.653,
+            2.547,
+            2.645
+          ]
+        },
+        "server_ms_median": 0.0,
+        "plan": "LIMIT > PROJECTION_SIMPLE > FETCH > IXSCAN(idx_driver_latest)",
+        "docs_examined": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "keys_examined": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "returned": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "title": "Last known location of a driver (equality + sort + limit 1)",
+        "parameters": [
+          [
+            20
+          ],
+          [
+            44
+          ],
+          [
+            231
+          ],
+          [
+            298
+          ],
+          [
+            329
+          ],
+          [
+            377
+          ],
+          [
+            489
+          ],
+          [
+            527
+          ],
+          [
+            604
+          ],
+          [
+            620
+          ]
+        ]
+      }
+    ],
+    "write": [
+      {
+        "operation": "W1 bulk: insert_many driver_locations (5000 documents, removed)",
+        "batch_size": 5000,
+        "ms_per_batch": {
+          "runs": 10,
+          "median_ms": 156.774,
+          "q1_ms": 147.317,
+          "q3_ms": 159.854,
+          "iqr_ms": 12.537,
+          "min_ms": 142.589,
+          "max_ms": 171.532,
+          "stdev_ms": 10.28,
+          "cv_percent": 6.6,
+          "samples_ms": [
+            171.201,
+            145.477,
+            159.886,
+            171.532,
+            142.589,
+            152.836,
+            144.013,
+            155.346,
+            158.202,
+            159.76
+          ]
+        },
+        "us_per_document_median": 31.35
+      },
+      {
+        "operation": "W1 bulk: insert_many notifications (5000 documents, removed)",
+        "batch_size": 5000,
+        "ms_per_batch": {
+          "runs": 10,
+          "median_ms": 112.883,
+          "q1_ms": 103.975,
+          "q3_ms": 115.914,
+          "iqr_ms": 11.939,
+          "min_ms": 100.06,
+          "max_ms": 120.421,
+          "stdev_ms": 7.381,
+          "cv_percent": 6.7,
+          "samples_ms": [
+            120.421,
+            100.06,
+            102.448,
+            111.608,
+            100.738,
+            117.666,
+            114.157,
+            115.087,
+            116.189,
+            108.557
+          ]
+        },
+        "us_per_document_median": 22.58
+      }
+    ],
+    "index_sizes": [
+      {
+        "collection": "driver_locations",
+        "index": "_id_",
+        "size_kib": 1968.0,
+        "part2": false
+      },
+      {
+        "collection": "driver_locations",
+        "index": "idx_driver_latest",
+        "size_kib": 5572.0,
+        "part2": true
+      },
+      {
+        "collection": "driver_locations",
+        "index": "idx_available_time_location",
+        "size_kib": 4656.0,
+        "part2": true
+      },
+      {
+        "collection": "trip_events",
+        "index": "_id_",
+        "size_kib": 2652.0,
+        "part2": false
+      },
+      {
+        "collection": "trip_events",
+        "index": "idx_trip_timeline",
+        "size_kib": 3708.0,
+        "part2": true
+      },
+      {
+        "collection": "notifications",
+        "index": "_id_",
+        "size_kib": 1016.0,
+        "part2": false
+      },
+      {
+        "collection": "notifications",
+        "index": "idx_recipient_inbox",
+        "size_kib": 2272.0,
+        "part2": true
+      }
+    ]
+  }
+}

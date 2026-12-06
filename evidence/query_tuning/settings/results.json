@@ -1,0 +1,2047 @@
+{
+  "measured_at": "2026-12-06T16:03:43.411856+00:00",
+  "runs": 10,
+  "warmup_runs": 3,
+  "cache_state": "warm",
+  "indexes": "Part 2 indexes present",
+  "results": [
+    {
+      "dbms": "PostgreSQL",
+      "setting": "work_mem",
+      "value": "work_mem=64kB",
+      "default": "4MB",
+      "query": "P4",
+      "parameter_sets": 1,
+      "client_ms_per_execution": {
+        "runs": 10,
+        "median_ms": 67.099,
+        "q1_ms": 66.668,
+        "q3_ms": 68.867,
+        "iqr_ms": 2.198,
+        "min_ms": 65.202,
+        "max_ms": 89.639,
+        "stdev_ms": 7.266,
+        "cv_percent": 10.5,
+        "samples_ms": [
+          70.59,
+          65.202,
+          67.148,
+          67.371,
+          66.845,
+          69.365,
+          66.609,
+          89.639,
+          67.051,
+          65.206
+        ]
+      },
+      "server_execution_ms": {
+        "runs": 10,
+        "median_ms": 76.071,
+        "q1_ms": 73.766,
+        "q3_ms": 76.724,
+        "iqr_ms": 2.958,
+        "min_ms": 71.068,
+        "max_ms": 80.238,
+        "stdev_ms": 2.818,
+        "cv_percent": 3.7,
+        "samples_ms": [
+          75.627,
+          76.73,
+          71.068,
+          80.238,
+          72.005,
+          76.705,
+          76.515,
+          78.396,
+          73.392,
+          74.888
+        ]
+      },
+      "server_planning_ms": {
+        "runs": 10,
+        "median_ms": 0.44,
+        "q1_ms": 0.426,
+        "q3_ms": 0.481,
+        "iqr_ms": 0.055,
+        "min_ms": 0.374,
+        "max_ms": 0.528,
+        "stdev_ms": 0.052,
+        "cv_percent": 11.6,
+        "samples_ms": [
+          0.433,
+          0.444,
+          0.528,
+          0.424,
+          0.469,
+          0.525,
+          0.384,
+          0.374,
+          0.485,
+          0.435
+        ]
+      },
+      "rows_returned": [
+        10
+      ],
+      "shared_buffers_accessed": [
+        1648
+      ],
+      "plan": "Limit > Sort > Aggregate > Hash Join > Hash Join > Seq Scan on trip > Hash > Seq Scan on rating > Hash > Seq Scan on driver",
+      "plan_details": {
+        "Sort Method": [
+          "top-N heapsort"
+        ],
+        "Sort Space Used": [
+          26
+        ],
+        "Sort Space Type": [
+          "Memory"
+        ],
+        "Peak Memory Usage": [
+          133,
+          83,
+          62
+        ],
+        "Disk Usage": [
+          1600
+        ],
+        "Hash Batches": [
+          32,
+          1
+        ],
+        "Original Hash Batches": [
+          32,
+          1
+        ]
+      },
+      "jit": null
+    },
+    {
+      "dbms": "PostgreSQL",
+      "setting": "work_mem",
+      "value": "work_mem=4MB",
+      "default": "4MB",
+      "query": "P4",
+      "parameter_sets": 1,
+      "client_ms_per_execution": {
+        "runs": 10,
+        "median_ms": 38.393,
+        "q1_ms": 37.628,
+        "q3_ms": 39.498,
+        "iqr_ms": 1.87,
+        "min_ms": 35.673,
+        "max_ms": 45.844,
+        "stdev_ms": 2.858,
+        "cv_percent": 7.3,
+        "samples_ms": [
+          37.533,
+          38.433,
+          36.385,
+          37.914,
+          41.029,
+          39.743,
+          38.353,
+          35.673,
+          38.761,
+          45.844
+        ]
+      },
+      "server_execution_ms": {
+        "runs": 10,
+        "median_ms": 46.481,
+        "q1_ms": 45.686,
+        "q3_ms": 50.888,
+        "iqr_ms": 5.201,
+        "min_ms": 43.354,
+        "max_ms": 58.48,
+        "stdev_ms": 4.789,
+        "cv_percent": 9.9,
+        "samples_ms": [
+          54.031,
+          58.48,
+          46.598,
+          46.343,
+          44.338,
+          43.354,
+          48.393,
+          45.467,
+          46.365,
+          51.719
+        ]
+      },
+      "server_planning_ms": {
+        "runs": 10,
+        "median_ms": 0.456,
+        "q1_ms": 0.384,
+        "q3_ms": 0.569,
+        "iqr_ms": 0.185,
+        "min_ms": 0.374,
+        "max_ms": 0.799,
+        "stdev_ms": 0.139,
+        "cv_percent": 28.0,
+        "samples_ms": [
+          0.618,
+          0.478,
+          0.799,
+          0.374,
+          0.44,
+          0.375,
+          0.599,
+          0.375,
+          0.411,
+          0.471
+        ]
+      },
+      "rows_returned": [
+        10
+      ],
+      "shared_buffers_accessed": [
+        1648
+      ],
+      "plan": "Limit > Sort > Aggregate > Hash Join > Hash Join > Seq Scan on trip > Hash > Seq Scan on rating > Hash > Seq Scan on driver",
+      "plan_details": {
+        "Sort Method": [
+          "top-N heapsort"
+        ],
+        "Sort Space Used": [
+          26
+        ],
+        "Sort Space Type": [
+          "Memory"
+        ],
+        "Peak Memory Usage": [
+          321,
+          2186,
+          62
+        ],
+        "Disk Usage": [
+          0
+        ],
+        "Hash Batches": [
+          1,
+          1
+        ],
+        "Original Hash Batches": [
+          1,
+          1
+        ]
+      },
+      "jit": null
+    },
+    {
+      "dbms": "PostgreSQL",
+      "setting": "work_mem",
+      "value": "work_mem=32MB",
+      "default": "4MB",
+      "query": "P4",
+      "parameter_sets": 1,
+      "client_ms_per_execution": {
+        "runs": 10,
+        "median_ms": 38.277,
+        "q1_ms": 37.43,
+        "q3_ms": 47.875,
+        "iqr_ms": 10.445,
+        "min_ms": 36.368,
+        "max_ms": 61.023,
+        "stdev_ms": 9.118,
+        "cv_percent": 21.2,
+        "samples_ms": [
+          36.945,
+          38.46,
+          38.558,
+          36.368,
+          37.38,
+          50.981,
+          55.404,
+          61.023,
+          38.094,
+          37.582
+        ]
+      },
+      "server_execution_ms": {
+        "runs": 10,
+        "median_ms": 45.174,
+        "q1_ms": 44.132,
+        "q3_ms": 46.523,
+        "iqr_ms": 2.392,
+        "min_ms": 43.518,
+        "max_ms": 48.285,
+        "stdev_ms": 1.641,
+        "cv_percent": 3.6,
+        "samples_ms": [
+          46.716,
+          48.285,
+          43.53,
+          45.016,
+          47.426,
+          44.743,
+          45.945,
+          43.928,
+          45.332,
+          43.518
+        ]
+      },
+      "server_planning_ms": {
+        "runs": 10,
+        "median_ms": 0.397,
+        "q1_ms": 0.382,
+        "q3_ms": 0.422,
+        "iqr_ms": 0.04,
+        "min_ms": 0.375,
+        "max_ms": 1.882,
+        "stdev_ms": 0.469,
+        "cv_percent": 84.9,
+        "samples_ms": [
+          0.425,
+          0.381,
+          0.41,
+          0.384,
+          0.381,
+          0.412,
+          1.882,
+          0.375,
+          0.384,
+          0.484
+        ]
+      },
+      "rows_returned": [
+        10
+      ],
+      "shared_buffers_accessed": [
+        1648
+      ],
+      "plan": "Limit > Sort > Aggregate > Hash Join > Hash Join > Seq Scan on trip > Hash > Seq Scan on rating > Hash > Seq Scan on driver",
+      "plan_details": {
+        "Sort Method": [
+          "top-N heapsort"
+        ],
+        "Sort Space Used": [
+          26
+        ],
+        "Sort Space Type": [
+          "Memory"
+        ],
+        "Peak Memory Usage": [
+          321,
+          2186,
+          62
+        ],
+        "Disk Usage": [
+          0
+        ],
+        "Hash Batches": [
+          1,
+          1
+        ],
+        "Original Hash Batches": [
+          1,
+          1
+        ]
+      },
+      "jit": null
+    },
+    {
+      "dbms": "PostgreSQL",
+      "setting": "random_page_cost",
+      "value": "random_page_cost=4",
+      "default": "4",
+      "query": "P2_month",
+      "parameter_sets": 5,
+      "client_ms_per_execution": {
+        "runs": 10,
+        "median_ms": 12.6,
+        "q1_ms": 12.523,
+        "q3_ms": 13.322,
+        "iqr_ms": 0.799,
+        "min_ms": 12.431,
+        "max_ms": 15.948,
+        "stdev_ms": 1.403,
+        "cv_percent": 10.5,
+        "samples_ms": [
+          15.934,
+          12.518,
+          12.647,
+          12.493,
+          12.553,
+          13.469,
+          15.948,
+          12.882,
+          12.536,
+          12.431
+        ]
+      },
+      "server_execution_ms": {
+        "runs": 10,
+        "median_ms": 13.009,
+        "q1_ms": 12.745,
+        "q3_ms": 13.586,
+        "iqr_ms": 0.841,
+        "min_ms": 12.091,
+        "max_ms": 14.673,
+        "stdev_ms": 0.824,
+        "cv_percent": 6.2,
+        "samples_ms": [
+          14.673,
+          12.091,
+          12.697,
+          14.274,
+          13.103,
+          12.278,
+          13.714,
+          13.201,
+          12.891,
+          12.914
+        ]
+      },
+      "server_planning_ms": {
+        "runs": 10,
+        "median_ms": 0.316,
+        "q1_ms": 0.3,
+        "q3_ms": 0.339,
+        "iqr_ms": 0.039,
+        "min_ms": 0.287,
+        "max_ms": 0.391,
+        "stdev_ms": 0.032,
+        "cv_percent": 9.9,
+        "samples_ms": [
+          0.35,
+          0.391,
+          0.32,
+          0.296,
+          0.287,
+          0.311,
+          0.312,
+          0.341,
+          0.333,
+          0.289
+        ]
+      },
+      "rows_returned": [
+        10,
+        10,
+        10,
+        10,
+        10
+      ],
+      "shared_buffers_accessed": [
+        807,
+        1098,
+        4081,
+        5243,
+        9021
+      ],
+      "plan": "Limit > Sort > Aggregate > Sort > Hash Join > Seq Scan on payment > Hash > Index Scan using idx_trip_completed_at",
+      "plan_details": {
+        "Sort Method": [
+          "top-N heapsort",
+          "quicksort"
+        ],
+        "Sort Space Used": [
+          26,
+          33
+        ],
+        "Sort Space Type": [
+          "Memory",
+          "Memory"
+        ],
+        "Hash Batches": [
+          1
+        ],
+        "Original Hash Batches": [
+          1
+        ],
+        "Peak Memory Usage": [
+          22
+        ]
+      },
+      "jit": null
+    },
+    {
+      "dbms": "PostgreSQL",
+      "setting": "random_page_cost",
+      "value": "random_page_cost=1.1",
+      "default": "4",
+      "query": "P2_month",
+      "parameter_sets": 5,
+      "client_ms_per_execution": {
+        "runs": 10,
+        "median_ms": 10.385,
+        "q1_ms": 9.94,
+        "q3_ms": 11.661,
+        "iqr_ms": 1.721,
+        "min_ms": 9.763,
+        "max_ms": 12.0,
+        "stdev_ms": 0.93,
+        "cv_percent": 8.7,
+        "samples_ms": [
+          11.94,
+          10.391,
+          9.937,
+          11.967,
+          12.0,
+          10.38,
+          9.95,
+          9.853,
+          9.763,
+          10.824
+        ]
+      },
+      "server_execution_ms": {
+        "runs": 10,
+        "median_ms": 9.473,
+        "q1_ms": 9.306,
+        "q3_ms": 9.562,
+        "iqr_ms": 0.256,
+        "min_ms": 9.188,
+        "max_ms": 11.936,
+        "stdev_ms": 0.836,
+        "cv_percent": 8.6,
+        "samples_ms": [
+          9.23,
+          9.188,
+          9.427,
+          11.936,
+          10.336,
+          9.578,
+          9.488,
+          9.266,
+          9.516,
+          9.459
+        ]
+      },
+      "server_planning_ms": {
+        "runs": 10,
+        "median_ms": 0.317,
+        "q1_ms": 0.308,
+        "q3_ms": 0.333,
+        "iqr_ms": 0.025,
+        "min_ms": 0.274,
+        "max_ms": 0.342,
+        "stdev_ms": 0.023,
+        "cv_percent": 7.4,
+        "samples_ms": [
+          0.32,
+          0.326,
+          0.335,
+          0.337,
+          0.342,
+          0.315,
+          0.277,
+          0.306,
+          0.312,
+          0.274
+        ]
+      },
+      "rows_returned": [
+        10,
+        10,
+        10,
+        10,
+        10
+      ],
+      "shared_buffers_accessed": [
+        1178,
+        2345,
+        4081,
+        5243,
+        9021
+      ],
+      "plan": "Limit > Sort > Aggregate > Nested Loop > Index Scan using idx_trip_completed_at > Index Scan using payment_trip_id_key",
+      "plan_details": {
+        "Sort Method": [
+          "top-N heapsort"
+        ],
+        "Sort Space Used": [
+          26
+        ],
+        "Sort Space Type": [
+          "Memory"
+        ],
+        "Peak Memory Usage": [
+          61
+        ],
+        "Disk Usage": [
+          0
+        ]
+      },
+      "jit": null
+    },
+    {
+      "dbms": "PostgreSQL",
+      "setting": "max_parallel_workers_per_gather",
+      "value": "max_parallel_workers_per_gather=0",
+      "default": "2",
+      "query": "P4",
+      "parameter_sets": 1,
+      "client_ms_per_execution": {
+        "runs": 10,
+        "median_ms": 43.142,
+        "q1_ms": 39.729,
+        "q3_ms": 45.721,
+        "iqr_ms": 5.992,
+        "min_ms": 35.898,
+        "max_ms": 63.623,
+        "stdev_ms": 8.069,
+        "cv_percent": 18.0,
+        "samples_ms": [
+          46.095,
+          44.599,
+          40.636,
+          53.063,
+          44.101,
+          63.623,
+          42.183,
+          35.898,
+          39.415,
+          39.427
+        ]
+      },
+      "server_execution_ms": {
+        "runs": 10,
+        "median_ms": 47.245,
+        "q1_ms": 46.235,
+        "q3_ms": 50.416,
+        "iqr_ms": 4.181,
+        "min_ms": 43.765,
+        "max_ms": 55.614,
+        "stdev_ms": 3.965,
+        "cv_percent": 8.2,
+        "samples_ms": [
+          49.632,
+          55.614,
+          47.77,
+          46.205,
+          54.469,
+          46.719,
+          46.326,
+          50.677,
+          43.765,
+          44.861
+        ]
+      },
+      "server_planning_ms": {
+        "runs": 10,
+        "median_ms": 0.424,
+        "q1_ms": 0.411,
+        "q3_ms": 0.436,
+        "iqr_ms": 0.025,
+        "min_ms": 0.379,
+        "max_ms": 0.583,
+        "stdev_ms": 0.071,
+        "cv_percent": 16.0,
+        "samples_ms": [
+          0.426,
+          0.423,
+          0.379,
+          0.399,
+          0.419,
+          0.583,
+          0.438,
+          0.43,
+          0.577,
+          0.408
+        ]
+      },
+      "rows_returned": [
+        10
+      ],
+      "shared_buffers_accessed": [
+        1648
+      ],
+      "plan": "Limit > Sort > Aggregate > Hash Join > Hash Join > Seq Scan on trip > Hash > Seq Scan on rating > Hash > Seq Scan on driver",
+      "plan_details": {
+        "Sort Method": [
+          "top-N heapsort"
+        ],
+        "Sort Space Used": [
+          26
+        ],
+        "Sort Space Type": [
+          "Memory"
+        ],
+        "Peak Memory Usage": [
+          321,
+          2186,
+          62
+        ],
+        "Disk Usage": [
+          0
+        ],
+        "Hash Batches": [
+          1,
+          1
+        ],
+        "Original Hash Batches": [
+          1,
+          1
+        ]
+      },
+      "jit": null
+    },
+    {
+      "dbms": "PostgreSQL",
+      "setting": "max_parallel_workers_per_gather",
+      "value": "max_parallel_workers_per_gather=2",
+      "default": "2",
+      "query": "P4",
+      "parameter_sets": 1,
+      "client_ms_per_execution": {
+        "runs": 10,
+        "median_ms": 40.109,
+        "q1_ms": 39.613,
+        "q3_ms": 56.731,
+        "iqr_ms": 17.118,
+        "min_ms": 36.396,
+        "max_ms": 88.493,
+        "stdev_ms": 16.974,
+        "cv_percent": 33.7,
+        "samples_ms": [
+          38.944,
+          36.396,
+          39.496,
+          40.026,
+          40.191,
+          39.967,
+          88.493,
+          67.683,
+          56.888,
+          56.261
+        ]
+      },
+      "server_execution_ms": {
+        "runs": 10,
+        "median_ms": 47.621,
+        "q1_ms": 45.941,
+        "q3_ms": 51.093,
+        "iqr_ms": 5.152,
+        "min_ms": 44.496,
+        "max_ms": 64.671,
+        "stdev_ms": 6.655,
+        "cv_percent": 13.3,
+        "samples_ms": [
+          44.496,
+          47.833,
+          47.409,
+          64.671,
+          59.126,
+          51.912,
+          45.398,
+          45.878,
+          48.637,
+          46.131
+        ]
+      },
+      "server_planning_ms": {
+        "runs": 10,
+        "median_ms": 0.438,
+        "q1_ms": 0.411,
+        "q3_ms": 0.578,
+        "iqr_ms": 0.167,
+        "min_ms": 0.398,
+        "max_ms": 0.694,
+        "stdev_ms": 0.116,
+        "cv_percent": 23.5,
+        "samples_ms": [
+          0.432,
+          0.694,
+          0.405,
+          0.62,
+          0.398,
+          0.444,
+          0.423,
+          0.407,
+          0.453,
+          0.66
+        ]
+      },
+      "rows_returned": [
+        10
+      ],
+      "shared_buffers_accessed": [
+        1648
+      ],
+      "plan": "Limit > Sort > Aggregate > Hash Join > Hash Join > Seq Scan on trip > Hash > Seq Scan on rating > Hash > Seq Scan on driver",
+      "plan_details": {
+        "Sort Method": [
+          "top-N heapsort"
+        ],
+        "Sort Space Used": [
+          26
+        ],
+        "Sort Space Type": [
+          "Memory"
+        ],
+        "Peak Memory Usage": [
+          321,
+          2186,
+          62
+        ],
+        "Disk Usage": [
+          0
+        ],
+        "Hash Batches": [
+          1,
+          1
+        ],
+        "Original Hash Batches": [
+          1,
+          1
+        ]
+      },
+      "jit": null
+    },
+    {
+      "dbms": "PostgreSQL",
+      "setting": "max_parallel_workers_per_gather",
+      "value": "max_parallel_workers_per_gather=4",
+      "default": "2",
+      "query": "P4",
+      "parameter_sets": 1,
+      "client_ms_per_execution": {
+        "runs": 10,
+        "median_ms": 39.801,
+        "q1_ms": 37.979,
+        "q3_ms": 41.575,
+        "iqr_ms": 3.596,
+        "min_ms": 36.955,
+        "max_ms": 47.724,
+        "stdev_ms": 3.19,
+        "cv_percent": 7.9,
+        "samples_ms": [
+          37.41,
+          36.955,
+          41.846,
+          40.376,
+          39.226,
+          40.763,
+          42.388,
+          37.649,
+          38.97,
+          47.724
+        ]
+      },
+      "server_execution_ms": {
+        "runs": 10,
+        "median_ms": 47.338,
+        "q1_ms": 46.059,
+        "q3_ms": 50.908,
+        "iqr_ms": 4.848,
+        "min_ms": 43.842,
+        "max_ms": 54.81,
+        "stdev_ms": 3.606,
+        "cv_percent": 7.4,
+        "samples_ms": [
+          47.859,
+          45.959,
+          45.406,
+          54.81,
+          46.36,
+          43.842,
+          46.818,
+          53.231,
+          51.401,
+          49.428
+        ]
+      },
+      "server_planning_ms": {
+        "runs": 10,
+        "median_ms": 0.412,
+        "q1_ms": 0.401,
+        "q3_ms": 0.443,
+        "iqr_ms": 0.043,
+        "min_ms": 0.389,
+        "max_ms": 0.572,
+        "stdev_ms": 0.055,
+        "cv_percent": 12.6,
+        "samples_ms": [
+          0.572,
+          0.412,
+          0.389,
+          0.466,
+          0.413,
+          0.405,
+          0.446,
+          0.395,
+          0.435,
+          0.399
+        ]
+      },
+      "rows_returned": [
+        10
+      ],
+      "shared_buffers_accessed": [
+        1648
+      ],
+      "plan": "Limit > Sort > Aggregate > Hash Join > Hash Join > Seq Scan on trip > Hash > Seq Scan on rating > Hash > Seq Scan on driver",
+      "plan_details": {
+        "Sort Method": [
+          "top-N heapsort"
+        ],
+        "Sort Space Used": [
+          26
+        ],
+        "Sort Space Type": [
+          "Memory"
+        ],
+        "Peak Memory Usage": [
+          321,
+          2186,
+          62
+        ],
+        "Disk Usage": [
+          0
+        ],
+        "Hash Batches": [
+          1,
+          1
+        ],
+        "Original Hash Batches": [
+          1,
+          1
+        ]
+      },
+      "jit": null
+    },
+    {
+      "dbms": "PostgreSQL",
+      "setting": "jit",
+      "value": "jit=on",
+      "default": "on",
+      "query": "P4",
+      "parameter_sets": 1,
+      "client_ms_per_execution": {
+        "runs": 10,
+        "median_ms": 38.474,
+        "q1_ms": 37.66,
+        "q3_ms": 38.869,
+        "iqr_ms": 1.209,
+        "min_ms": 36.59,
+        "max_ms": 48.269,
+        "stdev_ms": 3.437,
+        "cv_percent": 8.7,
+        "samples_ms": [
+          37.941,
+          38.774,
+          38.728,
+          38.219,
+          37.566,
+          38.901,
+          41.972,
+          48.269,
+          37.127,
+          36.59
+        ]
+      },
+      "server_execution_ms": {
+        "runs": 10,
+        "median_ms": 47.807,
+        "q1_ms": 46.532,
+        "q3_ms": 50.296,
+        "iqr_ms": 3.765,
+        "min_ms": 44.979,
+        "max_ms": 54.501,
+        "stdev_ms": 3.095,
+        "cv_percent": 6.4,
+        "samples_ms": [
+          51.958,
+          46.764,
+          48.239,
+          54.501,
+          47.686,
+          44.979,
+          45.115,
+          46.454,
+          50.982,
+          47.928
+        ]
+      },
+      "server_planning_ms": {
+        "runs": 10,
+        "median_ms": 0.439,
+        "q1_ms": 0.436,
+        "q3_ms": 0.467,
+        "iqr_ms": 0.03,
+        "min_ms": 0.379,
+        "max_ms": 0.601,
+        "stdev_ms": 0.062,
+        "cv_percent": 13.6,
+        "samples_ms": [
+          0.601,
+          0.524,
+          0.438,
+          0.379,
+          0.436,
+          0.413,
+          0.438,
+          0.474,
+          0.44,
+          0.446
+        ]
+      },
+      "rows_returned": [
+        10
+      ],
+      "shared_buffers_accessed": [
+        1648
+      ],
+      "plan": "Limit > Sort > Aggregate > Hash Join > Hash Join > Seq Scan on trip > Hash > Seq Scan on rating > Hash > Seq Scan on driver",
+      "plan_details": {
+        "Sort Method": [
+          "top-N heapsort"
+        ],
+        "Sort Space Used": [
+          26
+        ],
+        "Sort Space Type": [
+          "Memory"
+        ],
+        "Peak Memory Usage": [
+          321,
+          2186,
+          62
+        ],
+        "Disk Usage": [
+          0
+        ],
+        "Hash Batches": [
+          1,
+          1
+        ],
+        "Original Hash Batches": [
+          1,
+          1
+        ]
+      },
+      "jit": null
+    },
+    {
+      "dbms": "PostgreSQL",
+      "setting": "jit",
+      "value": "jit=on, jit_above_cost=0",
+      "default": "on",
+      "query": "P4",
+      "parameter_sets": 1,
+      "client_ms_per_execution": {
+        "runs": 10,
+        "median_ms": 50.086,
+        "q1_ms": 47.968,
+        "q3_ms": 63.444,
+        "iqr_ms": 15.476,
+        "min_ms": 44.804,
+        "max_ms": 92.193,
+        "stdev_ms": 16.299,
+        "cv_percent": 27.8,
+        "samples_ms": [
+          46.045,
+          44.804,
+          81.04,
+          60.807,
+          64.323,
+          92.193,
+          51.576,
+          48.125,
+          47.915,
+          48.597
+        ]
+      },
+      "server_execution_ms": {
+        "runs": 10,
+        "median_ms": 58.315,
+        "q1_ms": 55.751,
+        "q3_ms": 71.017,
+        "iqr_ms": 15.266,
+        "min_ms": 51.943,
+        "max_ms": 154.406,
+        "stdev_ms": 31.292,
+        "cv_percent": 43.9,
+        "samples_ms": [
+          58.403,
+          55.404,
+          75.101,
+          58.767,
+          51.943,
+          58.227,
+          55.121,
+          56.793,
+          154.406,
+          88.551
+        ]
+      },
+      "server_planning_ms": {
+        "runs": 10,
+        "median_ms": 0.496,
+        "q1_ms": 0.413,
+        "q3_ms": 0.529,
+        "iqr_ms": 0.116,
+        "min_ms": 0.409,
+        "max_ms": 0.683,
+        "stdev_ms": 0.087,
+        "cv_percent": 17.6,
+        "samples_ms": [
+          0.497,
+          0.527,
+          0.412,
+          0.496,
+          0.418,
+          0.683,
+          0.41,
+          0.409,
+          0.548,
+          0.53
+        ]
+      },
+      "rows_returned": [
+        10
+      ],
+      "shared_buffers_accessed": [
+        1648
+      ],
+      "plan": "Limit > Sort > Aggregate > Hash Join > Hash Join > Seq Scan on trip > Hash > Seq Scan on rating > Hash > Seq Scan on driver",
+      "plan_details": {
+        "Sort Method": [
+          "top-N heapsort"
+        ],
+        "Sort Space Used": [
+          26
+        ],
+        "Sort Space Type": [
+          "Memory"
+        ],
+        "Peak Memory Usage": [
+          321,
+          2186,
+          62
+        ],
+        "Disk Usage": [
+          0
+        ],
+        "Hash Batches": [
+          1,
+          1
+        ],
+        "Original Hash Batches": [
+          1,
+          1
+        ]
+      },
+      "jit": {
+        "Functions": 27,
+        "Options": {
+          "Inlining": false,
+          "Optimization": false,
+          "Expressions": true,
+          "Deforming": true
+        },
+        "Timing": {
+          "Generation": {
+            "Deform": 0.786,
+            "Total": 1.878
+          },
+          "Inlining": 0.0,
+          "Optimization": 0.875,
+          "Emission": 16.294,
+          "Total": 19.047
+        }
+      }
+    },
+    {
+      "dbms": "PostgreSQL",
+      "setting": "jit",
+      "value": "jit=off",
+      "default": "on",
+      "query": "P4",
+      "parameter_sets": 1,
+      "client_ms_per_execution": {
+        "runs": 10,
+        "median_ms": 40.547,
+        "q1_ms": 39.311,
+        "q3_ms": 43.998,
+        "iqr_ms": 4.687,
+        "min_ms": 37.421,
+        "max_ms": 48.816,
+        "stdev_ms": 3.62,
+        "cv_percent": 8.7,
+        "samples_ms": [
+          39.888,
+          37.421,
+          39.119,
+          41.36,
+          48.816,
+          45.778,
+          44.877,
+          40.815,
+          40.28,
+          38.633
+        ]
+      },
+      "server_execution_ms": {
+        "runs": 10,
+        "median_ms": 50.183,
+        "q1_ms": 49.37,
+        "q3_ms": 52.69,
+        "iqr_ms": 3.32,
+        "min_ms": 44.463,
+        "max_ms": 69.322,
+        "stdev_ms": 7.824,
+        "cv_percent": 14.7,
+        "samples_ms": [
+          52.377,
+          47.663,
+          52.794,
+          49.674,
+          44.463,
+          50.608,
+          69.322,
+          64.897,
+          49.759,
+          49.269
+        ]
+      },
+      "server_planning_ms": {
+        "runs": 10,
+        "median_ms": 0.441,
+        "q1_ms": 0.412,
+        "q3_ms": 0.492,
+        "iqr_ms": 0.08,
+        "min_ms": 0.385,
+        "max_ms": 0.838,
+        "stdev_ms": 0.133,
+        "cv_percent": 27.4,
+        "samples_ms": [
+          0.41,
+          0.445,
+          0.5,
+          0.417,
+          0.385,
+          0.47,
+          0.838,
+          0.559,
+          0.436,
+          0.411
+        ]
+      },
+      "rows_returned": [
+        10
+      ],
+      "shared_buffers_accessed": [
+        1648
+      ],
+      "plan": "Limit > Sort > Aggregate > Hash Join > Hash Join > Seq Scan on trip > Hash > Seq Scan on rating > Hash > Seq Scan on driver",
+      "plan_details": {
+        "Sort Method": [
+          "top-N heapsort"
+        ],
+        "Sort Space Used": [
+          26
+        ],
+        "Sort Space Type": [
+          "Memory"
+        ],
+        "Peak Memory Usage": [
+          321,
+          2186,
+          62
+        ],
+        "Disk Usage": [
+          0
+        ],
+        "Hash Batches": [
+          1,
+          1
+        ],
+        "Original Hash Batches": [
+          1,
+          1
+        ]
+      },
+      "jit": null
+    },
+    {
+      "dbms": "MongoDB",
+      "setting": "internalQueryFrameworkControl",
+      "value": "trySbeRestricted",
+      "default": "trySbeRestricted",
+      "query": "M4",
+      "parameter_sets": 3,
+      "client_ms_per_execution": {
+        "runs": 10,
+        "median_ms": 315.599,
+        "q1_ms": 307.526,
+        "q3_ms": 316.883,
+        "iqr_ms": 9.357,
+        "min_ms": 299.01,
+        "max_ms": 327.964,
+        "stdev_ms": 8.149,
+        "cv_percent": 2.6,
+        "samples_ms": [
+          310.235,
+          315.605,
+          317.102,
+          299.01,
+          304.833,
+          306.623,
+          317.726,
+          327.964,
+          315.592,
+          316.228
+        ]
+      },
+      "server_ms_median": 330,
+      "plan": "GROUP > COLLSCAN",
+      "docs_examined": [
+        268167,
+        268167,
+        268167
+      ],
+      "keys_examined": [
+        0,
+        0,
+        0
+      ],
+      "returned": [
+        14,
+        14,
+        14
+      ]
+    },
+    {
+      "dbms": "MongoDB",
+      "setting": "internalQueryFrameworkControl",
+      "value": "trySbeRestricted",
+      "default": "trySbeRestricted",
+      "query": "M1",
+      "parameter_sets": 10,
+      "client_ms_per_execution": {
+        "runs": 10,
+        "median_ms": 2.633,
+        "q1_ms": 2.594,
+        "q3_ms": 2.663,
+        "iqr_ms": 0.069,
+        "min_ms": 2.561,
+        "max_ms": 2.766,
+        "stdev_ms": 0.064,
+        "cv_percent": 2.4,
+        "samples_ms": [
+          2.613,
+          2.64,
+          2.561,
+          2.659,
+          2.588,
+          2.626,
+          2.561,
+          2.704,
+          2.664,
+          2.766
+        ]
+      },
+      "server_ms_median": 0.0,
+      "plan": "PROJECTION_SIMPLE > FETCH > IXSCAN(idx_trip_timeline)",
+      "docs_examined": [
+        6,
+        6,
+        6,
+        2,
+        6,
+        6,
+        6,
+        2,
+        6,
+        6
+      ],
+      "keys_examined": [
+        6,
+        6,
+        6,
+        2,
+        6,
+        6,
+        6,
+        2,
+        6,
+        6
+      ],
+      "returned": [
+        6,
+        6,
+        6,
+        2,
+        6,
+        6,
+        6,
+        2,
+        6,
+        6
+      ]
+    },
+    {
+      "dbms": "MongoDB",
+      "setting": "internalQueryFrameworkControl",
+      "value": "trySbeEngine",
+      "default": "trySbeRestricted",
+      "query": "M4",
+      "parameter_sets": 3,
+      "client_ms_per_execution": {
+        "runs": 10,
+        "median_ms": 272.983,
+        "q1_ms": 267.823,
+        "q3_ms": 280.156,
+        "iqr_ms": 12.333,
+        "min_ms": 255.833,
+        "max_ms": 299.669,
+        "stdev_ms": 12.426,
+        "cv_percent": 4.5,
+        "samples_ms": [
+          273.899,
+          270.138,
+          255.833,
+          264.18,
+          281.024,
+          267.052,
+          277.551,
+          287.542,
+          299.669,
+          272.067
+        ]
+      },
+      "server_ms_median": 287,
+      "plan": "SORT > GROUP > MATCH > PROJECTION_DEFAULT > GROUP > COLLSCAN",
+      "docs_examined": [
+        268167,
+        268167,
+        268167
+      ],
+      "keys_examined": [
+        0,
+        0,
+        0
+      ],
+      "returned": [
+        14,
+        14,
+        14
+      ]
+    },
+    {
+      "dbms": "MongoDB",
+      "setting": "internalQueryFrameworkControl",
+      "value": "trySbeEngine",
+      "default": "trySbeRestricted",
+      "query": "M1",
+      "parameter_sets": 10,
+      "client_ms_per_execution": {
+        "runs": 10,
+        "median_ms": 3.048,
+        "q1_ms": 3.022,
+        "q3_ms": 3.097,
+        "iqr_ms": 0.075,
+        "min_ms": 2.979,
+        "max_ms": 3.118,
+        "stdev_ms": 0.052,
+        "cv_percent": 1.7,
+        "samples_ms": [
+          3.113,
+          3.047,
+          3.118,
+          3.02,
+          3.05,
+          3.049,
+          2.979,
+          3.027,
+          3.117,
+          2.983
+        ]
+      },
+      "server_ms_median": 0.0,
+      "plan": "PROJECTION_SIMPLE > FETCH > IXSCAN(idx_trip_timeline)",
+      "docs_examined": [
+        6,
+        6,
+        6,
+        2,
+        6,
+        6,
+        6,
+        2,
+        6,
+        6
+      ],
+      "keys_examined": [
+        6,
+        6,
+        6,
+        2,
+        6,
+        6,
+        6,
+        2,
+        6,
+        6
+      ],
+      "returned": [
+        6,
+        6,
+        6,
+        2,
+        6,
+        6,
+        6,
+        2,
+        6,
+        6
+      ]
+    },
+    {
+      "dbms": "MongoDB",
+      "setting": "internalQueryFrameworkControl",
+      "value": "forceClassicEngine",
+      "default": "trySbeRestricted",
+      "query": "M4",
+      "parameter_sets": 3,
+      "client_ms_per_execution": {
+        "runs": 10,
+        "median_ms": 335.51,
+        "q1_ms": 332.871,
+        "q3_ms": 340.916,
+        "iqr_ms": 8.045,
+        "min_ms": 328.896,
+        "max_ms": 349.295,
+        "stdev_ms": 6.543,
+        "cv_percent": 1.9,
+        "samples_ms": [
+          336.498,
+          335.728,
+          334.091,
+          332.464,
+          335.291,
+          342.389,
+          343.759,
+          329.222,
+          328.896,
+          349.295
+        ]
+      },
+      "server_ms_median": 360,
+      "plan": "PROJECTION_SIMPLE > COLLSCAN",
+      "docs_examined": [
+        268167,
+        268167,
+        268167
+      ],
+      "keys_examined": [
+        0,
+        0,
+        0
+      ],
+      "returned": [
+        14,
+        14,
+        14
+      ]
+    },
+    {
+      "dbms": "MongoDB",
+      "setting": "internalQueryFrameworkControl",
+      "value": "forceClassicEngine",
+      "default": "trySbeRestricted",
+      "query": "M1",
+      "parameter_sets": 10,
+      "client_ms_per_execution": {
+        "runs": 10,
+        "median_ms": 2.659,
+        "q1_ms": 2.612,
+        "q3_ms": 2.716,
+        "iqr_ms": 0.104,
+        "min_ms": 2.532,
+        "max_ms": 2.745,
+        "stdev_ms": 0.075,
+        "cv_percent": 2.8,
+        "samples_ms": [
+          2.66,
+          2.707,
+          2.745,
+          2.659,
+          2.734,
+          2.645,
+          2.601,
+          2.719,
+          2.549,
+          2.532
+        ]
+      },
+      "server_ms_median": 0.0,
+      "plan": "PROJECTION_SIMPLE > FETCH > IXSCAN(idx_trip_timeline)",
+      "docs_examined": [
+        6,
+        6,
+        6,
+        2,
+        6,
+        6,
+        6,
+        2,
+        6,
+        6
+      ],
+      "keys_examined": [
+        6,
+        6,
+        6,
+        2,
+        6,
+        6,
+        6,
+        2,
+        6,
+        6
+      ],
+      "returned": [
+        6,
+        6,
+        6,
+        2,
+        6,
+        6,
+        6,
+        2,
+        6,
+        6
+      ]
+    },
+    {
+      "dbms": "MongoDB",
+      "setting": "internalQueryMaxBlockingSortMemoryUsageBytes",
+      "value": "102400 KiB",
+      "default": "102400 KiB",
+      "query": "S1 notifications.find({status:'UNREAD'}).sort({created_at:-1})",
+      "client_ms_per_execution": {
+        "runs": 10,
+        "median_ms": 186.971,
+        "q1_ms": 180.883,
+        "q3_ms": 196.965,
+        "iqr_ms": 16.082,
+        "min_ms": 176.175,
+        "max_ms": 242.548,
+        "stdev_ms": 19.994,
+        "cv_percent": 10.3,
+        "samples_ms": [
+          187.221,
+          198.355,
+          186.722,
+          178.464,
+          209.479,
+          180.517,
+          242.548,
+          181.978,
+          176.175,
+          192.794
+        ]
+      },
+      "plan": "SORT > PROJECTION_SIMPLE > COLLSCAN",
+      "used_disk": false,
+      "spills": 0,
+      "returned": [
+        19817
+      ]
+    },
+    {
+      "dbms": "MongoDB",
+      "setting": "internalQueryMaxBlockingSortMemoryUsageBytes",
+      "value": "1024 KiB",
+      "default": "102400 KiB",
+      "query": "S1 notifications.find({status:'UNREAD'}).sort({created_at:-1})",
+      "client_ms_per_execution": {
+        "runs": 10,
+        "median_ms": 203.965,
+        "q1_ms": 198.098,
+        "q3_ms": 210.848,
+        "iqr_ms": 12.751,
+        "min_ms": 197.511,
+        "max_ms": 215.804,
+        "stdev_ms": 7.398,
+        "cv_percent": 3.6,
+        "samples_ms": [
+          197.62,
+          211.737,
+          199.796,
+          215.804,
+          208.135,
+          208.184,
+          197.956,
+          198.521,
+          214.02,
+          197.511
+        ]
+      },
+      "plan": "SORT > PROJECTION_SIMPLE > COLLSCAN",
+      "used_disk": true,
+      "spills": 5,
+      "returned": [
+        19817
+      ]
+    },
+    {
+      "dbms": "MongoDB",
+      "setting": "internalQueryMaxBlockingSortMemoryUsageBytes",
+      "value": "256 KiB",
+      "default": "102400 KiB",
+      "query": "S1 notifications.find({status:'UNREAD'}).sort({created_at:-1})",
+      "client_ms_per_execution": {
+        "runs": 10,
+        "median_ms": 223.612,
+        "q1_ms": 218.419,
+        "q3_ms": 228.903,
+        "iqr_ms": 10.484,
+        "min_ms": 214.32,
+        "max_ms": 251.732,
+        "stdev_ms": 11.013,
+        "cv_percent": 4.9,
+        "samples_ms": [
+          214.32,
+          215.603,
+          230.124,
+          225.24,
+          251.732,
+          225.021,
+          222.203,
+          217.77,
+          220.365,
+          233.373
+        ]
+      },
+      "plan": "SORT > PROJECTION_SIMPLE > COLLSCAN",
+      "used_disk": true,
+      "spills": 27,
+      "returned": [
+        19817
+      ]
+    },
+    {
+      "dbms": "MongoDB",
+      "setting": "journal durability",
+      "value": "journalCommitInterval=100 ms, writeConcern j=false",
+      "default": "journalCommitInterval=100 ms, j=false",
+      "query": "500 x insert_one(driver_locations)",
+      "client_ms_per_execution": {
+        "runs": 10,
+        "median_ms": 1581.376,
+        "q1_ms": 1560.954,
+        "q3_ms": 1636.283,
+        "iqr_ms": 75.329,
+        "min_ms": 1366.157,
+        "max_ms": 1838.517,
+        "stdev_ms": 117.866,
+        "cv_percent": 7.4,
+        "samples_ms": [
+          1366.157,
+          1643.031,
+          1538.82,
+          1559.592,
+          1566.816,
+          1565.041,
+          1838.517,
+          1616.039,
+          1595.935,
+          1662.163
+        ]
+      },
+      "us_per_insert_median": 3162.8
+    },
+    {
+      "dbms": "MongoDB",
+      "setting": "journal durability",
+      "value": "journalCommitInterval=500 ms, writeConcern j=false",
+      "default": "journalCommitInterval=100 ms, j=false",
+      "query": "500 x insert_one(driver_locations)",
+      "client_ms_per_execution": {
+        "runs": 10,
+        "median_ms": 1634.871,
+        "q1_ms": 1631.828,
+        "q3_ms": 1636.553,
+        "iqr_ms": 4.725,
+        "min_ms": 1608.804,
+        "max_ms": 1662.12,
+        "stdev_ms": 13.089,
+        "cv_percent": 0.8,
+        "samples_ms": [
+          1625.469,
+          1662.12,
+          1608.804,
+          1631.526,
+          1634.858,
+          1638.711,
+          1632.734,
+          1634.885,
+          1636.413,
+          1636.6
+        ]
+      },
+      "us_per_insert_median": 3269.7
+    },
+    {
+      "dbms": "MongoDB",
+      "setting": "journal durability",
+      "value": "journalCommitInterval=100 ms, writeConcern j=true",
+      "default": "journalCommitInterval=100 ms, j=false",
+      "query": "500 x insert_one(driver_locations)",
+      "client_ms_per_execution": {
+        "runs": 10,
+        "median_ms": 2679.806,
+        "q1_ms": 2570.929,
+        "q3_ms": 2786.894,
+        "iqr_ms": 215.965,
+        "min_ms": 2401.409,
+        "max_ms": 2875.147,
+        "stdev_ms": 164.378,
+        "cv_percent": 6.2,
+        "samples_ms": [
+          2698.951,
+          2875.147,
+          2660.231,
+          2852.985,
+          2705.798,
+          2660.66,
+          2813.925,
+          2541.161,
+          2432.985,
+          2401.409
+        ]
+      },
+      "us_per_insert_median": 5359.6
+    },
+    {
+      "dbms": "MongoDB",
+      "setting": "wiredTiger cache_size",
+      "value": "cache_size=3287M",
+      "default": "cache_size=3287M",
+      "query": "M4",
+      "parameter_sets": 3,
+      "client_ms_per_execution": {
+        "runs": 10,
+        "median_ms": 298.605,
+        "q1_ms": 296.869,
+        "q3_ms": 312.083,
+        "iqr_ms": 15.214,
+        "min_ms": 295.385,
+        "max_ms": 335.68,
+        "stdev_ms": 12.852,
+        "cv_percent": 4.2,
+        "samples_ms": [
+          335.68,
+          307.717,
+          299.734,
+          313.631,
+          296.797,
+          295.805,
+          297.083,
+          297.476,
+          313.538,
+          295.385
+        ]
+      },
+      "server_ms_median": 309,
+      "plan": "GROUP > COLLSCAN",
+      "docs_examined": [
+        268167,
+        268167,
+        268167
+      ],
+      "keys_examined": [
+        0,
+        0,
+        0
+      ],
+      "returned": [
+        14,
+        14,
+        14
+      ]
+    },
+    {
+      "dbms": "MongoDB",
+      "setting": "wiredTiger cache_size",
+      "value": "cache_size=3287M",
+      "default": "cache_size=3287M",
+      "query": "M3",
+      "parameter_sets": 10,
+      "client_ms_per_execution": {
+        "runs": 10,
+        "median_ms": 2.816,
+        "q1_ms": 2.807,
+        "q3_ms": 2.881,
+        "iqr_ms": 0.074,
+        "min_ms": 2.749,
+        "max_ms": 3.162,
+        "stdev_ms": 0.119,
+        "cv_percent": 4.2,
+        "samples_ms": [
+          2.817,
+          2.952,
+          2.749,
+          2.805,
+          2.902,
+          2.813,
+          2.8,
+          3.162,
+          2.817,
+          2.815
+        ]
+      },
+      "server_ms_median": 0.0,
+      "plan": "PROJECTION_SIMPLE > FETCH > IXSCAN(idx_available_time_location)",
+      "docs_examined": [
+        2,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        3,
+        1,
+        1
+      ],
+      "keys_examined": [
+        6,
+        13,
+        5,
+        12,
+        9,
+        7,
+        5,
+        9,
+        7,
+        4
+      ],
+      "returned": [
+        2,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        3,
+        1,
+        1
+      ]
+    },
+    {
+      "dbms": "MongoDB",
+      "setting": "wiredTiger cache_size",
+      "value": "cache_size=256M",
+      "default": "cache_size=3287M",
+      "query": "M4",
+      "parameter_sets": 3,
+      "client_ms_per_execution": {
+        "runs": 10,
+        "median_ms": 330.629,
+        "q1_ms": 317.981,
+        "q3_ms": 335.085,
+        "iqr_ms": 17.104,
+        "min_ms": 312.559,
+        "max_ms": 364.963,
+        "stdev_ms": 16.55,
+        "cv_percent": 5.0,
+        "samples_ms": [
+          316.433,
+          364.963,
+          327.25,
+          335.215,
+          312.559,
+          351.3,
+          316.915,
+          334.695,
+          334.009,
+          321.178
+        ]
+      },
+      "server_ms_median": 333,
+      "plan": "GROUP > COLLSCAN",
+      "docs_examined": [
+        268167,
+        268167,
+        268167
+      ],
+      "keys_examined": [
+        0,
+        0,
+        0
+      ],
+      "returned": [
+        14,
+        14,
+        14
+      ]
+    },
+    {
+      "dbms": "MongoDB",
+      "setting": "wiredTiger cache_size",
+      "value": "cache_size=256M",
+      "default": "cache_size=3287M",
+      "query": "M3",
+      "parameter_sets": 10,
+      "client_ms_per_execution": {
+        "runs": 10,
+        "median_ms": 3.183,
+        "q1_ms": 3.171,
+        "q3_ms": 3.226,
+        "iqr_ms": 0.054,
+        "min_ms": 3.143,
+        "max_ms": 3.265,
+        "stdev_ms": 0.039,
+        "cv_percent": 1.2,
+        "samples_ms": [
+          3.171,
+          3.246,
+          3.143,
+          3.17,
+          3.177,
+          3.235,
+          3.265,
+          3.189,
+          3.199,
+          3.173
+        ]
+      },
+      "server_ms_median": 0.0,
+      "plan": "PROJECTION_SIMPLE > FETCH > IXSCAN(idx_available_time_location)",
+      "docs_examined": [
+        2,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        3,
+        1,
+        1
+      ],
+      "keys_examined": [
+        6,
+        13,
+        5,
+        12,
+        9,
+        7,
+        5,
+        9,
+        7,
+        4
+      ],
+      "returned": [
+        2,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        3,
+        1,
+        1
+      ]
+    }
+  ]
+}

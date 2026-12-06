@@ -1,0 +1,371 @@
+{
+  "explainVersion": "2",
+  "stages": [
+    {
+      "$cursor": {
+        "queryPlanner": {
+          "namespace": "tvde_operations.trip_events",
+          "parsedQuery": {
+            "$and": [
+              {
+                "timestamp": {
+                  "$lt": "2026-09-01T00:00:00"
+                }
+              },
+              {
+                "timestamp": {
+                  "$gte": "2026-08-01T00:00:00"
+                }
+              },
+              {
+                "event_type": {
+                  "$in": [
+                    "DRIVER_ASSIGNED",
+                    "TRIP_STARTED"
+                  ]
+                }
+              }
+            ]
+          },
+          "indexFilterSet": false,
+          "queryHash": "A497CC51",
+          "planCacheShapeHash": "A497CC51",
+          "planCacheKey": "0DD135D8",
+          "optimizationTimeMillis": 0,
+          "maxIndexedOrSolutionsReached": false,
+          "maxIndexedAndSolutionsReached": false,
+          "maxScansToExplodeReached": false,
+          "prunedSimilarIndexes": false,
+          "winningPlan": {
+            "isCached": false,
+            "queryPlan": {
+              "stage": "GROUP",
+              "planNodeId": 3,
+              "inputStage": {
+                "stage": "COLLSCAN",
+                "planNodeId": 1,
+                "filter": {
+                  "$and": [
+                    {
+                      "timestamp": {
+                        "$lt": "2026-09-01T00:00:00"
+                      }
+                    },
+                    {
+                      "timestamp": {
+                        "$gte": "2026-08-01T00:00:00"
+                      }
+                    },
+                    {
+                      "event_type": {
+                        "$in": [
+                          "DRIVER_ASSIGNED",
+                          "TRIP_STARTED"
+                        ]
+                      }
+                    }
+                  ]
+                },
+                "direction": "forward"
+              }
+            },
+            "slotBasedPlan": {
+              "slots": "$$RESULT=s11 env: { s6 = InList(\"DRIVER_ASSIGNED\" \"TRIP_STARTED\") }",
+              "stages": "[3] project [s11 = newObj(\"_id\", s8, \"events\", s10)] \n[3] project [s10 = getElement(s9, 0)] \n[3] group [s8] [s9 = addToArrayCapped(newObj(\"k\", s1, \"v\", s2), 104857600)] spillSlots[s7] mergingExprs[aggConcatArraysCapped(s7, 104857600)] \n[3] project [s8 = (s3 ?: null)] \n[1] filter {(traverseF(s2, lambda(l4.0) { ((move(l4.0) < Date(1788220800000)) ?: false) }, false) && (traverseF(s2, lambda(l5.0) { ((move(l5.0) >= Date(1785542400000)) ?: false) }, false) && traverseF(s1, lambda(l6.0) { isMember(move(l6.0), s6) }, false)))} \n[1] scan s4 s5 none none none none none none lowPriority [s1 = event_type, s2 = timestamp, s3 = trip_id] @\"4be330bc-410b-4701-ab6e-8bb323854264\" true false "
+            }
+          },
+          "rejectedPlans": []
+        },
+        "executionStats": {
+          "executionSuccess": true,
+          "nReturned": 10998,
+          "executionTimeMillis": 275,
+          "totalKeysExamined": 0,
+          "totalDocsExamined": 268167,
+          "executionStages": {
+            "stage": "project",
+            "planNodeId": 3,
+            "nReturned": 10998,
+            "executionTimeMillisEstimate": 200,
+            "opens": 1,
+            "closes": 1,
+            "saveState": 23,
+            "restoreState": 23,
+            "isEOF": 1,
+            "projections": {
+              "11": "newObj(\"_id\", s8, \"events\", s10) "
+            },
+            "inputStage": {
+              "stage": "project",
+              "planNodeId": 3,
+              "nReturned": 10998,
+              "executionTimeMillisEstimate": 183,
+              "opens": 1,
+              "closes": 1,
+              "saveState": 23,
+              "restoreState": 23,
+              "isEOF": 1,
+              "projections": {
+                "10": "getElement(s9, 0) "
+              },
+              "inputStage": {
+                "stage": "group",
+                "planNodeId": 3,
+                "nReturned": 10998,
+                "executionTimeMillisEstimate": 182,
+                "opens": 1,
+                "closes": 1,
+                "saveState": 23,
+                "restoreState": 23,
+                "isEOF": 1,
+                "groupBySlots": [
+                  8
+                ],
+                "expressions": {
+                  "9": "addToArrayCapped(newObj(\"k\", s1, \"v\", s2), 104857600) ",
+                  "initExprs": {
+                    "9": null
+                  }
+                },
+                "mergingExprs": {
+                  "7": "aggConcatArraysCapped(s7, 104857600) "
+                },
+                "usedDisk": false,
+                "spills": 0,
+                "spilledBytes": 0,
+                "spilledRecords": 0,
+                "spilledDataStorageSize": 0,
+                "inputStage": {
+                  "stage": "project",
+                  "planNodeId": 3,
+                  "nReturned": 21996,
+                  "executionTimeMillisEstimate": 108,
+                  "opens": 1,
+                  "closes": 1,
+                  "saveState": 23,
+                  "restoreState": 23,
+                  "isEOF": 1,
+                  "projections": {
+                    "8": "(s3 ?: null) "
+                  },
+                  "inputStage": {
+                    "stage": "filter",
+                    "planNodeId": 1,
+                    "nReturned": 21996,
+                    "executionTimeMillisEstimate": 108,
+                    "opens": 1,
+                    "closes": 1,
+                    "saveState": 23,
+                    "restoreState": 23,
+                    "isEOF": 1,
+                    "numTested": 268167,
+                    "filter": "(traverseF(s2, lambda(l4.0) { ((move(l4.0) < Date(1788220800000)) ?: false) }, false) && (traverseF(s2, lambda(l5.0) { ((move(l5.0) >= Date(1785542400000)) ?: false) }, false) && traverseF(s1, lambda(l6.0) { isMember(move(l6.0), s6) }, false))) ",
+                    "inputStage": {
+                      "stage": "scan",
+                      "planNodeId": 1,
+                      "nReturned": 268167,
+                      "executionTimeMillisEstimate": 78,
+                      "opens": 1,
+                      "closes": 1,
+                      "saveState": 23,
+                      "restoreState": 23,
+                      "isEOF": 1,
+                      "numReads": 268167,
+                      "recordSlot": 4,
+                      "recordIdSlot": 5,
+                      "scanFieldNames": [
+                        "event_type",
+                        "timestamp",
+                        "trip_id"
+                      ],
+                      "scanFieldSlots": [
+                        1,
+                        2,
+                        3
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "nReturned": 10998,
+      "executionTimeMillisEstimate": 239
+    },
+    {
+      "$project": {
+        "_id": true,
+        "e": {
+          "$arrayToObject": [
+            "$events"
+          ]
+        }
+      },
+      "nReturned": 10998,
+      "executionTimeMillisEstimate": 249
+    },
+    {
+      "$match": {
+        "$and": [
+          {
+            "e.DRIVER_ASSIGNED": {
+              "$exists": true
+            }
+          },
+          {
+            "e.TRIP_STARTED": {
+              "$exists": true
+            }
+          }
+        ]
+      },
+      "nReturned": 10998,
+      "executionTimeMillisEstimate": 249
+    },
+    {
+      "$group": {
+        "_id": {
+          "$hour": {
+            "date": "$e.DRIVER_ASSIGNED"
+          }
+        },
+        "trips": {
+          "$sum": {
+            "$const": 1
+          }
+        },
+        "average_pickup_minutes": {
+          "$avg": {
+            "$dateDiff": {
+              "startDate": "$e.DRIVER_ASSIGNED",
+              "endDate": "$e.TRIP_STARTED",
+              "unit": {
+                "$const": "minute"
+              }
+            }
+          }
+        }
+      },
+      "maxAccumulatorMemoryUsageBytes": {
+        "trips": 1792,
+        "average_pickup_minutes": 1456
+      },
+      "totalOutputDataSizeBytes": 3878,
+      "usedDisk": false,
+      "spills": 0,
+      "spilledDataStorageSize": 0,
+      "numBytesSpilledEstimate": 0,
+      "spilledRecords": 0,
+      "nReturned": 14,
+      "executionTimeMillisEstimate": 267
+    },
+    {
+      "$sort": {
+        "sortKey": {
+          "_id": 1
+        }
+      },
+      "totalDataSizeSortedBytesEstimate": 3990,
+      "usedDisk": false,
+      "spills": 0,
+      "spilledDataStorageSize": 0,
+      "nReturned": 14,
+      "executionTimeMillisEstimate": 267
+    }
+  ],
+  "queryShapeHash": "A8A7238179BCD110AAE07686AA6E23617085167D06485E2B79A2D6EC7736E87A",
+  "serverInfo": {
+    "host": "f582abd62ee9",
+    "port": 27017,
+    "version": "8.0.38",
+    "gitVersion": "b2f7afe3a6838999fd375c7a7ea678189f795568"
+  },
+  "serverParameters": {
+    "internalQueryFacetBufferSizeBytes": 104857600,
+    "internalQueryFacetMaxOutputDocSizeBytes": 104857600,
+    "internalLookupStageIntermediateDocumentMaxSizeBytes": 104857600,
+    "internalDocumentSourceGroupMaxMemoryBytes": 104857600,
+    "internalQueryMaxBlockingSortMemoryUsageBytes": 104857600,
+    "internalQueryProhibitBlockingMergeOnMongoS": 0,
+    "internalQueryMaxAddToSetBytes": 104857600,
+    "internalDocumentSourceSetWindowFieldsMaxMemoryBytes": 104857600,
+    "internalQueryFrameworkControl": "trySbeRestricted",
+    "internalQueryPlannerIgnoreIndexWithCollationForRegex": 1
+  },
+  "command": {
+    "aggregate": "trip_events",
+    "pipeline": [
+      {
+        "$match": {
+          "event_type": {
+            "$in": [
+              "DRIVER_ASSIGNED",
+              "TRIP_STARTED"
+            ]
+          },
+          "timestamp": {
+            "$gte": "2026-08-01T00:00:00",
+            "$lt": "2026-09-01T00:00:00"
+          }
+        }
+      },
+      {
+        "$group": {
+          "_id": "$trip_id",
+          "events": {
+            "$push": {
+              "k": "$event_type",
+              "v": "$timestamp"
+            }
+          }
+        }
+      },
+      {
+        "$project": {
+          "e": {
+            "$arrayToObject": "$events"
+          }
+        }
+      },
+      {
+        "$match": {
+          "e.DRIVER_ASSIGNED": {
+            "$exists": true
+          },
+          "e.TRIP_STARTED": {
+            "$exists": true
+          }
+        }
+      },
+      {
+        "$group": {
+          "_id": {
+            "$hour": "$e.DRIVER_ASSIGNED"
+          },
+          "trips": {
+            "$sum": 1
+          },
+          "average_pickup_minutes": {
+            "$avg": {
+              "$dateDiff": {
+                "startDate": "$e.DRIVER_ASSIGNED",
+                "endDate": "$e.TRIP_STARTED",
+                "unit": "minute"
+              }
+            }
+          }
+        }
+      },
+      {
+        "$sort": {
+          "_id": 1
+        }
+      }
+    ],
+    "cursor": {},
+    "$db": "tvde_operations"
+  },
+  "ok": 1.0
+}

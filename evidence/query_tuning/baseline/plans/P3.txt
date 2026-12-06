@@ -1,0 +1,12 @@
+Limit  (cost=2107.38..2107.42 rows=18 width=46) (actual time=12.491..12.495 rows=20 loops=1)
+  Buffers: shared hit=982
+  ->  Sort  (cost=2107.38..2107.42 rows=18 width=46) (actual time=12.488..12.490 rows=20 loops=1)
+        Sort Key: requested_at
+        Sort Method: top-N heapsort  Memory: 28kB
+        Buffers: shared hit=982
+        ->  Seq Scan on trip  (cost=0.00..2107.00 rows=18 width=46) (actual time=0.127..12.403 rows=161 loops=1)
+              Filter: ((pickup_latitude >= 40.6205) AND (pickup_latitude <= 40.6605) AND (pickup_longitude >= '-8.6738'::numeric) AND (pickup_longitude <= '-8.6338'::numeric) AND ((status)::text = 'REQUESTED'::text))
+              Rows Removed by Filter: 49839
+              Buffers: shared hit=982
+Planning Time: 0.117 ms
+Execution Time: 12.515 ms

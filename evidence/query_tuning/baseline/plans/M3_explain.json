@@ -1,0 +1,215 @@
+{
+  "explainVersion": "1",
+  "queryPlanner": {
+    "namespace": "tvde_operations.driver_locations",
+    "parsedQuery": {
+      "$and": [
+        {
+          "availability": {
+            "$eq": "AVAILABLE"
+          }
+        },
+        {
+          "timestamp": {
+            "$lte": "2026-05-07T07:00:02+00:00"
+          }
+        },
+        {
+          "timestamp": {
+            "$gte": "2026-05-07T06:30:02+00:00"
+          }
+        },
+        {
+          "location": {
+            "$geoWithin": {
+              "$centerSphere": [
+                [
+                  -9.125403,
+                  38.740182
+                ],
+                0.00015678650381775137
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "indexFilterSet": false,
+    "queryHash": "89B47E38",
+    "planCacheShapeHash": "89B47E38",
+    "planCacheKey": "71E46EA8",
+    "optimizationTimeMillis": 0,
+    "maxIndexedOrSolutionsReached": false,
+    "maxIndexedAndSolutionsReached": false,
+    "maxScansToExplodeReached": false,
+    "prunedSimilarIndexes": false,
+    "winningPlan": {
+      "isCached": false,
+      "stage": "PROJECTION_SIMPLE",
+      "transformBy": {
+        "_id": 0,
+        "driver_id": 1,
+        "location": 1,
+        "timestamp": 1
+      },
+      "inputStage": {
+        "stage": "COLLSCAN",
+        "filter": {
+          "$and": [
+            {
+              "availability": {
+                "$eq": "AVAILABLE"
+              }
+            },
+            {
+              "timestamp": {
+                "$lte": "2026-05-07T07:00:02+00:00"
+              }
+            },
+            {
+              "timestamp": {
+                "$gte": "2026-05-07T06:30:02+00:00"
+              }
+            },
+            {
+              "location": {
+                "$geoWithin": {
+                  "$centerSphere": [
+                    [
+                      -9.125403,
+                      38.740182
+                    ],
+                    0.00015678650381775137
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "direction": "forward"
+      }
+    },
+    "rejectedPlans": []
+  },
+  "executionStats": {
+    "executionSuccess": true,
+    "nReturned": 2,
+    "executionTimeMillis": 112,
+    "totalKeysExamined": 0,
+    "totalDocsExamined": 200000,
+    "executionStages": {
+      "isCached": false,
+      "stage": "PROJECTION_SIMPLE",
+      "nReturned": 2,
+      "executionTimeMillisEstimate": 111,
+      "works": 200001,
+      "advanced": 2,
+      "needTime": 199998,
+      "needYield": 0,
+      "saveState": 6,
+      "restoreState": 6,
+      "isEOF": 1,
+      "transformBy": {
+        "_id": 0,
+        "driver_id": 1,
+        "location": 1,
+        "timestamp": 1
+      },
+      "inputStage": {
+        "stage": "COLLSCAN",
+        "filter": {
+          "$and": [
+            {
+              "availability": {
+                "$eq": "AVAILABLE"
+              }
+            },
+            {
+              "timestamp": {
+                "$lte": "2026-05-07T07:00:02+00:00"
+              }
+            },
+            {
+              "timestamp": {
+                "$gte": "2026-05-07T06:30:02+00:00"
+              }
+            },
+            {
+              "location": {
+                "$geoWithin": {
+                  "$centerSphere": [
+                    [
+                      -9.125403,
+                      38.740182
+                    ],
+                    0.00015678650381775137
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "nReturned": 2,
+        "executionTimeMillisEstimate": 111,
+        "works": 200001,
+        "advanced": 2,
+        "needTime": 199998,
+        "needYield": 0,
+        "saveState": 6,
+        "restoreState": 6,
+        "isEOF": 1,
+        "direction": "forward",
+        "docsExamined": 200000
+      }
+    },
+    "allPlansExecution": []
+  },
+  "queryShapeHash": "E6D663CF53BB93B170B2CA54E16E183376AF8EE99F8477AE0A77F853D61BF828",
+  "command": {
+    "find": "driver_locations",
+    "filter": {
+      "location": {
+        "$geoWithin": {
+          "$centerSphere": [
+            [
+              -9.125403,
+              38.740182
+            ],
+            0.00015678650381775137
+          ]
+        }
+      },
+      "availability": "AVAILABLE",
+      "timestamp": {
+        "$gte": "2026-05-07T06:30:02+00:00",
+        "$lte": "2026-05-07T07:00:02+00:00"
+      }
+    },
+    "projection": {
+      "_id": 0,
+      "driver_id": 1,
+      "location": 1,
+      "timestamp": 1
+    },
+    "$db": "tvde_operations"
+  },
+  "serverInfo": {
+    "host": "f582abd62ee9",
+    "port": 27017,
+    "version": "8.0.38",
+    "gitVersion": "b2f7afe3a6838999fd375c7a7ea678189f795568"
+  },
+  "serverParameters": {
+    "internalQueryFacetBufferSizeBytes": 104857600,
+    "internalQueryFacetMaxOutputDocSizeBytes": 104857600,
+    "internalLookupStageIntermediateDocumentMaxSizeBytes": 104857600,
+    "internalDocumentSourceGroupMaxMemoryBytes": 104857600,
+    "internalQueryMaxBlockingSortMemoryUsageBytes": 104857600,
+    "internalQueryProhibitBlockingMergeOnMongoS": 0,
+    "internalQueryMaxAddToSetBytes": 104857600,
+    "internalDocumentSourceSetWindowFieldsMaxMemoryBytes": 104857600,
+    "internalQueryFrameworkControl": "trySbeRestricted",
+    "internalQueryPlannerIgnoreIndexWithCollationForRegex": 1
+  },
+  "ok": 1.0
+}

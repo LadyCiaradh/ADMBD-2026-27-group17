@@ -1,0 +1,14 @@
+M3 index design comparison (driver_locations, 200,000 documents)
+Query: AVAILABLE drivers within 1 km of a point, timestamp in [T-30 min, T]
+Workload: 10 parameter sets (seed 42), 3 warm-up + 10 measured runs, warm cache.
+Baseline (no index): PROJECTION_SIMPLE > COLLSCAN, 200,000 docs examined.
+
+Candidate                                              Plan                                      Keys examined (median)  Docs examined (median)  Client ms/exec (median)
+A {location:"2dsphere", availability:1, timestamp:1}   PROJECTION_SIMPLE > FETCH > IXSCAN        8864                    1                       21.572
+B {availability:1, timestamp:1, location:"2dsphere"}   PROJECTION_SIMPLE > FETCH > IXSCAN        7                       1                       3.237
+C {timestamp:1}                                        PROJECTION_SIMPLE > FETCH > IXSCAN        12.5                    12.5                    3.205
+
+Chosen: B (equality -> range -> geo). It examines the fewest index keys and only the
+matching documents, and it also supports $near/$geoNear (2dsphere key). C is as fast
+at this data volume but must fetch every document in the time window and filter
+location/availability afterwards, so its cost grows with fleet density.

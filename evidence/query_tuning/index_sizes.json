@@ -1,0 +1,209 @@
+{
+  "measured_at": "2026-12-06T16:04:46.517684+00:00",
+  "note": "Measured immediately after index creation, before any benchmark write workload.",
+  "postgresql": {
+    "indexes": [
+      {
+        "table": "driver",
+        "index": "driver_email_key",
+        "size_kib": 72.0,
+        "part2": false
+      },
+      {
+        "table": "driver",
+        "index": "driver_license_number_key",
+        "size_kib": 48.0,
+        "part2": false
+      },
+      {
+        "table": "driver",
+        "index": "driver_phone_number_key",
+        "size_kib": 48.0,
+        "part2": false
+      },
+      {
+        "table": "driver",
+        "index": "driver_pkey",
+        "size_kib": 40.0,
+        "part2": false
+      },
+      {
+        "table": "driver_vehicle",
+        "index": "driver_vehicle_pkey",
+        "size_kib": 40.0,
+        "part2": false
+      },
+      {
+        "table": "driver_vehicle",
+        "index": "idx_driver_vehicle_lookup",
+        "size_kib": 56.0,
+        "part2": true
+      },
+      {
+        "table": "passenger",
+        "index": "passenger_email_key",
+        "size_kib": 856.0,
+        "part2": false
+      },
+      {
+        "table": "passenger",
+        "index": "passenger_phone_number_key",
+        "size_kib": 328.0,
+        "part2": false
+      },
+      {
+        "table": "passenger",
+        "index": "passenger_pkey",
+        "size_kib": 240.0,
+        "part2": false
+      },
+      {
+        "table": "payment",
+        "index": "payment_pkey",
+        "size_kib": 936.0,
+        "part2": false
+      },
+      {
+        "table": "payment",
+        "index": "payment_trip_id_key",
+        "size_kib": 936.0,
+        "part2": false
+      },
+      {
+        "table": "rating",
+        "index": "rating_pkey",
+        "size_kib": 1400.0,
+        "part2": false
+      },
+      {
+        "table": "rating",
+        "index": "rating_trip_id_rater_type_key",
+        "size_kib": 2264.0,
+        "part2": false
+      },
+      {
+        "table": "trip",
+        "index": "idx_trip_completed_at",
+        "size_kib": 848.0,
+        "part2": true
+      },
+      {
+        "table": "trip",
+        "index": "idx_trip_driver_requested",
+        "size_kib": 1528.0,
+        "part2": true
+      },
+      {
+        "table": "trip",
+        "index": "idx_trip_passenger_requested",
+        "size_kib": 1552.0,
+        "part2": true
+      },
+      {
+        "table": "trip",
+        "index": "idx_trip_requested_queue",
+        "size_kib": 16.0,
+        "part2": true
+      },
+      {
+        "table": "trip",
+        "index": "trip_pkey",
+        "size_kib": 1328.0,
+        "part2": false
+      },
+      {
+        "table": "vehicle",
+        "index": "vehicle_pkey",
+        "size_kib": 40.0,
+        "part2": false
+      },
+      {
+        "table": "vehicle",
+        "index": "vehicle_registration_number_key",
+        "size_kib": 48.0,
+        "part2": false
+      }
+    ],
+    "tables": [
+      {
+        "table": "driver",
+        "table_kib": 176.0,
+        "indexes_kib": 208.0
+      },
+      {
+        "table": "driver_vehicle",
+        "table_kib": 104.0,
+        "indexes_kib": 96.0
+      },
+      {
+        "table": "passenger",
+        "table_kib": 1224.0,
+        "indexes_kib": 1424.0
+      },
+      {
+        "table": "payment",
+        "table_kib": 4144.0,
+        "indexes_kib": 1872.0
+      },
+      {
+        "table": "rating",
+        "table_kib": 5232.0,
+        "indexes_kib": 3664.0
+      },
+      {
+        "table": "trip",
+        "table_kib": 7888.0,
+        "indexes_kib": 5296.0
+      },
+      {
+        "table": "vehicle",
+        "table_kib": 128.0,
+        "indexes_kib": 88.0
+      }
+    ]
+  },
+  "mongodb": [
+    {
+      "collection": "driver_locations",
+      "index": "_id_",
+      "size_kib": 1968.0,
+      "part2": false
+    },
+    {
+      "collection": "driver_locations",
+      "index": "idx_driver_latest",
+      "size_kib": 2788.0,
+      "part2": true
+    },
+    {
+      "collection": "driver_locations",
+      "index": "idx_available_time_location",
+      "size_kib": 4552.0,
+      "part2": true
+    },
+    {
+      "collection": "trip_events",
+      "index": "_id_",
+      "size_kib": 2652.0,
+      "part2": false
+    },
+    {
+      "collection": "trip_events",
+      "index": "idx_trip_timeline",
+      "size_kib": 3708.0,
+      "part2": true
+    },
+    {
+      "collection": "notifications",
+      "index": "_id_",
+      "size_kib": 920.0,
+      "part2": false
+    },
+    {
+      "collection": "notifications",
+      "index": "idx_recipient_inbox",
+      "size_kib": 1512.0,
+      "part2": true
+    }
+  ]
+}

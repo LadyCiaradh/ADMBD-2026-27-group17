@@ -1,0 +1,25 @@
+Limit  (cost=541.92..541.94 rows=10 width=80) (actual time=0.971..0.973 rows=10 loops=1)
+  Buffers: shared hit=1178
+  ->  Sort  (cost=541.92..542.50 rows=235 width=80) (actual time=0.970..0.971 rows=10 loops=1)
+        Sort Key: (sum(p.amount)) DESC, t.driver_id
+        Sort Method: top-N heapsort  Memory: 26kB
+        Buffers: shared hit=1178
+        ->  HashAggregate  (cost=532.72..536.84 rows=235 width=80) (actual time=0.905..0.947 rows=76 loops=1)
+              Group Key: t.driver_id
+              Batches: 1  Memory Usage: 61kB
+              Buffers: shared hit=1178
+              ->  Nested Loop  (cost=0.58..530.96 rows=235 width=14) (actual time=0.022..0.814 rows=278 loops=1)
+                    Buffers: shared hit=1178
+                    ->  Index Scan using idx_trip_completed_at on trip t  (cost=0.29..49.52 rows=304 width=16) (actual time=0.015..0.217 rows=295 loops=1)
+                          Index Cond: ((completed_at >= '2026-06-18 00:00:00+00'::timestamp with time zone) AND (completed_at < '2026-07-18 00:00:00+00'::timestamp with time zone))
+                          Buffers: shared hit=293
+                    ->  Index Scan using payment_trip_id_key on payment p  (cost=0.29..1.58 rows=1 width=14) (actual time=0.002..0.002 rows=1 loops=295)
+                          Index Cond: (trip_id = t.trip_id)
+                          Filter: ((status)::text = 'PAID'::text)
+                          Rows Removed by Filter: 0
+                          Buffers: shared hit=885
+Settings: random_page_cost = '1.1'
+Planning:
+  Buffers: shared hit=14
+Planning Time: 0.268 ms
+Execution Time: 1.005 ms

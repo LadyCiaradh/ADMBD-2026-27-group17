@@ -1,0 +1,15 @@
+Limit  (cost=23.38..23.39 rows=5 width=46) (actual time=0.043..0.045 rows=4 loops=1)
+  Buffers: shared hit=6
+  ->  Sort  (cost=23.38..23.39 rows=5 width=46) (actual time=0.042..0.043 rows=4 loops=1)
+        Sort Key: requested_at DESC
+        Sort Method: quicksort  Memory: 25kB
+        Buffers: shared hit=6
+        ->  Bitmap Heap Scan on trip  (cost=4.33..23.32 rows=5 width=46) (actual time=0.027..0.035 rows=4 loops=1)
+              Recheck Cond: (passenger_id = '328'::smallint)
+              Heap Blocks: exact=4
+              Buffers: shared hit=6
+              ->  Bitmap Index Scan on idx_trip_passenger_requested  (cost=0.00..4.33 rows=5 width=0) (actual time=0.017..0.017 rows=4 loops=1)
+                    Index Cond: (passenger_id = '328'::smallint)
+                    Buffers: shared hit=2
+Planning Time: 0.120 ms
+Execution Time: 0.066 ms

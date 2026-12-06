@@ -1,0 +1,55 @@
+{
+  "measured_at": "2026-12-06T16:00:10.586617+00:00",
+  "phase": "indexed",
+  "runs": 10,
+  "warmup_runs": 3,
+  "cache_state": "warm (warm-up runs executed first)",
+  "host": {
+    "os": "Windows-11-10.0.26200-SP0",
+    "python": "3.14.3",
+    "logical_cpus": 16,
+    "cpu_model": "AMD Ryzen 7 5700U with Radeon Graphics",
+    "memory_gib": 15.3,
+    "docker": {
+      "server_version": "29.10.1",
+      "operating_system": "Docker Desktop",
+      "kernel": "6.6.87.2-microsoft-standard-WSL2",
+      "cpus": 16,
+      "memory_gib": 7.4
+    }
+  },
+  "postgresql": {
+    "server_version": "17.12 (Debian 17.12-1.pgdg13+1)",
+    "shared_buffers": "128MB",
+    "work_mem": "4MB",
+    "effective_cache_size": "4GB",
+    "random_page_cost": "4",
+    "max_parallel_workers_per_gather": "2",
+    "jit": "on",
+    "jit_above_cost": "100000",
+    "database_size_mib": 40.29,
+    "record_counts": {
+      "passenger": 10000,
+      "driver": 1000,
+      "vehicle": 1000,
+      "driver_vehicle": 1000,
+      "trip": 50000,
+      "payment": 42000,
+      "rating": 63123
+    }
+  },
+  "mongodb": {
+    "server_version": "8.0.38",
+    "wiredtiger_cache_mib": 3287,
+    "internalQueryFrameworkControl": "trySbeRestricted",
+    "journalCommitInterval": 100,
+    "internalQueryMaxBlockingSortMemoryUsageBytes": 104857600,
+    "data_size_mib": 96.77,
+    "storage_size_mib": 22.14,
+    "record_counts": {
+      "driver_locations": 200000,
+      "trip_events": 268167,
+      "notifications": 92000
+    }
+  }
+}
