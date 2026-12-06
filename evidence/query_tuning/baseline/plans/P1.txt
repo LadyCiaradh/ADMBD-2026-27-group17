@@ -1,0 +1,12 @@
+Limit  (cost=1607.06..1607.07 rows=5 width=46) (actual time=4.803..4.806 rows=4 loops=1)
+  Buffers: shared hit=982
+  ->  Sort  (cost=1607.06..1607.07 rows=5 width=46) (actual time=4.801..4.802 rows=4 loops=1)
+        Sort Key: requested_at DESC
+        Sort Method: quicksort  Memory: 25kB
+        Buffers: shared hit=982
+        ->  Seq Scan on trip  (cost=0.00..1607.00 rows=5 width=46) (actual time=2.021..4.784 rows=4 loops=1)
+              Filter: (passenger_id = '328'::smallint)
+              Rows Removed by Filter: 49996
+              Buffers: shared hit=982
+Planning Time: 0.085 ms
+Execution Time: 4.827 ms

@@ -1,0 +1,27 @@
+Limit  (cost=2282.03..2282.06 rows=10 width=80) (actual time=8.446..8.449 rows=3 loops=1)
+  Buffers: shared hit=1003
+  ->  Sort  (cost=2282.03..2282.14 rows=44 width=80) (actual time=8.444..8.446 rows=3 loops=1)
+        Sort Key: (sum(p.amount)) DESC, t.driver_id
+        Sort Method: quicksort  Memory: 25kB
+        Buffers: shared hit=1003
+        ->  GroupAggregate  (cost=2279.87..2281.08 rows=44 width=80) (actual time=8.434..8.438 rows=3 loops=1)
+              Group Key: t.driver_id
+              Buffers: shared hit=1003
+              ->  Sort  (cost=2279.87..2279.98 rows=44 width=14) (actual time=8.419..8.420 rows=7 loops=1)
+                    Sort Key: t.driver_id
+                    Sort Method: quicksort  Memory: 25kB
+                    Buffers: shared hit=1003
+                    ->  Nested Loop  (cost=0.29..2278.67 rows=44 width=14) (actual time=7.374..8.408 rows=7 loops=1)
+                          Buffers: shared hit=1003
+                          ->  Seq Scan on trip t  (cost=0.00..1857.00 rows=57 width=16) (actual time=7.345..8.330 rows=7 loops=1)
+                                Filter: ((completed_at >= '2026-06-18 00:00:00+00'::timestamp with time zone) AND (completed_at < '2026-06-25 00:00:00+00'::timestamp with time zone) AND ((status)::text = 'COMPLETED'::text))
+                                Rows Removed by Filter: 49993
+                                Buffers: shared hit=982
+                          ->  Index Scan using payment_trip_id_key on payment p  (cost=0.29..7.40 rows=1 width=14) (actual time=0.008..0.008 rows=1 loops=7)
+                                Index Cond: (trip_id = t.trip_id)
+                                Filter: ((status)::text = 'PAID'::text)
+                                Buffers: shared hit=21
+Planning:
+  Buffers: shared hit=13
+Planning Time: 0.314 ms
+Execution Time: 8.482 ms

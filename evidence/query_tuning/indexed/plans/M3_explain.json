@@ -1,0 +1,329 @@
+{
+  "explainVersion": "1",
+  "queryPlanner": {
+    "namespace": "tvde_operations.driver_locations",
+    "parsedQuery": {
+      "$and": [
+        {
+          "availability": {
+            "$eq": "AVAILABLE"
+          }
+        },
+        {
+          "timestamp": {
+            "$lte": "2026-05-07T07:00:02+00:00"
+          }
+        },
+        {
+          "timestamp": {
+            "$gte": "2026-05-07T06:30:02+00:00"
+          }
+        },
+        {
+          "location": {
+            "$geoWithin": {
+              "$centerSphere": [
+                [
+                  -9.125403,
+                  38.740182
+                ],
+                0.00015678650381775137
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "indexFilterSet": false,
+    "queryHash": "89B47E38",
+    "planCacheShapeHash": "89B47E38",
+    "planCacheKey": "9A89491A",
+    "optimizationTimeMillis": 0,
+    "maxIndexedOrSolutionsReached": false,
+    "maxIndexedAndSolutionsReached": false,
+    "maxScansToExplodeReached": false,
+    "prunedSimilarIndexes": false,
+    "winningPlan": {
+      "isCached": false,
+      "stage": "PROJECTION_SIMPLE",
+      "transformBy": {
+        "_id": 0,
+        "driver_id": 1,
+        "location": 1,
+        "timestamp": 1
+      },
+      "inputStage": {
+        "stage": "FETCH",
+        "filter": {
+          "location": {
+            "$geoWithin": {
+              "$centerSphere": [
+                [
+                  -9.125403,
+                  38.740182
+                ],
+                0.00015678650381775137
+              ]
+            }
+          }
+        },
+        "inputStage": {
+          "stage": "IXSCAN",
+          "keyPattern": {
+            "availability": 1,
+            "timestamp": 1,
+            "location": "2dsphere"
+          },
+          "indexName": "idx_available_time_location",
+          "isMultiKey": false,
+          "multiKeyPaths": {
+            "availability": [],
+            "timestamp": [],
+            "location": []
+          },
+          "isUnique": false,
+          "isSparse": false,
+          "isPartial": false,
+          "indexVersion": 2,
+          "direction": "forward",
+          "indexBounds": {
+            "availability": [
+              "[\"AVAILABLE\", \"AVAILABLE\"]"
+            ],
+            "timestamp": [
+              "[new Date(1778135402000), new Date(1778137202000)]"
+            ],
+            "location": [
+              "[936748722493063168, 936748722493063168]",
+              "[941252322120433664, 941252322120433664]",
+              "[943785596910829568, 943785596910829568]",
+              "[943838373468962816, 943838373468962816]",
+              "[943841672003846144, 943841672003846144]",
+              "[943842290479136768, 943842290479136768]",
+              "[943842307659005952, 943842307659005952]",
+              "[943842307659005953, 943842316248940543]",
+              "[943842316248940545, 943842324838875135]",
+              "[943842369936031745, 943842372083515391]",
+              "[943842372083515392, 943842372083515392]",
+              "[943842372083515393, 943842374230999039]",
+              "[943842376378482688, 943842376378482688]",
+              "[943842376378482689, 943842384968417279]",
+              "[943842410738221056, 943842410738221056]",
+              "[943842423623122944, 943842423623122944]",
+              "[943842426844348416, 943842426844348416]",
+              "[943842427381219329, 943842427918090239]",
+              "[943842427918090240, 943842427918090240]",
+              "[943842427918090241, 943842436508024831]",
+              "[943842445097959424, 943842445097959424]",
+              "[943842453687894017, 943842462277828607]",
+              "[943842462277828609, 943842496637566975]",
+              "[943842496637566976, 943842496637566976]",
+              "[943842496637566977, 943842530997305343]",
+              "[943842530997305345, 943842539587239935]",
+              "[943842548177174528, 943842548177174528]",
+              "[943842561062076416, 943842561062076416]",
+              "[943842562135818240, 943842562135818240]",
+              "[943842562135818241, 943842562672689151]",
+              "[943842565357043712, 943842565357043712]",
+              "[943842672731226112, 943842672731226112]",
+              "[943842674878709761, 943842677026193407]",
+              "[943842677026193409, 943842685616127999]",
+              "[943842685616128000, 943842685616128000]",
+              "[943842702795997184, 943842702795997184]",
+              "[943842771515473920, 943842771515473920]",
+              "[943855965655007232, 943855965655007232]",
+              "[944630021840961536, 944630021840961536]",
+              "[954763121002545152, 954763121002545152]"
+            ]
+          }
+        }
+      }
+    },
+    "rejectedPlans": []
+  },
+  "executionStats": {
+    "executionSuccess": true,
+    "nReturned": 2,
+    "executionTimeMillis": 0,
+    "totalKeysExamined": 6,
+    "totalDocsExamined": 2,
+    "executionStages": {
+      "isCached": false,
+      "stage": "PROJECTION_SIMPLE",
+      "nReturned": 2,
+      "executionTimeMillisEstimate": 0,
+      "works": 6,
+      "advanced": 2,
+      "needTime": 3,
+      "needYield": 0,
+      "saveState": 0,
+      "restoreState": 0,
+      "isEOF": 1,
+      "transformBy": {
+        "_id": 0,
+        "driver_id": 1,
+        "location": 1,
+        "timestamp": 1
+      },
+      "inputStage": {
+        "stage": "FETCH",
+        "filter": {
+          "location": {
+            "$geoWithin": {
+              "$centerSphere": [
+                [
+                  -9.125403,
+                  38.740182
+                ],
+                0.00015678650381775137
+              ]
+            }
+          }
+        },
+        "nReturned": 2,
+        "executionTimeMillisEstimate": 0,
+        "works": 6,
+        "advanced": 2,
+        "needTime": 3,
+        "needYield": 0,
+        "saveState": 0,
+        "restoreState": 0,
+        "isEOF": 1,
+        "docsExamined": 2,
+        "alreadyHasObj": 0,
+        "inputStage": {
+          "stage": "IXSCAN",
+          "nReturned": 2,
+          "executionTimeMillisEstimate": 0,
+          "works": 6,
+          "advanced": 2,
+          "needTime": 3,
+          "needYield": 0,
+          "saveState": 0,
+          "restoreState": 0,
+          "isEOF": 1,
+          "keyPattern": {
+            "availability": 1,
+            "timestamp": 1,
+            "location": "2dsphere"
+          },
+          "indexName": "idx_available_time_location",
+          "isMultiKey": false,
+          "multiKeyPaths": {
+            "availability": [],
+            "timestamp": [],
+            "location": []
+          },
+          "isUnique": false,
+          "isSparse": false,
+          "isPartial": false,
+          "indexVersion": 2,
+          "direction": "forward",
+          "indexBounds": {
+            "availability": [
+              "[\"AVAILABLE\", \"AVAILABLE\"]"
+            ],
+            "timestamp": [
+              "[new Date(1778135402000), new Date(1778137202000)]"
+            ],
+            "location": [
+              "[936748722493063168, 936748722493063168]",
+              "[941252322120433664, 941252322120433664]",
+              "[943785596910829568, 943785596910829568]",
+              "[943838373468962816, 943838373468962816]",
+              "[943841672003846144, 943841672003846144]",
+              "[943842290479136768, 943842290479136768]",
+              "[943842307659005952, 943842307659005952]",
+              "[943842307659005953, 943842316248940543]",
+              "[943842316248940545, 943842324838875135]",
+              "[943842369936031745, 943842372083515391]",
+              "[943842372083515392, 943842372083515392]",
+              "[943842372083515393, 943842374230999039]",
+              "[943842376378482688, 943842376378482688]",
+              "[943842376378482689, 943842384968417279]",
+              "[943842410738221056, 943842410738221056]",
+              "[943842423623122944, 943842423623122944]",
+              "[943842426844348416, 943842426844348416]",
+              "[943842427381219329, 943842427918090239]",
+              "[943842427918090240, 943842427918090240]",
+              "[943842427918090241, 943842436508024831]",
+              "[943842445097959424, 943842445097959424]",
+              "[943842453687894017, 943842462277828607]",
+              "[943842462277828609, 943842496637566975]",
+              "[943842496637566976, 943842496637566976]",
+              "[943842496637566977, 943842530997305343]",
+              "[943842530997305345, 943842539587239935]",
+              "[943842548177174528, 943842548177174528]",
+              "[943842561062076416, 943842561062076416]",
+              "[943842562135818240, 943842562135818240]",
+              "[943842562135818241, 943842562672689151]",
+              "[943842565357043712, 943842565357043712]",
+              "[943842672731226112, 943842672731226112]",
+              "[943842674878709761, 943842677026193407]",
+              "[943842677026193409, 943842685616127999]",
+              "[943842685616128000, 943842685616128000]",
+              "[943842702795997184, 943842702795997184]",
+              "[943842771515473920, 943842771515473920]",
+              "[943855965655007232, 943855965655007232]",
+              "[944630021840961536, 944630021840961536]",
+              "[954763121002545152, 954763121002545152]"
+            ]
+          },
+          "keysExamined": 6,
+          "seeks": 4,
+          "dupsTested": 0,
+          "dupsDropped": 0
+        }
+      }
+    },
+    "allPlansExecution": []
+  },
+  "queryShapeHash": "E6D663CF53BB93B170B2CA54E16E183376AF8EE99F8477AE0A77F853D61BF828",
+  "command": {
+    "find": "driver_locations",
+    "filter": {
+      "location": {
+        "$geoWithin": {
+          "$centerSphere": [
+            [
+              -9.125403,
+              38.740182
+            ],
+            0.00015678650381775137
+          ]
+        }
+      },
+      "availability": "AVAILABLE",
+      "timestamp": {
+        "$gte": "2026-05-07T06:30:02+00:00",
+        "$lte": "2026-05-07T07:00:02+00:00"
+      }
+    },
+    "projection": {
+      "_id": 0,
+      "driver_id": 1,
+      "location": 1,
+      "timestamp": 1
+    },
+    "$db": "tvde_operations"
+  },
+  "serverInfo": {
+    "host": "f582abd62ee9",
+    "port": 27017,
+    "version": "8.0.38",
+    "gitVersion": "b2f7afe3a6838999fd375c7a7ea678189f795568"
+  },
+  "serverParameters": {
+    "internalQueryFacetBufferSizeBytes": 104857600,
+    "internalQueryFacetMaxOutputDocSizeBytes": 104857600,
+    "internalLookupStageIntermediateDocumentMaxSizeBytes": 104857600,
+    "internalDocumentSourceGroupMaxMemoryBytes": 104857600,
+    "internalQueryMaxBlockingSortMemoryUsageBytes": 104857600,
+    "internalQueryProhibitBlockingMergeOnMongoS": 0,
+    "internalQueryMaxAddToSetBytes": 104857600,
+    "internalDocumentSourceSetWindowFieldsMaxMemoryBytes": 104857600,
+    "internalQueryFrameworkControl": "trySbeRestricted",
+    "internalQueryPlannerIgnoreIndexWithCollationForRegex": 1
+  },
+  "ok": 1.0
+}

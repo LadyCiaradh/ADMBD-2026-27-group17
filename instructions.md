@@ -226,7 +226,21 @@ python scripts/seed_mongodb.py --profile minimum
 
 Use the original profile. If MongoDB contains partially inserted documents, stop and inspect or restore the local dataset before retrying.
 
-## 9. Verify and validate the dataset
+## 9. Apply the query tuning indexes
+
+**First installation only, after seeding.** These secondary indexes are part of the final schema (Part 2 — Query Testing and Server Tuning). The schema scripts in steps 5 and 6 only create primary keys and UNIQUE constraints; without this step, trip, notification and location lookups scan the full table or collection. Enter your MongoDB password when requested.
+
+```bash
+docker cp database/postgresql/06_indexes.sql tvde_postgres:/tmp/06_indexes.sql
+docker exec tvde_postgres psql -v ON_ERROR_STOP=1 -U tvde_admin -d tvde -f /tmp/06_indexes.sql
+
+docker cp database/mongodb/05_indexes.js tvde_mongodb:/tmp/05_indexes.js
+docker exec -it tvde_mongodb mongosh -u tvde_admin --authenticationDatabase admin --file /tmp/05_indexes.js -p
+```
+
+The PostgreSQL script should finish with `COMMIT` and list five indexes (`idx_trip_passenger_requested`, `idx_trip_driver_requested`, `idx_trip_completed_at`, `idx_trip_requested_queue`, `idx_driver_vehicle_lookup`). The MongoDB script lists four indexes besides `_id_` (`idx_trip_timeline`, `idx_recipient_inbox`, `idx_driver_latest`, `idx_available_time_location`). Both scripts can safely be run again; existing indexes are kept.
+
+## 10. Verify and validate the dataset
 
 ```bash
 python scripts/validate_data.py
@@ -259,7 +273,7 @@ exit
 
 For `minimum`, expect 10,000 trips and 40,000 driver locations. For `recommended`, expect 50,000 trips and 200,000 driver locations.
 
-## 10. Optional integrity tests
+## 11. Optional integrity tests
 
 Execute on your local test database, not during performance measurements or concurrent workloads.
 
@@ -278,7 +292,7 @@ python scripts/validate_data.py --negative-test
 
 Check each PASS/FAIL line. PostgreSQL negative tests roll back changes, but identity sequences may advance. The cross-database test intentionally inserts a temporary orphan reference, detects it and removes it. An intermediate FAIL is expected; the final overall result should be PASSED.
 
-## 11. Collect baseline statistics
+## 12. Collect baseline statistics
 
 Use the same profile used for seeding:
 
@@ -288,7 +302,40 @@ python scripts/database_stats.py --profile minimum
 
 This reports actual counts, table/collection storage and index sizes and exports statistics to `evidence/schema_and_seeding/`. It does not generate data. Use `--profile recommended` if that was your selected profile. Preserve existing baseline evidence before running again; the exported files use fixed names.
 
-## 12. Connect using graphical clients (optional)
+## 13. Query testing and tuning (Part 2, optional)
+
+Run the representative operations with their correctness checks. Every write is rolled back or reverted, so the dataset is not changed:
+
+```bash
+docker cp database/postgresql/05_operations.sql tvde_postgres:/tmp/05_operations.sql
+docker exec tvde_postgres psql -v ON_ERROR_STOP=1 -U tvde_admin -d tvde -f /tmp/05_operations.sql
+
+docker cp database/mongodb/04_operations.js tvde_mongodb:/tmp/04_operations.js
+docker exec -it tvde_mongodb mongosh -u tvde_admin --authenticationDatabase admin --file /tmp/04_operations.js -p
+```
+
+Every `correctness` line should show `PASS`.
+
+To reproduce the performance measurements, use the `recommended` profile and no concurrent workload. The `baseline` phase requires the Part 2 indexes to be **absent**, so drop them first and re-create them afterwards:
+
+```bash
+docker cp database/postgresql/07_drop_indexes.sql tvde_postgres:/tmp/07_drop_indexes.sql
+docker exec tvde_postgres psql -v ON_ERROR_STOP=1 -U tvde_admin -d tvde -f /tmp/07_drop_indexes.sql
+docker cp database/mongodb/06_drop_indexes.js tvde_mongodb:/tmp/06_drop_indexes.js
+docker exec -it tvde_mongodb mongosh -u tvde_admin --authenticationDatabase admin --file /tmp/06_drop_indexes.js -p
+
+python scripts/benchmark.py --phase baseline
+
+# re-create the indexes exactly as in step 9, then:
+python scripts/benchmark.py --phase sizes
+python scripts/benchmark.py --phase indexed
+python scripts/benchmark.py --phase settings
+python scripts/benchmark.py --report
+```
+
+Each phase takes about 2–4 minutes. Run `sizes` immediately after creating the indexes, before any other phase: benchmark writes leave reusable free space inside index files, which would overstate their size. Results are written to `evidence/query_tuning/` and overwrite the previous run; preserve existing evidence first. The `settings` phase changes server parameters temporarily and restores them before exiting. Always finish with the indexes created (step 9). Details: [Query Testing and Server Tuning](docs/iteration2/02_query_testing_and_tuning.md).
+
+## 14. Connect using graphical clients (optional)
 
 | Setting | DBeaver (PostgreSQL) | MongoDB Compass |
 |---|---|---|
@@ -301,7 +348,7 @@ This reports actual counts, table/collection storage and index sizes and exports
 
 Administrator credentials are for local setup and testing. Security experiments should use appropriate separate users and roles.
 
-## 13. Stop and restart without losing data
+## 15. Stop and restart without losing data
 
 ```bash
 docker compose stop
@@ -317,7 +364,7 @@ docker compose up -d
 
 Do not repeat schema installation or seeding when resuming an existing environment.
 
-## 14. Reset the local environment (only when necessary)
+## 16. Reset the local environment (only when necessary)
 
 > **WARNING:** The following command permanently removes the local Compose database volumes and all their contents, including changes made for other experiments. Back up any data you need and confirm the correct project before proceeding. Never run this on a shared or production environment.
 
@@ -326,9 +373,9 @@ docker compose down -v
 docker compose up -d
 ```
 
-After both services are ready, repeat steps 5, 6, 8 and 9, reusing your Python environment and local credentials. This also allows switching profiles after backing up the old dataset.
+After both services are ready, repeat steps 5, 6, 8, 9 and 10, reusing your Python environment and local credentials. This also allows switching profiles after backing up the old dataset.
 
-## 15. Troubleshooting
+## 17. Troubleshooting
 
 | Problem | Action |
 |---|---|
@@ -351,7 +398,7 @@ git branch --show-current
 
 Do not share logs containing credentials.
 
-## 16. Team workflow
+## 18. Team workflow
 
 Create a separate branch for your own administration tasks from the agreed baseline commit. Keep credentials, virtual environments and backups out of Git. Do not overwrite another member's evidence or change shared schema scripts without coordination.
 
@@ -367,6 +414,7 @@ git status
 - [ ] Three MongoDB collections exist.
 - [ ] Python dependencies and connections work.
 - [ ] The chosen dataset profile is populated.
+- [ ] Query tuning indexes are applied (5 in PostgreSQL, 4 in MongoDB).
 - [ ] Data validation passes.
 - [ ] Baseline statistics are recorded.
 
@@ -375,5 +423,6 @@ git status
 - [Repository](https://github.com/LadyCiaradh/ADMBD-2026-27-group17)
 - [Iteration 1 documentation](docs/iteration1/README.md)
 - [Schema Implementation and Data Seeding](docs/iteration2/01_schema_and_seeding.md)
+- [Query Testing and Server Tuning](docs/iteration2/02_query_testing_and_tuning.md)
 
 The instructions were reviewed against the repository scripts; an independent clean installation should be used to confirm the complete setup on each platform.

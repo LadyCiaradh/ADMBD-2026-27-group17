@@ -1,0 +1,142 @@
+{
+  "explainVersion": "1",
+  "queryPlanner": {
+    "namespace": "tvde_operations.trip_events",
+    "parsedQuery": {
+      "trip_id": {
+        "$eq": 14160
+      }
+    },
+    "indexFilterSet": false,
+    "queryHash": "8D15D325",
+    "planCacheShapeHash": "8D15D325",
+    "planCacheKey": "06B4F441",
+    "optimizationTimeMillis": 0,
+    "maxIndexedOrSolutionsReached": false,
+    "maxIndexedAndSolutionsReached": false,
+    "maxScansToExplodeReached": false,
+    "prunedSimilarIndexes": false,
+    "winningPlan": {
+      "isCached": false,
+      "stage": "SORT",
+      "sortPattern": {
+        "timestamp": 1
+      },
+      "memLimit": 104857600,
+      "type": "simple",
+      "inputStage": {
+        "stage": "PROJECTION_SIMPLE",
+        "transformBy": {
+          "_id": 0
+        },
+        "inputStage": {
+          "stage": "COLLSCAN",
+          "filter": {
+            "trip_id": {
+              "$eq": 14160
+            }
+          },
+          "direction": "forward"
+        }
+      }
+    },
+    "rejectedPlans": []
+  },
+  "executionStats": {
+    "executionSuccess": true,
+    "nReturned": 6,
+    "executionTimeMillis": 159,
+    "totalKeysExamined": 0,
+    "totalDocsExamined": 268167,
+    "executionStages": {
+      "isCached": false,
+      "stage": "SORT",
+      "nReturned": 6,
+      "executionTimeMillisEstimate": 142,
+      "works": 268175,
+      "advanced": 6,
+      "needTime": 268168,
+      "needYield": 0,
+      "saveState": 9,
+      "restoreState": 9,
+      "isEOF": 1,
+      "sortPattern": {
+        "timestamp": 1
+      },
+      "memLimit": 104857600,
+      "type": "simple",
+      "totalDataSizeSorted": 1220,
+      "usedDisk": false,
+      "spills": 0,
+      "spilledDataStorageSize": 0,
+      "inputStage": {
+        "stage": "PROJECTION_SIMPLE",
+        "nReturned": 6,
+        "executionTimeMillisEstimate": 142,
+        "works": 268168,
+        "advanced": 6,
+        "needTime": 268161,
+        "needYield": 0,
+        "saveState": 9,
+        "restoreState": 9,
+        "isEOF": 1,
+        "transformBy": {
+          "_id": 0
+        },
+        "inputStage": {
+          "stage": "COLLSCAN",
+          "filter": {
+            "trip_id": {
+              "$eq": 14160
+            }
+          },
+          "nReturned": 6,
+          "executionTimeMillisEstimate": 137,
+          "works": 268168,
+          "advanced": 6,
+          "needTime": 268161,
+          "needYield": 0,
+          "saveState": 9,
+          "restoreState": 9,
+          "isEOF": 1,
+          "direction": "forward",
+          "docsExamined": 268167
+        }
+      }
+    },
+    "allPlansExecution": []
+  },
+  "queryShapeHash": "77F02FE3CCE3F251F5C0C1A5C8B4253D4DC4317C56067782F055E0EBB5F49100",
+  "command": {
+    "find": "trip_events",
+    "filter": {
+      "trip_id": 14160
+    },
+    "sort": {
+      "timestamp": 1
+    },
+    "projection": {
+      "_id": 0
+    },
+    "$db": "tvde_operations"
+  },
+  "serverInfo": {
+    "host": "f582abd62ee9",
+    "port": 27017,
+    "version": "8.0.38",
+    "gitVersion": "b2f7afe3a6838999fd375c7a7ea678189f795568"
+  },
+  "serverParameters": {
+    "internalQueryFacetBufferSizeBytes": 104857600,
+    "internalQueryFacetMaxOutputDocSizeBytes": 104857600,
+    "internalLookupStageIntermediateDocumentMaxSizeBytes": 104857600,
+    "internalDocumentSourceGroupMaxMemoryBytes": 104857600,
+    "internalQueryMaxBlockingSortMemoryUsageBytes": 104857600,
+    "internalQueryProhibitBlockingMergeOnMongoS": 0,
+    "internalQueryMaxAddToSetBytes": 104857600,
+    "internalDocumentSourceSetWindowFieldsMaxMemoryBytes": 104857600,
+    "internalQueryFrameworkControl": "trySbeRestricted",
+    "internalQueryPlannerIgnoreIndexWithCollationForRegex": 1
+  },
+  "ok": 1.0
+}

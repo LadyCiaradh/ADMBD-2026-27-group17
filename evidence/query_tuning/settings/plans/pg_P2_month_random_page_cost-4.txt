@@ -1,0 +1,30 @@
+Limit  (cost=1316.76..1316.79 rows=10 width=80) (actual time=8.883..8.886 rows=10 loops=1)
+  Buffers: shared hit=807
+  ->  Sort  (cost=1316.76..1317.35 rows=235 width=80) (actual time=8.880..8.883 rows=10 loops=1)
+        Sort Key: (sum(p.amount)) DESC, t.driver_id
+        Sort Method: top-N heapsort  Memory: 26kB
+        Buffers: shared hit=807
+        ->  GroupAggregate  (cost=1305.22..1311.68 rows=235 width=80) (actual time=8.734..8.858 rows=76 loops=1)
+              Group Key: t.driver_id
+              Buffers: shared hit=807
+              ->  Sort  (cost=1305.22..1305.81 rows=235 width=14) (actual time=8.721..8.735 rows=278 loops=1)
+                    Sort Key: t.driver_id
+                    Sort Method: quicksort  Memory: 33kB
+                    Buffers: shared hit=807
+                    ->  Hash Join  (cost=155.57..1295.96 rows=235 width=14) (actual time=6.622..8.673 rows=278 loops=1)
+                          Hash Cond: (p.trip_id = t.trip_id)
+                          Buffers: shared hit=807
+                          ->  Seq Scan on payment p  (cost=0.00..1039.00 rows=38622 width=14) (actual time=0.013..5.559 rows=38623 loops=1)
+                                Filter: ((status)::text = 'PAID'::text)
+                                Rows Removed by Filter: 3377
+                                Buffers: shared hit=514
+                          ->  Hash  (cost=151.77..151.77 rows=304 width=16) (actual time=0.309..0.309 rows=295 loops=1)
+                                Buckets: 1024  Batches: 1  Memory Usage: 22kB
+                                Buffers: shared hit=293
+                                ->  Index Scan using idx_trip_completed_at on trip t  (cost=0.29..151.77 rows=304 width=16) (actual time=0.023..0.252 rows=295 loops=1)
+                                      Index Cond: ((completed_at >= '2026-06-18 00:00:00+00'::timestamp with time zone) AND (completed_at < '2026-07-18 00:00:00+00'::timestamp with time zone))
+                                      Buffers: shared hit=293
+Planning:
+  Buffers: shared hit=14
+Planning Time: 0.362 ms
+Execution Time: 8.932 ms
