@@ -10,11 +10,23 @@ services:
       POSTGRES_USER: ${POSTGRES_USER}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
 
+    # Custom pg_hba.conf: password required for every account except tvde_admin via docker exec
+    command:
+      - "postgres"
+      - "-c"
+      - "hba_file=/etc/postgresql/pg_hba.conf"
+      - "-c"
+      - "ident_file=/etc/postgresql/pg_ident.conf"
+      - "-c"
+      - "password_encryption=scram-sha-256"
+
     ports:
       - "127.0.0.1:5432:5432"
 
     volumes:
       - postgres_data:/var/lib/postgresql/data
+      - ./config/postgresql/pg_hba.conf:/etc/postgresql/pg_hba.conf:ro
+      - ./config/postgresql/pg_ident.conf:/etc/postgresql/pg_ident.conf:ro
 
   mongodb:
     image: mongo:8.0

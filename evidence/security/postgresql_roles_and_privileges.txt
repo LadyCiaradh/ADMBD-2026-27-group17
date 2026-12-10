@@ -1,0 +1,82 @@
+# PostgreSQL 17.12 (Debian 17.12-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+# Generated at 2026-12-10T19:58:17.466+00:00
+
+## Roles (attributes, no password data)
+rolname | rolsuper | rolinherit | rolcreaterole | rolcreatedb | rolcanlogin | rolreplication | rolbypassrls | rolconnlimit | member_of | rolconfig
+tvde_admin | True | True | True | True | True | True | True | -1 | [] | 
+tvde_app | False | True | False | False | True | False | False | 20 | ['tvde_app_rw'] | ['statement_timeout=30s', 'search_path=public']
+tvde_app_rw | False | True | False | False | False | False | False | -1 | [] | 
+tvde_backup | False | True | False | False | True | False | False | 2 | ['pg_read_all_data'] | ['default_transaction_read_only=on']
+tvde_owner | False | True | False | False | False | False | False | -1 | [] | 
+tvde_support | False | True | False | False | True | False | False | 5 | ['tvde_support_ro'] | ['statement_timeout=60s', 'default_transaction_read_only=on', 'search_path=public']
+tvde_support_ro | False | True | False | False | False | False | False | -1 | [] | 
+
+## Password storage method (no verifier)
+rolname | method
+tvde_admin | SCRAM-SHA-256
+tvde_app | SCRAM-SHA-256
+tvde_app_rw | none
+tvde_backup | SCRAM-SHA-256
+tvde_owner | none
+tvde_support | SCRAM-SHA-256
+tvde_support_ro | none
+
+## Database privileges
+datname | datacl
+tvde | ['tvde_admin=CTc/tvde_admin', 'tvde_app_rw=c/tvde_admin', 'tvde_support_ro=c/tvde_admin', 'tvde_backup=c/tvde_admin']
+
+## Schema privileges
+nspname | nspowner | nspacl
+public | pg_database_owner | ['pg_database_owner=UC/pg_database_owner', 'tvde_app_rw=U/pg_database_owner', 'tvde_support_ro=U/pg_database_owner', 'tvde_backup=U/pg_database_owner']
+
+## Table owners and privileges
+relname | owner | relacl
+driver | tvde_owner | ['tvde_owner=arwdDxtm/tvde_owner', 'tvde_app_rw=arw/tvde_owner', 'tvde_support_ro=r/tvde_owner']
+driver_vehicle | tvde_owner | ['tvde_owner=arwdDxtm/tvde_owner', 'tvde_app_rw=arw/tvde_owner', 'tvde_support_ro=r/tvde_owner']
+passenger | tvde_owner | ['tvde_owner=arwdDxtm/tvde_owner', 'tvde_app_rw=arw/tvde_owner', 'tvde_support_ro=r/tvde_owner']
+payment | tvde_owner | ['tvde_owner=arwdDxtm/tvde_owner', 'tvde_app_rw=ar/tvde_owner', 'tvde_support_ro=r/tvde_owner']
+rating | tvde_owner | ['tvde_owner=arwdDxtm/tvde_owner', 'tvde_app_rw=ar/tvde_owner', 'tvde_support_ro=r/tvde_owner']
+trip | tvde_owner | ['tvde_owner=arwdDxtm/tvde_owner', 'tvde_app_rw=arw/tvde_owner', 'tvde_support_ro=r/tvde_owner']
+vehicle | tvde_owner | ['tvde_owner=arwdDxtm/tvde_owner', 'tvde_app_rw=arw/tvde_owner', 'tvde_support_ro=r/tvde_owner']
+
+## Column privileges
+grantee | table_name | column_name | privilege_type
+tvde_app_rw | payment | paid_at | UPDATE
+tvde_app_rw | payment | provider_reference | UPDATE
+tvde_app_rw | payment | status | UPDATE
+tvde_owner | payment | amount | UPDATE
+tvde_owner | payment | created_at | UPDATE
+tvde_owner | payment | method | UPDATE
+tvde_owner | payment | paid_at | UPDATE
+tvde_owner | payment | payment_id | UPDATE
+tvde_owner | payment | provider_reference | UPDATE
+tvde_owner | payment | status | UPDATE
+tvde_owner | payment | trip_id | UPDATE
+
+## Function privileges
+oid | proowner | prosecdef | proacl
+update_timestamp() | tvde_owner | False | ['tvde_owner=X/tvde_owner']
+validate_rating_trip() | tvde_owner | False | ['tvde_owner=X/tvde_owner']
+validate_driver_vehicle() | tvde_owner | False | ['tvde_owner=X/tvde_owner']
+validate_trip_status() | tvde_owner | False | ['tvde_owner=X/tvde_owner']
+protect_trip_participants() | tvde_owner | False | ['tvde_owner=X/tvde_owner']
+assign_trip(bigint,bigint,bigint) | tvde_owner | False | ['tvde_owner=X/tvde_owner', 'tvde_app_rw=X/tvde_owner']
+
+## Effective pg_hba.conf rules
+line_number | type | database | user_name | address | auth_method | options | error
+7 | local | ['all'] | ['tvde_admin'] |  | peer | ['map=tvde_local_admin'] | 
+10 | local | ['all'] | ['all'] |  | scram-sha-256 |  | 
+13 | host | ['replication'] | ['all'] | 0.0.0.0 | reject |  | 
+14 | host | ['replication'] | ['all'] | :: | reject |  | 
+17 | host | ['all'] | ['all'] | 0.0.0.0 | scram-sha-256 |  | 
+18 | host | ['all'] | ['all'] | :: | scram-sha-256 |  | 
+
+## Relevant server settings
+name | setting
+hba_file | /etc/postgresql/pg_hba.conf
+ident_file | /etc/postgresql/pg_ident.conf
+listen_addresses | *
+password_encryption | scram-sha-256
+port | 5432
+ssl | off
+

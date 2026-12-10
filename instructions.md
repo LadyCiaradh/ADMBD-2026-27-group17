@@ -61,7 +61,7 @@ Linux/macOS:
 cp .env.example .env
 ```
 
-Open `.env` in your editor and replace the two password placeholders with strong, unique local passwords:
+Open `.env` in your editor and replace every `SUBSTITUIR_...` placeholder with a strong, unique local password. The first two are the administrative passwords; the six `TVDE_*_PASSWORD` values are used by the least-privilege accounts of step 14:
 
 ```dotenv
 POSTGRES_DB=tvde
@@ -71,7 +71,16 @@ POSTGRES_PASSWORD=REPLACE_WITH_LOCAL_PASSWORD
 MONGO_INITDB_ROOT_USERNAME=tvde_admin
 MONGO_INITDB_ROOT_PASSWORD=REPLACE_WITH_ANOTHER_LOCAL_PASSWORD
 MONGO_DATABASE=tvde_operations
+
+TVDE_PG_APP_PASSWORD=...
+TVDE_PG_SUPPORT_PASSWORD=...
+TVDE_PG_BACKUP_PASSWORD=...
+TVDE_MONGO_APP_PASSWORD=...
+TVDE_MONGO_SUPPORT_PASSWORD=...
+TVDE_MONGO_BACKUP_PASSWORD=...
 ```
+
+To generate a random password: `python -c "import secrets; print(secrets.token_urlsafe(18))"`.
 
 Keep the database and username values unchanged. Use long random alphanumeric passwords to avoid interpolation or escaping issues. Never commit or share `.env`.
 
@@ -335,7 +344,32 @@ python scripts/benchmark.py --report
 
 Each phase takes about 2–4 minutes. Run `sizes` immediately after creating the indexes, before any other phase: benchmark writes leave reusable free space inside index files, which would overstate their size. Results are written to `evidence/query_tuning/` and overwrite the previous run; preserve existing evidence first. The `settings` phase changes server parameters temporarily and restores them before exiting. Always finish with the indexes created (step 9). Details: [Query Testing and Server Tuning](docs/iteration2/02_query_testing_and_tuning.md).
 
-## 14. Connect using graphical clients (optional)
+## 14. Security and access management
+
+Creates the least-privilege accounts (`tvde_app`, `tvde_support`, `tvde_backup`) in both DBMSs and runs the allowed/denied access tests. Run it after steps 5, 6 and 8 (and again after any reset). Details and the permissions matrix: [Security and Access Management](docs/iteration2/03_security_and_access_management.md).
+
+**Existing installations only.** `docker-compose.yml` now mounts `config/postgresql/pg_hba.conf`, which requires a password for every PostgreSQL account inside the container (except `tvde_admin` through `docker exec`). Recreate the PostgreSQL container once; the data volume is kept:
+
+```bash
+git pull --ff-only origin main
+docker compose up -d
+docker exec tvde_postgres psql -U tvde_admin -d tvde -Atc "SHOW hba_file"
+```
+
+The last command should print `/etc/postgresql/pg_hba.conf`.
+
+Then add the six `TVDE_*_PASSWORD` variables of `.env.example` to your `.env` (step 3) and run:
+
+```bash
+python scripts/security_setup.py
+python scripts/security_tests.py
+```
+
+`security_setup.py` applies `database/postgresql/08_security_roles.sql`, sets the passwords from `.env` and creates the MongoDB role and users. It is idempotent: rerun it to re-apply the privileges or to rotate passwords after changing `.env`. `security_tests.py` logs in with each account, prints one PASS/FAIL line per test (all should be PASS) and writes the evidence to `evidence/security/`. Allowed writes are rolled back or removed afterwards. Use `--no-evidence` to run without overwriting the stored evidence.
+
+Seeding, validation and benchmark scripts keep using the administrative accounts. Applications and GUI clients that only read or write data should use `tvde_app` (PostgreSQL database `tvde`; MongoDB authentication database `tvde_operations`).
+
+## 15. Connect using graphical clients (optional)
 
 | Setting | DBeaver (PostgreSQL) | MongoDB Compass |
 |---|---|---|
@@ -346,9 +380,9 @@ Each phase takes about 2–4 minutes. Run `sizes` immediately after creating the
 | Password | Local PostgreSQL password | Local MongoDB password |
 | Authentication database | Not applicable | admin |
 
-Administrator credentials are for local setup and testing. Security experiments should use appropriate separate users and roles.
+Administrator credentials are for local setup and maintenance. For day-to-day data access use the least-privilege accounts of step 14: `tvde_app` or `tvde_support` (MongoDB authentication database: `tvde_operations`).
 
-## 15. Stop and restart without losing data
+## 16. Stop and restart without losing data
 
 ```bash
 docker compose stop
@@ -364,7 +398,7 @@ docker compose up -d
 
 Do not repeat schema installation or seeding when resuming an existing environment.
 
-## 16. Reset the local environment (only when necessary)
+## 17. Reset the local environment (only when necessary)
 
 > **WARNING:** The following command permanently removes the local Compose database volumes and all their contents, including changes made for other experiments. Back up any data you need and confirm the correct project before proceeding. Never run this on a shared or production environment.
 
@@ -373,9 +407,9 @@ docker compose down -v
 docker compose up -d
 ```
 
-After both services are ready, repeat steps 5, 6, 8, 9 and 10, reusing your Python environment and local credentials. This also allows switching profiles after backing up the old dataset.
+After both services are ready, repeat steps 5, 6, 8, 9, 10 and 14, reusing your Python environment and local credentials. This also allows switching profiles after backing up the old dataset.
 
-## 17. Troubleshooting
+## 18. Troubleshooting
 
 | Problem | Action |
 |---|---|
@@ -383,6 +417,8 @@ After both services are ready, repeat steps 5, 6, 8, 9 and 10, reusing your Pyth
 | Port 5432 or 27017 already in use | Identify and stop the conflicting service if safe. If changing ports, also update `scripts/seed_config.py` and client settings. |
 | Container name already in use | Inspect `docker ps -a`; do not remove another project's container without checking ownership and data. |
 | Authentication failed | Check `.env` and the password used to initialize the existing volume. Changing `.env` does not reset existing users. |
+| `fe_sendauth: no password supplied` in `docker exec psql` | Expected for every account except `tvde_admin` (step 14). Use `-h 127.0.0.1 -W` to type the password, or connect as `tvde_admin`. |
+| `permission denied` with `tvde_app` | Expected for operations outside the permissions matrix. Use `tvde_admin` for DDL and maintenance. |
 | Relation or collection already exists | Inspect existing objects instead of rerunning schema scripts blindly. |
 | Table or collection is not empty | Validate existing data or perform an intentional backed-up reset. |
 | Missing Python module | Activate `.venv` and install `requirements.txt`. |
@@ -398,7 +434,7 @@ git branch --show-current
 
 Do not share logs containing credentials.
 
-## 18. Team workflow
+## 19. Team workflow
 
 Create a separate branch for your own administration tasks from the agreed baseline commit. Keep credentials, virtual environments and backups out of Git. Do not overwrite another member's evidence or change shared schema scripts without coordination.
 
@@ -417,6 +453,7 @@ git status
 - [ ] Query tuning indexes are applied (5 in PostgreSQL, 4 in MongoDB).
 - [ ] Data validation passes.
 - [ ] Baseline statistics are recorded.
+- [ ] Security accounts are created and `security_tests.py` reports all tests as PASS.
 
 ## Project documentation
 
@@ -424,5 +461,6 @@ git status
 - [Iteration 1 documentation](docs/iteration1/README.md)
 - [Schema Implementation and Data Seeding](docs/iteration2/01_schema_and_seeding.md)
 - [Query Testing and Server Tuning](docs/iteration2/02_query_testing_and_tuning.md)
+- [Security and Access Management](docs/iteration2/03_security_and_access_management.md)
 
 The instructions were reviewed against the repository scripts; an independent clean installation should be used to confirm the complete setup on each platform.

@@ -1,0 +1,66 @@
+# MongoDB 8.0.40
+# Generated at 2026-12-10T19:58:17.530+00:00
+
+## Server options (security / network)
+{
+  "argv": [
+    "mongod",
+    "--auth",
+    "--bind_ip_all"
+  ],
+  "net": {
+    "bindIp": "*"
+  },
+  "security": {
+    "authorization": "enabled"
+  }
+}
+
+## Users defined in 'tvde_operations' (credentials not shown)
+{"user": "tvde_app", "db": "tvde_operations", "mechanisms": ["SCRAM-SHA-256"], "roles": [{"role": "tvdeAppRole", "db": "tvde_operations"}]}
+{"user": "tvde_support", "db": "tvde_operations", "mechanisms": ["SCRAM-SHA-256"], "roles": [{"role": "read", "db": "tvde_operations"}]}
+
+## Users defined in 'admin' (credentials not shown)
+{"user": "tvde_admin", "db": "admin", "mechanisms": ["SCRAM-SHA-1", "SCRAM-SHA-256"], "roles": [{"role": "root", "db": "admin"}]}
+{"user": "tvde_backup", "db": "admin", "mechanisms": ["SCRAM-SHA-256"], "roles": [{"role": "backup", "db": "admin"}]}
+
+## Custom role tvdeAppRole
+{
+  "role": "tvdeAppRole",
+  "db": "tvde_operations",
+  "privileges": [
+    {
+      "resource": {
+        "db": "tvde_operations",
+        "collection": "driver_locations"
+      },
+      "actions": [
+        "find",
+        "insert",
+        "update"
+      ]
+    },
+    {
+      "resource": {
+        "db": "tvde_operations",
+        "collection": "trip_events"
+      },
+      "actions": [
+        "find",
+        "insert"
+      ]
+    },
+    {
+      "resource": {
+        "db": "tvde_operations",
+        "collection": "notifications"
+      },
+      "actions": [
+        "find",
+        "insert",
+        "update"
+      ]
+    }
+  ],
+  "inheritedRoles": []
+}
