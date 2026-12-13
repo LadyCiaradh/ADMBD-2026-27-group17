@@ -403,7 +403,44 @@ The result is written to `evidence/logging_auditing/`, with server logs and an a
 
 Details, search commands, retention and limitations: [Logging and Auditing](docs/iteration2/04_logging_and_auditing.md).
 
-## 16. Connect using graphical clients (optional)
+## 16. Backup and recovery
+
+Run after step 14 (the `tvde_backup` accounts must exist) and with no other workload. The script backs up MongoDB and PostgreSQL with `tvde_backup`, restores both into separate test databases (`tvde_restore_test`, `tvde_operations_restore_test`) with `tvde_admin`, and checks the restored data. The main databases are never changed.
+
+```bash
+python scripts/backup_restore.py all
+```
+
+Expected: `Overall result: PASSED`, exit code 0. The steps can also be run one by one:
+
+```bash
+python scripts/backup_restore.py backup
+python scripts/backup_restore.py restore    # latest backup, or --backup-id <id>
+python scripts/backup_restore.py validate
+python scripts/backup_restore.py list
+python scripts/backup_restore.py prune --keep 7
+```
+
+Backup files go to `backups/<backup_id>/` (ignored by Git; they contain data). Results are written to `evidence/backup_recovery/` (`backup_restore_results.md`, `.json` and `backup_history.csv`). Details, RTO/RPO comparison and limitations: [Backup and Recovery](docs/iteration2/05_backup_and_recovery.md).
+
+To remove the test databases afterwards:
+
+```bash
+docker exec tvde_postgres psql -U tvde_admin -d postgres -c 'DROP DATABASE IF EXISTS "tvde_restore_test" WITH (FORCE)'
+docker exec -it tvde_mongodb mongosh -u tvde_admin --authenticationDatabase admin -p --eval 'db.getSiblingDB("tvde_operations_restore_test").dropDatabase()'
+```
+
+## 17. Incident response drill (controlled data loss)
+
+Needs a backup from step 16 and the audit objects from step 15. The drill restores the backup into disposable databases (`tvde_drill`, `tvde_operations_drill`), deletes the last month of payments and the related trip events, detects the deletion through the audit trail, recovers the lost data from the backup and validates it. The disposable databases are dropped at the end.
+
+```bash
+python scripts/recovery_drill.py            # add --keep to inspect the drill databases
+```
+
+Expected: `Drill result: PASSED`. The 3 trip events written after the backup are reported as lost on purpose: they show the RPO gap. Evidence: `evidence/incident_response/`. The incident response plan (four scenarios, roles, evidence collection) is in [Incident Response Plan](docs/iteration2/06_incident_response_plan.md).
+
+## 18. Connect using graphical clients (optional)
 
 | Setting | DBeaver (PostgreSQL) | MongoDB Compass |
 |---|---|---|
@@ -416,7 +453,7 @@ Details, search commands, retention and limitations: [Logging and Auditing](docs
 
 Administrator credentials are for local setup and maintenance. For day-to-day data access use the least-privilege accounts of step 14: `tvde_app` or `tvde_support` (MongoDB authentication database: `tvde_operations`).
 
-## 17. Stop and restart without losing data
+## 19. Stop and restart without losing data
 
 ```bash
 docker compose stop
@@ -432,7 +469,7 @@ docker compose up -d
 
 Do not repeat schema installation or seeding when resuming an existing environment.
 
-## 18. Reset the local environment (only when necessary)
+## 20. Reset the local environment (only when necessary)
 
 > **WARNING:** The following command permanently removes the local Compose database volumes and all their contents, including changes made for other experiments. Back up any data you need and confirm the correct project before proceeding. Never run this on a shared or production environment.
 
@@ -443,7 +480,7 @@ docker compose up -d
 
 After both services are ready, repeat steps 5, 6, 8, 9, 10 and 14, reusing your Python environment and local credentials. This also allows switching profiles after backing up the old dataset.
 
-## 19. Troubleshooting
+## 21. Troubleshooting
 
 | Problem | Action |
 |---|---|
@@ -468,7 +505,7 @@ git branch --show-current
 
 Do not share logs containing credentials.
 
-## 20. Team workflow
+## 22. Team workflow
 
 Create a separate branch for your own administration tasks from the agreed baseline commit. Keep credentials, virtual environments and backups out of Git. Do not overwrite another member's evidence or change shared schema scripts without coordination.
 
@@ -489,6 +526,8 @@ git status
 - [ ] Baseline statistics are recorded.
 - [ ] Security accounts are created and `security_tests.py` reports all tests as PASS.
 - [ ] Logging and auditing are configured and `logging_audit.py` generates the evidence.
+- [ ] `backup_restore.py all` reports `Overall result: PASSED`.
+- [ ] `recovery_drill.py` reports `Drill result: PASSED`.
 
 ## Project documentation
 
@@ -498,5 +537,7 @@ git status
 - [Query Testing and Server Tuning](docs/iteration2/02_query_testing_and_tuning.md)
 - [Security and Access Management](docs/iteration2/03_security_and_access_management.md)
 - [Logging and Auditing](docs/iteration2/04_logging_and_auditing.md)
+- [Backup and Recovery](docs/iteration2/05_backup_and_recovery.md)
+- [Incident Response Plan](docs/iteration2/06_incident_response_plan.md)
 
 The instructions were reviewed against the repository scripts; an independent clean installation should be used to confirm the complete setup on each platform.

@@ -23,3 +23,5 @@ backups/
 # Operating system
 .DS_Store
 Thumbs.db
+# Incident evidence collected locally (docs/iteration2/06_incident_response_plan.md)
+incident/

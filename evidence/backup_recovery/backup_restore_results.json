@@ -1,0 +1,569 @@
+{
+  "backup_id": "20261213T022730Z",
+  "created_at_utc": "2026-12-13T02:27:32.672+00:00",
+  "storage_location": "backups/20261213T022730Z/ (host disk, outside the Docker volumes; ignored by Git)",
+  "tool_versions": {
+    "pg_dump": "pg_dump (PostgreSQL) 17.12 (Debian 17.12-1.pgdg13+1)",
+    "mongodump": "mongodump version: 100.20.1"
+  },
+  "order": [
+    "MongoDB",
+    "PostgreSQL"
+  ],
+  "postgresql": {
+    "tool": "pg_dump --format=custom",
+    "account": "tvde_backup (pg_read_all_data, read-only sessions)",
+    "scope": "database tvde (schema, data, constraints, triggers, indexes, functions, privileges)",
+    "file": "tvde_postgres.dump",
+    "started_at_utc": "2026-12-13T02:27:31.939+00:00",
+    "duration_seconds": 0.573,
+    "size_bytes": 4091233,
+    "size_mib": 3.902,
+    "sha256": "3b00deb4c8c75b917447cbcdd0dbee7ffc26b54bfa1d10081b14e29b5484df24",
+    "toc_entries": 101,
+    "source_database": "tvde",
+    "source_counts": {
+      "audit_records": 0,
+      "driver": 1000,
+      "driver_vehicle": 1000,
+      "passenger": 10000,
+      "payment": 42000,
+      "rating": 63123,
+      "trip": 50000,
+      "vehicle": 1000
+    },
+    "source_schema_objects": {
+      "constraints": 50,
+      "triggers": 7,
+      "indexes": 21,
+      "functions": 7
+    }
+  },
+  "mongodb": {
+    "tool": "mongodump --archive --gzip",
+    "account": "tvde_backup (role backup@admin)",
+    "scope": "database tvde_operations (all collections, indexes and validators)",
+    "file": "tvde_mongodb.archive.gz",
+    "started_at_utc": "2026-12-13T02:27:31.042+00:00",
+    "duration_seconds": 0.671,
+    "size_bytes": 12432913,
+    "size_mib": 11.857,
+    "sha256": "6a33e940e5918a11f2bc85905929d43fc2a41461a4cb1ae09e667790aa4b0805",
+    "source_database": "tvde_operations",
+    "source_counts": {
+      "driver_locations": 200000,
+      "notifications": 92000,
+      "trip_events": 268167
+    },
+    "source_indexes": {
+      "driver_locations": [
+        "_id_",
+        "idx_available_time_location",
+        "idx_driver_latest"
+      ],
+      "notifications": [
+        "_id_",
+        "idx_recipient_inbox"
+      ],
+      "trip_events": [
+        "_id_",
+        "idx_trip_timeline"
+      ]
+    },
+    "source_validators": {
+      "driver_locations": true,
+      "notifications": true,
+      "trip_events": true
+    }
+  },
+  "restore": {
+    "restored_at_utc": "2026-12-13T02:27:38.451+00:00",
+    "order": [
+      "PostgreSQL",
+      "MongoDB"
+    ],
+    "postgresql": {
+      "target_database": "tvde_restore_test",
+      "command": "pg_restore --exit-on-error --single-transaction",
+      "account": "tvde_admin",
+      "pg_restore_seconds": 0.422,
+      "total_seconds": 1.056
+    },
+    "mongodb": {
+      "target_database": "tvde_operations_restore_test",
+      "command": "mongorestore --archive --gzip --nsFrom/--nsTo --drop",
+      "account": "tvde_admin",
+      "collections": "all",
+      "mongorestore_seconds": 4.33,
+      "total_seconds": 4.621,
+      "mongorestore_summary": "560167 document(s) restored successfully. 0 document(s) failed to restore."
+    }
+  },
+  "validation": {
+    "validated_at_utc": "2026-12-13T02:27:39.172+00:00",
+    "duration_seconds": 0.72,
+    "result": "PASSED",
+    "checks": [
+      {
+        "dbms": "PostgreSQL",
+        "check": "row count audit_records",
+        "expected": 0,
+        "observed": 0,
+        "result": "PASS"
+      },
+      {
+        "dbms": "PostgreSQL",
+        "check": "row count driver",
+        "expected": 1000,
+        "observed": 1000,
+        "result": "PASS"
+      },
+      {
+        "dbms": "PostgreSQL",
+        "check": "row count driver_vehicle",
+        "expected": 1000,
+        "observed": 1000,
+        "result": "PASS"
+      },
+      {
+        "dbms": "PostgreSQL",
+        "check": "row count passenger",
+        "expected": 10000,
+        "observed": 10000,
+        "result": "PASS"
+      },
+      {
+        "dbms": "PostgreSQL",
+        "check": "row count payment",
+        "expected": 42000,
+        "observed": 42000,
+        "result": "PASS"
+      },
+      {
+        "dbms": "PostgreSQL",
+        "check": "row count rating",
+        "expected": 63123,
+        "observed": 63123,
+        "result": "PASS"
+      },
+      {
+        "dbms": "PostgreSQL",
+        "check": "row count trip",
+        "expected": 50000,
+        "observed": 50000,
+        "result": "PASS"
+      },
+      {
+        "dbms": "PostgreSQL",
+        "check": "row count vehicle",
+        "expected": 1000,
+        "observed": 1000,
+        "result": "PASS"
+      },
+      {
+        "dbms": "PostgreSQL",
+        "check": "schema objects (constraints, triggers, indexes, functions)",
+        "expected": {
+          "constraints": 50,
+          "triggers": 7,
+          "indexes": 21,
+          "functions": 7
+        },
+        "observed": {
+          "constraints": 50,
+          "triggers": 7,
+          "indexes": 21,
+          "functions": 7
+        },
+        "result": "PASS"
+      },
+      {
+        "dbms": "PostgreSQL",
+        "check": "integrity: trip without passenger",
+        "expected": 0,
+        "observed": 0,
+        "result": "PASS"
+      },
+      {
+        "dbms": "PostgreSQL",
+        "check": "integrity: trip without driver",
+        "expected": 0,
+        "observed": 0,
+        "result": "PASS"
+      },
+      {
+        "dbms": "PostgreSQL",
+        "check": "integrity: trip without vehicle",
+        "expected": 0,
+        "observed": 0,
+        "result": "PASS"
+      },
+      {
+        "dbms": "PostgreSQL",
+        "check": "integrity: payment without trip",
+        "expected": 0,
+        "observed": 0,
+        "result": "PASS"
+      },
+      {
+        "dbms": "PostgreSQL",
+        "check": "integrity: rating without trip",
+        "expected": 0,
+        "observed": 0,
+        "result": "PASS"
+      },
+      {
+        "dbms": "PostgreSQL",
+        "check": "query result Q1 completed trips and revenue per month",
+        "expected": [
+          [
+            "2026-06",
+            "27",
+            "826.13"
+          ],
+          [
+            "2026-07",
+            "1660",
+            "43080.74"
+          ],
+          [
+            "2026-08",
+            "10998",
+            "285039.21"
+          ],
+          [
+            "2026-09",
+            "14920",
+            "385079.36"
+          ],
+          [
+            "2026-10",
+            "14395",
+            "372848.43"
+          ]
+        ],
+        "observed": [
+          [
+            "2026-06",
+            "27",
+            "826.13"
+          ],
+          [
+            "2026-07",
+            "1660",
+            "43080.74"
+          ],
+          [
+            "2026-08",
+            "10998",
+            "285039.21"
+          ],
+          [
+            "2026-09",
+            "14920",
+            "385079.36"
+          ],
+          [
+            "2026-10",
+            "14395",
+            "372848.43"
+          ]
+        ],
+        "result": "PASS"
+      },
+      {
+        "dbms": "PostgreSQL",
+        "check": "query result Q2 top 5 drivers by passenger rating (min. 5 ratings)",
+        "expected": [
+          [
+            "378",
+            "4.756",
+            "45"
+          ],
+          [
+            "24",
+            "4.750",
+            "36"
+          ],
+          [
+            "368",
+            "4.750",
+            "32"
+          ],
+          [
+            "486",
+            "4.744",
+            "39"
+          ],
+          [
+            "848",
+            "4.742",
+            "31"
+          ]
+        ],
+        "observed": [
+          [
+            "378",
+            "4.756",
+            "45"
+          ],
+          [
+            "24",
+            "4.750",
+            "36"
+          ],
+          [
+            "368",
+            "4.750",
+            "32"
+          ],
+          [
+            "486",
+            "4.744",
+            "39"
+          ],
+          [
+            "848",
+            "4.742",
+            "31"
+          ]
+        ],
+        "result": "PASS"
+      },
+      {
+        "dbms": "PostgreSQL",
+        "check": "query result Q3 payments per status",
+        "expected": [
+          [
+            "FAILED",
+            "1257",
+            "33289.80"
+          ],
+          [
+            "PAID",
+            "38623",
+            "998172.35"
+          ],
+          [
+            "PENDING",
+            "1241",
+            "32569.96"
+          ],
+          [
+            "REFUNDED",
+            "879",
+            "22841.76"
+          ]
+        ],
+        "observed": [
+          [
+            "FAILED",
+            "1257",
+            "33289.80"
+          ],
+          [
+            "PAID",
+            "38623",
+            "998172.35"
+          ],
+          [
+            "PENDING",
+            "1241",
+            "32569.96"
+          ],
+          [
+            "REFUNDED",
+            "879",
+            "22841.76"
+          ]
+        ],
+        "result": "PASS"
+      },
+      {
+        "dbms": "PostgreSQL",
+        "check": "CHECK constraint enforced (amount = -1 rejected)",
+        "expected": true,
+        "observed": true,
+        "result": "PASS"
+      },
+      {
+        "dbms": "MongoDB",
+        "check": "document count driver_locations",
+        "expected": 200000,
+        "observed": 200000,
+        "result": "PASS"
+      },
+      {
+        "dbms": "MongoDB",
+        "check": "document count notifications",
+        "expected": 92000,
+        "observed": 92000,
+        "result": "PASS"
+      },
+      {
+        "dbms": "MongoDB",
+        "check": "document count trip_events",
+        "expected": 268167,
+        "observed": 268167,
+        "result": "PASS"
+      },
+      {
+        "dbms": "MongoDB",
+        "check": "indexes per collection",
+        "expected": {
+          "driver_locations": [
+            "_id_",
+            "idx_available_time_location",
+            "idx_driver_latest"
+          ],
+          "notifications": [
+            "_id_",
+            "idx_recipient_inbox"
+          ],
+          "trip_events": [
+            "_id_",
+            "idx_trip_timeline"
+          ]
+        },
+        "observed": {
+          "driver_locations": [
+            "_id_",
+            "idx_available_time_location",
+            "idx_driver_latest"
+          ],
+          "notifications": [
+            "_id_",
+            "idx_recipient_inbox"
+          ],
+          "trip_events": [
+            "_id_",
+            "idx_trip_timeline"
+          ]
+        },
+        "result": "PASS"
+      },
+      {
+        "dbms": "MongoDB",
+        "check": "JSON Schema validators present",
+        "expected": {
+          "driver_locations": true,
+          "notifications": true,
+          "trip_events": true
+        },
+        "observed": {
+          "driver_locations": true,
+          "notifications": true,
+          "trip_events": true
+        },
+        "result": "PASS"
+      },
+      {
+        "dbms": "MongoDB",
+        "check": "query result M-Q1 trip events per type",
+        "expected": [
+          "{'_id': 'DRIVER_ARRIVING', 'n': 42667}",
+          "{'_id': 'DRIVER_ASSIGNED', 'n': 43000}",
+          "{'_id': 'PAYMENT_REGISTERED', 'n': 42000}",
+          "{'_id': 'TRIP_CANCELLED', 'n': 6000}",
+          "{'_id': 'TRIP_COMPLETED', 'n': 42000}",
+          "{'_id': 'TRIP_REQUESTED', 'n': 50000}",
+          "{'_id': 'TRIP_STARTED', 'n': 42500}"
+        ],
+        "observed": [
+          "{'_id': 'DRIVER_ARRIVING', 'n': 42667}",
+          "{'_id': 'DRIVER_ASSIGNED', 'n': 43000}",
+          "{'_id': 'PAYMENT_REGISTERED', 'n': 42000}",
+          "{'_id': 'TRIP_CANCELLED', 'n': 6000}",
+          "{'_id': 'TRIP_COMPLETED', 'n': 42000}",
+          "{'_id': 'TRIP_REQUESTED', 'n': 50000}",
+          "{'_id': 'TRIP_STARTED', 'n': 42500}"
+        ],
+        "result": "PASS"
+      },
+      {
+        "dbms": "MongoDB",
+        "check": "query result M-Q2 unread notifications per recipient type",
+        "expected": [
+          "{'_id': 'DRIVER', 'n': 8380}",
+          "{'_id': 'PASSENGER', 'n': 11456}"
+        ],
+        "observed": [
+          "{'_id': 'DRIVER', 'n': 8380}",
+          "{'_id': 'PASSENGER', 'n': 11456}"
+        ],
+        "result": "PASS"
+      },
+      {
+        "dbms": "MongoDB",
+        "check": "query result M-Q3 last known location of 5 drivers",
+        "expected": [
+          "{'_id': 1, 'last': datetime.datetime(2026, 11, 1, 0, 0, tzinfo=FixedOffset(datetime.timedelta(0), 'UTC')), 'availability': 'BUSY'}",
+          "{'_id': 2, 'last': datetime.datetime(2026, 11, 1, 0, 0, tzinfo=FixedOffset(datetime.timedelta(0), 'UTC')), 'availability': 'BUSY'}",
+          "{'_id': 3, 'last': datetime.datetime(2026, 11, 1, 0, 0, tzinfo=FixedOffset(datetime.timedelta(0), 'UTC')), 'availability': 'BUSY'}",
+          "{'_id': 4, 'last': datetime.datetime(2026, 11, 1, 0, 0, tzinfo=FixedOffset(datetime.timedelta(0), 'UTC')), 'availability': 'BUSY'}",
+          "{'_id': 5, 'last': datetime.datetime(2026, 11, 1, 0, 0, tzinfo=FixedOffset(datetime.timedelta(0), 'UTC')), 'availability': 'BUSY'}"
+        ],
+        "observed": [
+          "{'_id': 1, 'last': datetime.datetime(2026, 11, 1, 0, 0, tzinfo=FixedOffset(datetime.timedelta(0), 'UTC')), 'availability': 'BUSY'}",
+          "{'_id': 2, 'last': datetime.datetime(2026, 11, 1, 0, 0, tzinfo=FixedOffset(datetime.timedelta(0), 'UTC')), 'availability': 'BUSY'}",
+          "{'_id': 3, 'last': datetime.datetime(2026, 11, 1, 0, 0, tzinfo=FixedOffset(datetime.timedelta(0), 'UTC')), 'availability': 'BUSY'}",
+          "{'_id': 4, 'last': datetime.datetime(2026, 11, 1, 0, 0, tzinfo=FixedOffset(datetime.timedelta(0), 'UTC')), 'availability': 'BUSY'}",
+          "{'_id': 5, 'last': datetime.datetime(2026, 11, 1, 0, 0, tzinfo=FixedOffset(datetime.timedelta(0), 'UTC')), 'availability': 'BUSY'}"
+        ],
+        "result": "PASS"
+      },
+      {
+        "dbms": "MongoDB",
+        "check": "validator enforced (invalid status rejected)",
+        "expected": true,
+        "observed": true,
+        "result": "PASS"
+      },
+      {
+        "dbms": "Cross-DB",
+        "check": "trip_events.trip_id exists in restored trip",
+        "expected": 0,
+        "observed": 0,
+        "result": "PASS"
+      },
+      {
+        "dbms": "Cross-DB",
+        "check": "driver_locations.driver_id exists in restored driver",
+        "expected": 0,
+        "observed": 0,
+        "result": "PASS"
+      },
+      {
+        "dbms": "Cross-DB",
+        "check": "notifications.recipient_id exists in restored passenger/driver",
+        "expected": 0,
+        "observed": 0,
+        "result": "PASS"
+      }
+    ],
+    "objectives": [
+      {
+        "dbms": "PostgreSQL",
+        "target_rto_minutes": 60,
+        "observed_restore_plus_validation_seconds": 1.776,
+        "rto_met": true,
+        "target_rpo_minutes": 15,
+        "prototype_worst_case_rpo_minutes": 1440,
+        "rpo_met": false,
+        "backup_seconds": 0.573,
+        "backup_size_mib": 3.902
+      },
+      {
+        "dbms": "MongoDB",
+        "target_rto_minutes": 120,
+        "observed_restore_plus_validation_seconds": 5.341,
+        "rto_met": true,
+        "target_rpo_minutes": 60,
+        "prototype_worst_case_rpo_minutes": 1440,
+        "rpo_met": false,
+        "backup_seconds": 0.671,
+        "backup_size_mib": 11.857
+      }
+    ]
+  }
+}

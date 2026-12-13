@@ -1,0 +1,191 @@
+{
+  "run_id": "6cb84a97db66",
+  "backup_id": "20261213T022730Z",
+  "backup_created_at_utc": "2026-12-13T02:27:32.672+00:00",
+  "scenario": "Accidental bulk deletion of recent payments (PostgreSQL) and related trip events (MongoDB) in a disposable environment",
+  "environment": {
+    "postgresql": [
+      "tvde_drill",
+      "tvde_drill_staging"
+    ],
+    "mongodb": [
+      "tvde_operations_drill",
+      "tvde_operations_drill_staging"
+    ]
+  },
+  "incident_at_utc": "2026-12-13T02:27:54.106+00:00",
+  "detected_at_utc": "2026-12-13T02:27:54.631+00:00",
+  "recovery_started_at_utc": "2026-12-13T02:27:54.640+00:00",
+  "recovered_at_utc": "2026-12-13T02:27:59.967+00:00",
+  "validated_at_utc": "2026-12-13T02:28:00.256+00:00",
+  "elapsed_detection_to_validated_s": 5.625,
+  "elapsed_incident_to_validated_s": 6.15,
+  "result": "PASSED",
+  "checks": [
+    {
+      "check": "Payments of the period equal the baseline (count, total, md5)",
+      "expected": {
+        "rows": 14395,
+        "total_amount": "372848.43",
+        "md5": "4807629838dbeb053ff7fae3eb5fe162"
+      },
+      "observed": {
+        "rows": 14395,
+        "total_amount": "372848.43",
+        "md5": "4807629838dbeb053ff7fae3eb5fe162"
+      },
+      "result": "PASS"
+    },
+    {
+      "check": "Total payment count equals the baseline",
+      "expected": 42000,
+      "observed": 42000,
+      "result": "PASS"
+    },
+    {
+      "check": "Payments without trip",
+      "expected": 0,
+      "observed": 0,
+      "result": "PASS"
+    },
+    {
+      "check": "Trip events of the affected trips equal the backup state",
+      "expected": 86370,
+      "observed": 86370,
+      "result": "PASS"
+    },
+    {
+      "check": "trip_events.trip_id exists in drill trip table",
+      "expected": 0,
+      "observed": 0,
+      "result": "PASS"
+    }
+  ],
+  "audit_trail_summary": [
+    {
+      "actor": "tvde_admin",
+      "operation": "DELETE",
+      "rows": 14395,
+      "first": "2026-12-13T02:27:54.126+00:00",
+      "last": "2026-12-13T02:27:54.218+00:00"
+    },
+    {
+      "actor": "tvde_admin",
+      "operation": "INSERT",
+      "rows": 14395,
+      "first": "2026-12-13T02:27:58.221+00:00",
+      "last": "2026-12-13T02:27:58.696+00:00"
+    }
+  ],
+  "timeline": [
+    {
+      "time_utc": "2026-12-13T02:27:47.661+00:00",
+      "elapsed_s": 0.013,
+      "phase": "0. Preparation",
+      "description": "Build disposable environment from backup 20261213T022730Z",
+      "backup_id": "20261213T022730Z"
+    },
+    {
+      "time_utc": "2026-12-13T02:27:53.954+00:00",
+      "elapsed_s": 6.306,
+      "phase": "0. Preparation",
+      "description": "Disposable copies ready: tvde_drill, tvde_operations_drill",
+      "pg_seconds": 1.247,
+      "mongo_seconds": 5.045
+    },
+    {
+      "time_utc": "2026-12-13T02:27:54.105+00:00",
+      "elapsed_s": 6.457,
+      "phase": "1. Baseline",
+      "description": "Payments since 2026-10-01: 14395; trip events of those trips: 86370",
+      "period_start": "2026-10-01T00:00:00.000+00:00",
+      "payments": {
+        "rows": 14395,
+        "total_amount": "372848.43",
+        "md5": "4807629838dbeb053ff7fae3eb5fe162"
+      },
+      "total_payments": 42000,
+      "trip_events": 86370,
+      "total_trip_events": 268167
+    },
+    {
+      "time_utc": "2026-12-13T02:27:54.106+00:00",
+      "elapsed_s": 6.458,
+      "phase": "1. Baseline",
+      "description": "3 trip events written after the backup (not protected by it)"
+    },
+    {
+      "time_utc": "2026-12-13T02:27:54.106+00:00",
+      "elapsed_s": 6.458,
+      "phase": "2. Incident",
+      "description": "Operator runs a clean-up meant for a test database against the drill database: DELETE FROM payment WHERE created_at >= period start; trip_events of the same trips deleted in MongoDB"
+    },
+    {
+      "time_utc": "2026-12-13T02:27:54.576+00:00",
+      "elapsed_s": 6.928,
+      "phase": "2. Incident",
+      "description": "Deleted 14395 payments and 86373 trip events",
+      "deleted_payments": 14395,
+      "deleted_trip_events": 86373
+    },
+    {
+      "time_utc": "2026-12-13T02:27:54.631+00:00",
+      "elapsed_s": 6.983,
+      "phase": "3. Detection",
+      "description": "PostgreSQL audit trail shows bulk DELETE on payment; payment count 42000 -> 27605; MongoDB trip_events count 268170 -> 181797",
+      "postgresql_audit": [
+        {
+          "actor": "tvde_admin",
+          "operation": "DELETE",
+          "rows": 14395,
+          "first": "2026-12-13T02:27:54.126+00:00",
+          "last": "2026-12-13T02:27:54.218+00:00",
+          "session_id": "255"
+        }
+      ],
+      "payment_count_after": 27605,
+      "trip_events_count_after": 181797
+    },
+    {
+      "time_utc": "2026-12-13T02:27:54.631+00:00",
+      "elapsed_s": 6.983,
+      "phase": "4. Assessment",
+      "description": "Scope: payments created since 2026-10-01 and the trip events of those trips. Source for recovery: backup 20261213T022730Z. Changes made after the backup cannot come from it."
+    },
+    {
+      "time_utc": "2026-12-13T02:27:54.640+00:00",
+      "elapsed_s": 6.992,
+      "phase": "5. Containment",
+      "description": "Application writes to payment suspended in the drill database (REVOKE INSERT, UPDATE FROM tvde_app_rw). MongoDB: the trip_events writer would be stopped at the application level"
+    },
+    {
+      "time_utc": "2026-12-13T02:27:54.640+00:00",
+      "elapsed_s": 6.992,
+      "phase": "6. Recovery",
+      "description": "Restore the backup into staging copies"
+    },
+    {
+      "time_utc": "2026-12-13T02:27:59.967+00:00",
+      "elapsed_s": 12.319,
+      "phase": "6. Recovery",
+      "description": "Re-inserted 14395 payments and 86370 trip events from the backup; original privileges restored",
+      "staging_pg_seconds": 1.259,
+      "staging_mongo_seconds": 2.267,
+      "recovered_payments": 14395,
+      "recovered_trip_events": 86370
+    },
+    {
+      "time_utc": "2026-12-13T02:28:00.256+00:00",
+      "elapsed_s": 12.608,
+      "phase": "7. Validation",
+      "description": "5/5 checks passed. Lost (written after the backup): 3 of 3 post-backup trip events",
+      "lost_post_backup_events": 3
+    },
+    {
+      "time_utc": "2026-12-13T02:28:00.780+00:00",
+      "elapsed_s": 13.132,
+      "phase": "8. Clean-up",
+      "description": "Disposable databases dropped"
+    }
+  ]
+}
