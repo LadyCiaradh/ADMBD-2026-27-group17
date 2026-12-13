@@ -1,5 +1,5 @@
 # PostgreSQL 17.12 (Debian 17.12-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
-# Generated at 2026-12-10T19:58:17.466+00:00
+# Generated at 2026-12-13T00:18:32.897+00:00
 
 ## Roles (attributes, no password data)
 rolname | rolsuper | rolinherit | rolcreaterole | rolcreatedb | rolcanlogin | rolreplication | rolbypassrls | rolconnlimit | member_of | rolconfig
@@ -27,10 +27,11 @@ tvde | ['tvde_admin=CTc/tvde_admin', 'tvde_app_rw=c/tvde_admin', 'tvde_support_r
 
 ## Schema privileges
 nspname | nspowner | nspacl
-public | pg_database_owner | ['pg_database_owner=UC/pg_database_owner', 'tvde_app_rw=U/pg_database_owner', 'tvde_support_ro=U/pg_database_owner', 'tvde_backup=U/pg_database_owner']
+public | pg_database_owner | ['pg_database_owner=UC/pg_database_owner', 'tvde_app_rw=U/pg_database_owner', 'tvde_support_ro=U/pg_database_owner', 'tvde_backup=U/pg_database_owner', 'tvde_owner=U/pg_database_owner']
 
 ## Table owners and privileges
 relname | owner | relacl
+audit_records | tvde_owner | ['tvde_owner=arwdDxtm/tvde_owner', 'tvde_support_ro=r/tvde_owner']
 driver | tvde_owner | ['tvde_owner=arwdDxtm/tvde_owner', 'tvde_app_rw=arw/tvde_owner', 'tvde_support_ro=r/tvde_owner']
 driver_vehicle | tvde_owner | ['tvde_owner=arwdDxtm/tvde_owner', 'tvde_app_rw=arw/tvde_owner', 'tvde_support_ro=r/tvde_owner']
 passenger | tvde_owner | ['tvde_owner=arwdDxtm/tvde_owner', 'tvde_app_rw=arw/tvde_owner', 'tvde_support_ro=r/tvde_owner']
@@ -61,6 +62,7 @@ validate_driver_vehicle() | tvde_owner | False | ['tvde_owner=X/tvde_owner']
 validate_trip_status() | tvde_owner | False | ['tvde_owner=X/tvde_owner']
 protect_trip_participants() | tvde_owner | False | ['tvde_owner=X/tvde_owner']
 assign_trip(bigint,bigint,bigint) | tvde_owner | False | ['tvde_owner=X/tvde_owner', 'tvde_app_rw=X/tvde_owner']
+audit_payment_change() | tvde_owner | True | ['tvde_owner=X/tvde_owner']
 
 ## Effective pg_hba.conf rules
 line_number | type | database | user_name | address | auth_method | options | error

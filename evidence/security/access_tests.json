@@ -1,6 +1,6 @@
 {
-  "run_id": "9d8103f93a1b",
-  "generated_at_utc": "2026-12-10T19:58:17.355+00:00",
+  "run_id": "b06a63751e2d",
+  "generated_at_utc": "2026-12-13T00:18:32.829+00:00",
   "time_zone": "UTC",
   "host_platform": "Windows-11-10.0.26300-SP0",
   "postgresql_version": "17.12 (Debian 17.12-1.pgdg13+1)",
@@ -20,7 +20,7 @@
       "code": null,
       "message": "connected as tvde_app",
       "result": "PASS",
-      "timestamp_utc": "2026-12-10T19:58:14.673+00:00"
+      "timestamp_utc": "2026-12-13T00:18:31.130+00:00"
     },
     {
       "test_id": "PG-AUTH-02",
@@ -33,7 +33,7 @@
       "code": "28P01",
       "message": "connection failed: connection to server at \"127.0.0.1\", port 5432 failed: FATAL:  password authentication failed for user \"tvde_app\"",
       "result": "PASS",
-      "timestamp_utc": "2026-12-10T19:58:14.704+00:00"
+      "timestamp_utc": "2026-12-13T00:18:31.146+00:00"
     },
     {
       "test_id": "PG-AUTH-03",
@@ -46,7 +46,7 @@
       "code": "28P01",
       "message": "connection failed: connection to server at \"127.0.0.1\", port 5432 failed: FATAL:  password authentication failed for user \"tvde_owner\"",
       "result": "PASS",
-      "timestamp_utc": "2026-12-10T19:58:14.721+00:00"
+      "timestamp_utc": "2026-12-13T00:18:31.165+00:00"
     },
     {
       "test_id": "PG-APP-01",
@@ -57,22 +57,22 @@
       "expected": "ALLOW",
       "outcome": "ALLOW",
       "code": null,
-      "message": "returned (10000,)",
+      "message": "returned (50000,)",
       "result": "PASS",
-      "timestamp_utc": "2026-12-10T19:58:14.745+00:00"
+      "timestamp_utc": "2026-12-13T00:18:31.219+00:00"
     },
     {
       "test_id": "PG-APP-02",
       "dbms": "PostgreSQL",
       "account": "tvde_app",
       "description": "Register a passenger",
-      "operation": "INSERT INTO passenger (first_name, last_name, email, phone_number) VALUES ('Security', 'Test', 'sec-9d8103f93a1b@example.test', '+3519d8103f93')",
+      "operation": "INSERT INTO passenger (first_name, last_name, email, phone_number) VALUES ('Security', 'Test', 'sec-b06a63751e2d@example.test', '+351b06a63751')",
       "expected": "ALLOW",
       "outcome": "ALLOW",
       "code": null,
       "message": "1 row(s) affected (rolled back)",
       "result": "PASS",
-      "timestamp_utc": "2026-12-10T19:58:14.749+00:00"
+      "timestamp_utc": "2026-12-13T00:18:31.229+00:00"
     },
     {
       "test_id": "PG-APP-03",
@@ -85,7 +85,7 @@
       "code": null,
       "message": "1 row(s) affected (rolled back)",
       "result": "PASS",
-      "timestamp_utc": "2026-12-10T19:58:14.759+00:00"
+      "timestamp_utc": "2026-12-13T00:18:31.248+00:00"
     },
     {
       "test_id": "PG-APP-04",
@@ -98,7 +98,7 @@
       "code": null,
       "message": "returned (False,)",
       "result": "PASS",
-      "timestamp_utc": "2026-12-10T19:58:14.763+00:00"
+      "timestamp_utc": "2026-12-13T00:18:31.254+00:00"
     },
     {
       "test_id": "PG-APP-D1",
@@ -111,7 +111,7 @@
       "code": "42501",
       "message": "permission denied for table payment",
       "result": "PASS",
-      "timestamp_utc": "2026-12-10T19:58:14.768+00:00"
+      "timestamp_utc": "2026-12-13T00:18:31.257+00:00"
     },
     {
       "test_id": "PG-APP-D2",
@@ -124,7 +124,7 @@
       "code": "42501",
       "message": "permission denied for table payment",
       "result": "PASS",
-      "timestamp_utc": "2026-12-10T19:58:14.772+00:00"
+      "timestamp_utc": "2026-12-13T00:18:31.260+00:00"
     },
     {
       "test_id": "PG-APP-D3",
@@ -137,7 +137,7 @@
       "code": "42501",
       "message": "permission denied for table rating",
       "result": "PASS",
-      "timestamp_utc": "2026-12-10T19:58:14.776+00:00"
+      "timestamp_utc": "2026-12-13T00:18:31.264+00:00"
     },
     {
       "test_id": "PG-APP-D4",
@@ -150,7 +150,7 @@
       "code": "42501",
       "message": "permission denied for table trip",
       "result": "PASS",
-      "timestamp_utc": "2026-12-10T19:58:14.779+00:00"
+      "timestamp_utc": "2026-12-13T00:18:31.266+00:00"
     },
     {
       "test_id": "PG-APP-D5",
@@ -163,7 +163,7 @@
       "code": "42501",
       "message": "must be owner of table rating",
       "result": "PASS",
-      "timestamp_utc": "2026-12-10T19:58:14.782+00:00"
+      "timestamp_utc": "2026-12-13T00:18:31.268+00:00"
     },
     {
       "test_id": "PG-APP-D6",
@@ -176,7 +176,7 @@
       "code": "42501",
       "message": "permission denied for schema public",
       "result": "PASS",
-      "timestamp_utc": "2026-12-10T19:58:14.785+00:00"
+      "timestamp_utc": "2026-12-13T00:18:31.271+00:00"
     },
     {
       "test_id": "PG-APP-D7",
@@ -189,7 +189,7 @@
       "code": "42501",
       "message": "permission denied to create role",
       "result": "PASS",
-      "timestamp_utc": "2026-12-10T19:58:14.789+00:00"
+      "timestamp_utc": "2026-12-13T00:18:31.273+00:00"
     },
     {
       "test_id": "PG-APP-D8",
@@ -202,7 +202,7 @@
       "code": "42501",
       "message": "permission denied for table pg_authid",
       "result": "PASS",
-      "timestamp_utc": "2026-12-10T19:58:14.793+00:00"
+      "timestamp_utc": "2026-12-13T00:18:31.277+00:00"
     },
     {
       "test_id": "PG-APP-D9",
@@ -215,7 +215,7 @@
       "code": "42501",
       "message": "permission denied to set parameter \"log_statement\"",
       "result": "PASS",
-      "timestamp_utc": "2026-12-10T19:58:14.796+00:00"
+      "timestamp_utc": "2026-12-13T00:18:31.281+00:00"
     },
     {
       "test_id": "PG-APP-D10",
@@ -228,7 +228,7 @@
       "code": "42501",
       "message": "permission denied to grant role \"tvde_owner\"",
       "result": "PASS",
-      "timestamp_utc": "2026-12-10T19:58:14.802+00:00"
+      "timestamp_utc": "2026-12-13T00:18:31.285+00:00"
     },
     {
       "test_id": "PG-SUP-01",
@@ -239,22 +239,22 @@
       "expected": "ALLOW",
       "outcome": "ALLOW",
       "code": null,
-      "message": "returned (8300,)",
+      "message": "returned (42000,)",
       "result": "PASS",
-      "timestamp_utc": "2026-12-10T19:58:14.837+00:00"
+      "timestamp_utc": "2026-12-13T00:18:31.379+00:00"
     },
     {
       "test_id": "PG-SUP-D1",
       "dbms": "PostgreSQL",
       "account": "tvde_support",
       "description": "Insert a passenger (read-only session)",
-      "operation": "INSERT INTO passenger (first_name, last_name, email, phone_number) VALUES ('X', 'Y', 'sup-9d8103f93a1b@example.test', '+3529d8103f93')",
+      "operation": "INSERT INTO passenger (first_name, last_name, email, phone_number) VALUES ('X', 'Y', 'sup-b06a63751e2d@example.test', '+352b06a63751')",
       "expected": "DENY",
       "outcome": "DENY",
       "code": "25006",
       "message": "cannot execute INSERT in a read-only transaction",
       "result": "PASS",
-      "timestamp_utc": "2026-12-10T19:58:14.844+00:00"
+      "timestamp_utc": "2026-12-13T00:18:31.382+00:00"
     },
     {
       "test_id": "PG-SUP-D2",
@@ -267,7 +267,7 @@
       "code": "42501",
       "message": "permission denied for table trip",
       "result": "PASS",
-      "timestamp_utc": "2026-12-10T19:58:14.852+00:00"
+      "timestamp_utc": "2026-12-13T00:18:31.387+00:00"
     },
     {
       "test_id": "PG-SUP-D3",
@@ -280,7 +280,7 @@
       "code": "42501",
       "message": "permission denied for function assign_trip",
       "result": "PASS",
-      "timestamp_utc": "2026-12-10T19:58:14.859+00:00"
+      "timestamp_utc": "2026-12-13T00:18:31.390+00:00"
     },
     {
       "test_id": "PG-BKP-01",
@@ -291,9 +291,9 @@
       "expected": "ALLOW",
       "outcome": "ALLOW",
       "code": null,
-      "message": "returned (20675,)",
+      "message": "returned (105123,)",
       "result": "PASS",
-      "timestamp_utc": "2026-12-10T19:58:14.926+00:00"
+      "timestamp_utc": "2026-12-13T00:18:31.442+00:00"
     },
     {
       "test_id": "PG-BKP-D1",
@@ -306,20 +306,20 @@
       "code": "42501",
       "message": "permission denied for table rating",
       "result": "PASS",
-      "timestamp_utc": "2026-12-10T19:58:14.935+00:00"
+      "timestamp_utc": "2026-12-13T00:18:31.447+00:00"
     },
     {
       "test_id": "PG-ADM-01",
       "dbms": "PostgreSQL",
       "account": "tvde_admin",
       "description": "Administrative privilege change",
-      "operation": "CREATE ROLE tvde_probe_9d8103f93a1b NOLOGIN; GRANT SELECT ON rating TO tvde_probe_9d8103f93a1b; REVOKE SELECT ON rating FROM tvde_probe_9d8103f93a1b; DROP ROLE tvde_probe_9d8103f93a1b",
+      "operation": "CREATE ROLE tvde_probe_b06a63751e2d NOLOGIN; GRANT SELECT ON rating TO tvde_probe_b06a63751e2d; REVOKE SELECT ON rating FROM tvde_probe_b06a63751e2d; DROP ROLE tvde_probe_b06a63751e2d",
       "expected": "ALLOW",
       "outcome": "ALLOW",
       "code": null,
       "message": "role created, granted, revoked and dropped (committed)",
       "result": "PASS",
-      "timestamp_utc": "2026-12-10T19:58:14.978+00:00"
+      "timestamp_utc": "2026-12-13T00:18:31.476+00:00"
     },
     {
       "test_id": "PG-NET-01",
@@ -332,7 +332,7 @@
       "code": "exit 2",
       "message": "psql: error: connection to server on socket \"/var/run/postgresql/.s.PGSQL.5432\" failed: fe_sendauth: no password supplied",
       "result": "PASS",
-      "timestamp_utc": "2026-12-10T19:58:15.337+00:00"
+      "timestamp_utc": "2026-12-13T00:18:31.655+00:00"
     },
     {
       "test_id": "PG-NET-02",
@@ -345,7 +345,7 @@
       "code": "exit 2",
       "message": "psql: error: connection to server at \"127.0.0.1\", port 5432 failed: fe_sendauth: no password supplied",
       "result": "PASS",
-      "timestamp_utc": "2026-12-10T19:58:15.963+00:00"
+      "timestamp_utc": "2026-12-13T00:18:31.824+00:00"
     },
     {
       "test_id": "PG-NET-03",
@@ -358,7 +358,7 @@
       "code": null,
       "message": "tvde_admin",
       "result": "PASS",
-      "timestamp_utc": "2026-12-10T19:58:16.744+00:00"
+      "timestamp_utc": "2026-12-13T00:18:31.993+00:00"
     },
     {
       "test_id": "MG-AUTH-01",
@@ -371,7 +371,7 @@
       "code": null,
       "message": "returned ['tvde_app@tvde_operations']",
       "result": "PASS",
-      "timestamp_utc": "2026-12-10T19:58:16.838+00:00"
+      "timestamp_utc": "2026-12-13T00:18:32.074+00:00"
     },
     {
       "test_id": "MG-AUTH-02",
@@ -384,7 +384,7 @@
       "code": 18,
       "message": "Authentication failed.",
       "result": "PASS",
-      "timestamp_utc": "2026-12-10T19:58:16.872+00:00"
+      "timestamp_utc": "2026-12-13T00:18:32.104+00:00"
     },
     {
       "test_id": "MG-AUTH-03",
@@ -397,7 +397,7 @@
       "code": 18,
       "message": "Authentication failed.",
       "result": "PASS",
-      "timestamp_utc": "2026-12-10T19:58:16.902+00:00"
+      "timestamp_utc": "2026-12-13T00:18:32.121+00:00"
     },
     {
       "test_id": "MG-APP-01",
@@ -410,7 +410,7 @@
       "code": null,
       "message": "returned 1",
       "result": "PASS",
-      "timestamp_utc": "2026-12-10T19:58:16.952+00:00"
+      "timestamp_utc": "2026-12-13T00:18:32.224+00:00"
     },
     {
       "test_id": "MG-APP-02",
@@ -421,9 +421,9 @@
       "expected": "ALLOW",
       "outcome": "ALLOW",
       "code": null,
-      "message": "returned 6b1b045810902d3685feb804",
+      "message": "returned 6b1de458435b99ee67475b6f",
       "result": "PASS",
-      "timestamp_utc": "2026-12-10T19:58:16.960+00:00"
+      "timestamp_utc": "2026-12-13T00:18:32.254+00:00"
     },
     {
       "test_id": "MG-APP-03",
@@ -436,7 +436,7 @@
       "code": null,
       "message": "returned 1",
       "result": "PASS",
-      "timestamp_utc": "2026-12-10T19:58:16.965+00:00"
+      "timestamp_utc": "2026-12-13T00:18:32.285+00:00"
     },
     {
       "test_id": "MG-APP-D1",
@@ -449,7 +449,7 @@
       "code": 13,
       "message": "not authorized on tvde_operations to execute command { delete: \"trip_events\" ... }",
       "result": "PASS",
-      "timestamp_utc": "2026-12-10T19:58:16.969+00:00"
+      "timestamp_utc": "2026-12-13T00:18:32.287+00:00"
     },
     {
       "test_id": "MG-APP-D2",
@@ -462,7 +462,7 @@
       "code": 13,
       "message": "not authorized on tvde_operations to execute command { update: \"trip_events\" ... }",
       "result": "PASS",
-      "timestamp_utc": "2026-12-10T19:58:16.973+00:00"
+      "timestamp_utc": "2026-12-13T00:18:32.288+00:00"
     },
     {
       "test_id": "MG-APP-D3",
@@ -475,7 +475,7 @@
       "code": 13,
       "message": "not authorized on tvde_operations to execute command { drop: \"notifications\" ... }",
       "result": "PASS",
-      "timestamp_utc": "2026-12-10T19:58:16.976+00:00"
+      "timestamp_utc": "2026-12-13T00:18:32.290+00:00"
     },
     {
       "test_id": "MG-APP-D4",
@@ -488,7 +488,7 @@
       "code": 13,
       "message": "not authorized on tvde_operations to execute command { createIndexes: \"driver_locations\" ... }",
       "result": "PASS",
-      "timestamp_utc": "2026-12-10T19:58:16.982+00:00"
+      "timestamp_utc": "2026-12-13T00:18:32.292+00:00"
     },
     {
       "test_id": "MG-APP-D5",
@@ -501,7 +501,7 @@
       "code": 13,
       "message": "not authorized on tvde_operations to execute command { insert: \"audit_records\" ... }",
       "result": "PASS",
-      "timestamp_utc": "2026-12-10T19:58:16.984+00:00"
+      "timestamp_utc": "2026-12-13T00:18:32.294+00:00"
     },
     {
       "test_id": "MG-APP-D6",
@@ -512,9 +512,9 @@
       "expected": "DENY",
       "outcome": "DENY",
       "code": 13,
-      "message": "not authorized on tvde_operations to execute command { createUser: \"probe_9d8103f93a1b\" ... }",
+      "message": "not authorized on tvde_operations to execute command { createUser: \"probe_b06a63751e2d\" ... }",
       "result": "PASS",
-      "timestamp_utc": "2026-12-10T19:58:16.990+00:00"
+      "timestamp_utc": "2026-12-13T00:18:32.295+00:00"
     },
     {
       "test_id": "MG-APP-D7",
@@ -527,7 +527,7 @@
       "code": 13,
       "message": "not authorized on admin to execute command { getLog: \"global\" ... }",
       "result": "PASS",
-      "timestamp_utc": "2026-12-10T19:58:17.002+00:00"
+      "timestamp_utc": "2026-12-13T00:18:32.297+00:00"
     },
     {
       "test_id": "MG-APP-D8",
@@ -540,7 +540,7 @@
       "code": 13,
       "message": "not authorized on admin to execute command { find: \"system.users\" ... }",
       "result": "PASS",
-      "timestamp_utc": "2026-12-10T19:58:17.010+00:00"
+      "timestamp_utc": "2026-12-13T00:18:32.299+00:00"
     },
     {
       "test_id": "MG-SUP-01",
@@ -551,9 +551,9 @@
       "expected": "ALLOW",
       "outcome": "ALLOW",
       "code": null,
-      "message": "returned 53351",
+      "message": "returned 268168",
       "result": "PASS",
-      "timestamp_utc": "2026-12-10T19:58:17.085+00:00"
+      "timestamp_utc": "2026-12-13T00:18:32.450+00:00"
     },
     {
       "test_id": "MG-SUP-D1",
@@ -566,7 +566,7 @@
       "code": 13,
       "message": "not authorized on tvde_operations to execute command { insert: \"notifications\" ... }",
       "result": "PASS",
-      "timestamp_utc": "2026-12-10T19:58:17.086+00:00"
+      "timestamp_utc": "2026-12-13T00:18:32.452+00:00"
     },
     {
       "test_id": "MG-BKP-01",
@@ -577,9 +577,9 @@
       "expected": "ALLOW",
       "outcome": "ALLOW",
       "code": null,
-      "message": "returned 18300",
+      "message": "returned 92000",
       "result": "PASS",
-      "timestamp_utc": "2026-12-10T19:58:17.116+00:00"
+      "timestamp_utc": "2026-12-13T00:18:32.515+00:00"
     },
     {
       "test_id": "MG-BKP-D1",
@@ -592,7 +592,7 @@
       "code": 13,
       "message": "not authorized on tvde_operations to execute command { insert: \"notifications\" ... }",
       "result": "PASS",
-      "timestamp_utc": "2026-12-10T19:58:17.120+00:00"
+      "timestamp_utc": "2026-12-13T00:18:32.517+00:00"
     },
     {
       "test_id": "MG-ADM-01",
@@ -605,7 +605,7 @@
       "code": null,
       "message": "returned user created, granted, revoked and dropped",
       "result": "PASS",
-      "timestamp_utc": "2026-12-10T19:58:17.245+00:00"
+      "timestamp_utc": "2026-12-13T00:18:32.614+00:00"
     }
   ]
 }

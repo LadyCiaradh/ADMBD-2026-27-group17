@@ -1,0 +1,50 @@
+{
+  "generated_at_utc": "2026-12-13T00:21:21.244+00:00",
+  "application_name": "tvde_logging_audit",
+  "events": [
+    {
+      "timestamp_utc": "2026-12-13T00:21:20.942+00:00",
+      "dbms": "PostgreSQL",
+      "actor": "tvde_app",
+      "operation": "UPDATE payment.status",
+      "resource": "payment/1",
+      "outcome": "SUCCESS",
+      "audit_record": {
+        "audit_id": 9,
+        "occurred_at": "2026-12-13T00:21:20.893256+00:00",
+        "actor": "tvde_app",
+        "operation": "UPDATE",
+        "table_name": "payment",
+        "record_id": "1",
+        "session_id": "86",
+        "details": "{\"trip_id\" : 1, \"old_status\" : \"PAID\", \"new_status\" : \"PENDING\"}"
+      }
+    },
+    {
+      "timestamp_utc": "2026-12-13T00:21:20.967+00:00",
+      "dbms": "PostgreSQL",
+      "actor": "tvde_app",
+      "operation": "DELETE FROM audit_records",
+      "resource": "audit_records",
+      "outcome": "DENIED"
+    },
+    {
+      "timestamp_utc": "2026-12-13T00:21:21.061+00:00",
+      "dbms": "MongoDB",
+      "actor": "tvde_app",
+      "operation": "UPDATE notifications.status",
+      "resource": "notifications/6b1d81f8d69b28f9e5a522d0",
+      "outcome": "SUCCESS",
+      "request_id": "2d5bc824-3353-4cb7-9739-117ff912b4d9"
+    },
+    {
+      "timestamp_utc": "2026-12-13T00:21:21.064+00:00",
+      "dbms": "MongoDB",
+      "actor": "tvde_app",
+      "operation": "DELETE audit_records",
+      "resource": "audit_records",
+      "outcome": "DENIED",
+      "request_id": "edd00263-5482-4a4c-a5ec-947ddf4bd6b0"
+    }
+  ]
+}

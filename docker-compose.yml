@@ -19,9 +19,25 @@ services:
       - "ident_file=/etc/postgresql/pg_ident.conf"
       - "-c"
       - "password_encryption=scram-sha-256"
+      - "-c"
+      - "log_connections=on"
+      - "-c"
+      - "log_disconnections=on"
+      - "-c"
+      - "log_statement=ddl"
+      - "-c"
+      - "log_min_duration_statement=100"
+      - "-c"
+      - "log_line_prefix=%m [%p] user=%u db=%d app=%a host=%r "
 
     ports:
       - "127.0.0.1:5432:5432"
+
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
 
     volumes:
       - postgres_data:/var/lib/postgresql/data
@@ -39,6 +55,12 @@ services:
 
     ports:
       - "127.0.0.1:27017:27017"
+
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
 
     volumes:
       - mongo_data:/data/db

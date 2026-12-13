@@ -109,7 +109,7 @@ REVOKE ALL ON ALL FUNCTIONS IN SCHEMA public FROM tvde_app_rw, tvde_support_ro;
 -- ==========================================
 
 GRANT CONNECT ON DATABASE tvde TO tvde_app_rw, tvde_support_ro, tvde_backup;
-GRANT USAGE ON SCHEMA public TO tvde_app_rw, tvde_support_ro, tvde_backup;
+GRANT USAGE ON SCHEMA public TO tvde_owner, tvde_app_rw, tvde_support_ro, tvde_backup;
 -- No CREATE on the schema
 
 -- ==========================================

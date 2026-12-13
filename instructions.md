@@ -369,7 +369,41 @@ python scripts/security_tests.py
 
 Seeding, validation and benchmark scripts keep using the administrative accounts. Applications and GUI clients that only read or write data should use `tvde_app` (PostgreSQL database `tvde`; MongoDB authentication database `tvde_operations`).
 
-## 15. Connect using graphical clients (optional)
+## 15. Logging and auditing
+
+Recreate both containers after changing `docker-compose.yml`, while keeping the data volumes. This applies PostgreSQL logging and Docker log rotation:
+
+```bash
+docker compose up -d --force-recreate postgres mongodb
+docker compose ps
+```
+
+Apply the PostgreSQL audit objects after the security roles exist:
+
+```bash
+docker cp database/postgresql/09_logging_audit.sql tvde_postgres:/tmp/09_logging_audit.sql
+docker exec tvde_postgres psql -v ON_ERROR_STOP=1 -U tvde_admin -d tvde -f /tmp/09_logging_audit.sql
+```
+
+Configure the MongoDB audit collection and profiler:
+
+```bash
+docker cp database/mongodb/07_logging_audit.js tvde_mongodb:/tmp/07_logging_audit.js
+docker exec -it tvde_mongodb mongosh -u tvde_admin --authenticationDatabase admin --file /tmp/07_logging_audit.js -p
+```
+
+Generate repeatable evidence:
+
+```bash
+python scripts/security_tests.py --no-evidence
+python scripts/logging_audit.py
+```
+
+The result is written to `evidence/logging_auditing/`, with server logs and an audit-event table. PostgreSQL data modification auditing is implemented by a trigger. MongoDB uses an instrumented audit client and a protected `audit_records` collection because MongoDB Community Edition does not provide native enterprise auditing.
+
+Details, search commands, retention and limitations: [Logging and Auditing](docs/iteration2/04_logging_and_auditing.md).
+
+## 16. Connect using graphical clients (optional)
 
 | Setting | DBeaver (PostgreSQL) | MongoDB Compass |
 |---|---|---|
@@ -382,7 +416,7 @@ Seeding, validation and benchmark scripts keep using the administrative accounts
 
 Administrator credentials are for local setup and maintenance. For day-to-day data access use the least-privilege accounts of step 14: `tvde_app` or `tvde_support` (MongoDB authentication database: `tvde_operations`).
 
-## 16. Stop and restart without losing data
+## 17. Stop and restart without losing data
 
 ```bash
 docker compose stop
@@ -398,7 +432,7 @@ docker compose up -d
 
 Do not repeat schema installation or seeding when resuming an existing environment.
 
-## 17. Reset the local environment (only when necessary)
+## 18. Reset the local environment (only when necessary)
 
 > **WARNING:** The following command permanently removes the local Compose database volumes and all their contents, including changes made for other experiments. Back up any data you need and confirm the correct project before proceeding. Never run this on a shared or production environment.
 
@@ -409,7 +443,7 @@ docker compose up -d
 
 After both services are ready, repeat steps 5, 6, 8, 9, 10 and 14, reusing your Python environment and local credentials. This also allows switching profiles after backing up the old dataset.
 
-## 18. Troubleshooting
+## 19. Troubleshooting
 
 | Problem | Action |
 |---|---|
@@ -434,7 +468,7 @@ git branch --show-current
 
 Do not share logs containing credentials.
 
-## 19. Team workflow
+## 20. Team workflow
 
 Create a separate branch for your own administration tasks from the agreed baseline commit. Keep credentials, virtual environments and backups out of Git. Do not overwrite another member's evidence or change shared schema scripts without coordination.
 
@@ -454,6 +488,7 @@ git status
 - [ ] Data validation passes.
 - [ ] Baseline statistics are recorded.
 - [ ] Security accounts are created and `security_tests.py` reports all tests as PASS.
+- [ ] Logging and auditing are configured and `logging_audit.py` generates the evidence.
 
 ## Project documentation
 
@@ -462,5 +497,6 @@ git status
 - [Schema Implementation and Data Seeding](docs/iteration2/01_schema_and_seeding.md)
 - [Query Testing and Server Tuning](docs/iteration2/02_query_testing_and_tuning.md)
 - [Security and Access Management](docs/iteration2/03_security_and_access_management.md)
+- [Logging and Auditing](docs/iteration2/04_logging_and_auditing.md)
 
 The instructions were reviewed against the repository scripts; an independent clean installation should be used to confirm the complete setup on each platform.
