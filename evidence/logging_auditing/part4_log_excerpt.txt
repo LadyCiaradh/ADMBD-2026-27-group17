@@ -1,0 +1,99 @@
+Part 4 - Sanitized log and audit evidence excerpts
+Generated from the local PostgreSQL and MongoDB logs and the committed test evidence.
+All timestamps are UTC. Full container logs are intentionally not committed.
+
+1. PostgreSQL authentication and denied operation
+
+2026-12-13 00:18:31.119 UTC user=tvde_app db=tvde app=tvde_security_tests
+LOG: connection authorized: user=tvde_app database=tvde
+
+2026-12-13 00:18:31.144 UTC user=tvde_app db=tvde app=unknown
+FATAL: password authentication failed for user "tvde_app"
+
+2026-12-13 00:18:31.255 UTC user=tvde_app db=tvde app=tvde_security_tests
+ERROR: permission denied for table payment
+STATEMENT: DELETE FROM payment WHERE payment_id = (SELECT min(payment_id) FROM payment)
+
+2. PostgreSQL privilege changes
+
+2026-12-13 00:18:31.468 UTC user=tvde_admin db=tvde app=tvde_security_tests
+LOG: statement: CREATE ROLE tvde_probe_b06a63751e2d NOLOGIN
+
+2026-12-13 00:18:31.469 UTC user=tvde_admin db=tvde app=tvde_security_tests
+LOG: statement: GRANT SELECT ON rating TO tvde_probe_b06a63751e2d
+
+2026-12-13 00:18:31.471 UTC user=tvde_admin db=tvde app=tvde_security_tests
+LOG: statement: REVOKE SELECT ON rating FROM tvde_probe_b06a63751e2d
+
+The security test also dropped the temporary role. Result: PG-ADM-01 PASS
+in evidence/security/access_tests.json.
+
+3. MongoDB authentication and denied operation
+
+2026-12-13 00:18:32.069 UTC
+Successfully authenticated user=tvde_app db=tvde_operations
+application=tvde_security_tests result=0
+
+2026-12-13 00:18:32.101 UTC
+Failed to authenticate user=tvde_app db=tvde_operations
+mechanism=SCRAM-SHA-256 result=18
+
+2026-12-13 00:18:32.285 UTC
+Checking authorization failed code=13 Unauthorized
+operation=delete collection=trip_events db=tvde_operations
+
+4. MongoDB privilege-change evidence and limitation
+
+MG-ADM-01 PASS at 2026-12-13T00:18:32.614+00:00:
+createUser / grantRolesToUser / revokeRolesFromUser / dropUser
+See evidence/security/access_tests.json and
+evidence/security/mongodb_access_tests.md.
+
+MongoDB Community Edition does not provide native successful role-change
+audit entries in the server log. The test result is the evidence for this
+administrative operation; this is a documented coverage limitation.
+
+5. Attributable data modifications
+
+PostgreSQL audit record from evidence/logging_auditing/logging_audit_events.json:
+timestamp=2026-12-13T00:21:20.893256+00:00 actor=tvde_app
+operation=UPDATE table=payment record_id=1 session_id=86
+details={"trip_id":1,"old_status":"PAID","new_status":"PENDING"}
+The test restored the previous status after reading the audit record.
+
+MongoDB audit record from evidence/logging_auditing/logging_audit_events.json:
+test event timestamp=2026-12-13T00:21:21.061+00:00 actor=tvde_app
+operation=UPDATE notifications.status
+resource=notifications/6b1d81f8d69b28f9e5a522d0
+request_id=2d5bc824-3353-4cb7-9739-117ff912b4d9 outcome=SUCCESS
+The test restored the original notification state.
+
+6. Protection of audit data
+
+2026-12-13 00:21:20.964 UTC user=tvde_app db=tvde app=tvde_logging_audit
+ERROR: permission denied for table audit_records
+STATEMENT: DELETE FROM audit_records
+
+2026-12-13 00:21:21.061 UTC
+Checking authorization failed code=13 Unauthorized
+operation=delete collection=audit_records db=tvde_operations
+
+Both deletion attempts are also recorded as DENIED in
+evidence/logging_auditing/logging_audit_events.json.
+
+7. Slow-query diagnostics
+
+2026-12-13 00:21:11.188 UTC user=tvde_app db=tvde app=tvde_slow_query_evidence
+LOG: duration: 161.658 ms statement: SELECT pg_sleep(0.15)
+
+2026-12-13 00:18:32.448 UTC MongoDB app=tvde_security_tests
+Slow query ns=tvde_operations.trip_events durationMillis=105
+command=aggregate planSummary=COLLSCAN docsExamined=268168
+
+8. Reproducible test summaries
+
+PostgreSQL and MongoDB security and access tests: 46/46 PASS
+Source: evidence/security/access_tests.json
+
+Part 4 logging/auditing tests: 4/4 PASS
+Source: evidence/logging_auditing/logging_audit_events.json

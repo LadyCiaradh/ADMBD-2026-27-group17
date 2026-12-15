@@ -20,7 +20,8 @@ The implementation covers the accounts and permissions described in [Security an
 | `database/mongodb/07_logging_audit.js` | MongoDB audit collection and database profiler |
 | `scripts/logging_audit.py` | Repeatable modification and audit-protection tests |
 | `evidence/security/access_tests.json` | Security test events, including success, failure and denied operations |
-| `evidence/logging_auditing/` | Generated server logs and test evidence |
+| `evidence/logging_auditing/part4_log_excerpt.txt` | Sanitized, versioned excerpts of server logs and audit evidence |
+| `evidence/logging_auditing/logging_audit_events.json` | Machine-readable results of the four Part 4 tests |
 
 ## 2. PostgreSQL Configuration
 
@@ -125,13 +126,13 @@ python scripts/security_tests.py --no-evidence
 python scripts/logging_audit.py
 ```
 
-The resulting evidence is in:
+The local raw server logs and versioned evidence are in:
 
-- `evidence/logging_auditing/logging_audit_events.md`
 - `evidence/logging_auditing/logging_audit_events.json`
-- `evidence/logging_auditing/postgresql_server.log`
-- `evidence/logging_auditing/mongodb_server.log`
+- `evidence/logging_auditing/part4_log_excerpt.txt`
 - `evidence/security/access_tests.json`
+
+The raw `postgresql_server.log` and `mongodb_server.log` files are generated locally by the script but are ignored by Git (`*.log`). The committed `.txt` excerpt contains sanitized representative lines for authentication, denied operations, PostgreSQL privilege changes, both data-modification audit records and slow-query logging. It contains no passwords or tokens.
 
 ## 7. Repeatable Log Searches
 
@@ -186,11 +187,11 @@ The timestamps in `evidence/security/access_tests.json` and `evidence/logging_au
 
 | Required action | PostgreSQL evidence | MongoDB evidence |
 |---|---|---|
-| Successful login | `postgresql_server.log`, `connection authorized` for `tvde_app` | `mongodb_server.log`, `Successfully authenticated` for `tvde_app` |
-| Failed login | `postgresql_server.log`, `FATAL: password authentication failed`; also `PG-AUTH-02` | `mongodb_server.log`, authentication failure; also `MG-AUTH-02` |
-| Denied operation | `postgresql_server.log`, permission error from `tvde_logging_audit`; event also in `logging_audit_events.json` | `mongodb_server.log`, `Checking authorization failed` for delete; event also in `logging_audit_events.json` |
-| Privilege change | `postgresql_server.log`, `CREATE ROLE` / `GRANT` / `REVOKE` from `tvde_admin`; `PG-ADM-01` | `MG-ADM-01` in `mongodb_access_tests.md` and `access_tests.json`; MongoDB Community does not provide native successful role-change audit records |
-| Data modification | PostgreSQL `audit_records`, with actor, timestamp, payment ID and session PID | MongoDB `audit_records`, with actor, timestamp, notification ID and request ID |
+| Successful login | `part4_log_excerpt.txt`, `connection authorized` for `tvde_app` | `part4_log_excerpt.txt`, `Successfully authenticated` for `tvde_app` |
+| Failed login | `part4_log_excerpt.txt`, `FATAL: password authentication failed`; also `PG-AUTH-02` | `part4_log_excerpt.txt`, authentication failure; also `MG-AUTH-02` |
+| Denied operation | `part4_log_excerpt.txt`, permission error; result in `logging_audit_events.json` | `part4_log_excerpt.txt`, `Checking authorization failed`; result in `logging_audit_events.json` |
+| Privilege change | `part4_log_excerpt.txt`, `CREATE ROLE` / `GRANT` / `REVOKE` from `tvde_admin`; `PG-ADM-01` | `MG-ADM-01` in `mongodb_access_tests.md` and `access_tests.json`; MongoDB Community does not provide native successful role-change audit records |
+| Data modification | `part4_log_excerpt.txt` and `logging_audit_events.json`, actor, timestamp, payment ID and session PID | `part4_log_excerpt.txt` and `logging_audit_events.json`, actor, timestamp, notification ID and request ID |
 
 ## 9. Protection and Retention
 
@@ -204,7 +205,8 @@ The local retention and access policy is:
 
 - retain the most recent three rotated Docker log files per service (size-based retention; not an exact day-based guarantee);
 - retain security and audit evidence until project submission;
-- copy required incident logs into `evidence/logging_auditing/` before rotation;
+- copy required incident evidence into `evidence/logging_auditing/part4_log_excerpt.txt` before raw logs rotate;
+- commit only filtered and sanitized `.txt` excerpts, not entire raw `.log` files;
 - remove large generated logs after documenting and reproducing the incident;
 - restrict the host directory and evidence repository to project members.
 
