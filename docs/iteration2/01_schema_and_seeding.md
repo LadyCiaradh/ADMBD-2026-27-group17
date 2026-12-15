@@ -6,446 +6,607 @@
 
 ## 1. Implementation Environment
 
-The database implementation was developed using a containerized environment based on Docker Desktop and Docker Compose.
+The goal of this phase is to create a working database environment by implementing the database models that were conceived in the first iteration and loading it with synthetic data in order to conduct database administration experiments.
 
-The prototype consists of two independent database management systems:
+In this prototype, polyglot persistence has been implemented using PostgreSQL, which acts as the definitive source of transactional and relational data, and MongoDB, which is the database that keeps operational and document-oriented data. The databases have been implemented using Docker containers.
 
-- PostgreSQL 17, responsible for authoritative transactional and relational data.
-- MongoDB 8.0, responsible for operational and document-oriented data.
+| Component | Technology or configuration |
+|---|---|
+| Containerization | Docker Desktop |
+| Container orchestration | Docker Compose |
+| Relational DBMS | PostgreSQL 17.12 |
+| Document-oriented DBMS | MongoDB 8.0.38 |
+| PostgreSQL container | `tvde_postgres` |
+| MongoDB container | `tvde_mongodb` |
+| PostgreSQL database | `tvde` |
+| MongoDB database | `tvde_operations` |
+| PostgreSQL host endpoint | `127.0.0.1:5432` |
+| MongoDB host endpoint | `127.0.0.1:27017` |
+| Persistent storage | Docker named volumes: `postgres_data`, `mongo_data` |
+| Data generation | Python, Faker, Psycopg, PyMongo, python-dotenv |
+| Development and version control | Visual Studio Code, Git and GitHub |
 
-Both database services were configured with persistent Docker volumes and locally exposed network ports.
+The DBMS versions mentioned above are those returned by the containers running when collecting the evidence. The Compose file utilizes the images tagged as `postgres:17` and `mongo:8.0`; these could become different patched versions in subsequent deployments.
 
-Database credentials are managed through environment variables stored in a local `.env` file. An `.env.example` file is provided to support reproducibility without exposing sensitive credentials.
+Containerization enables the group members to set up their own environments individually, without needing any VM or manual setup of the database servers. Named volumes allow persistence of the database data even if the container is restarted, while loopback-connected host ports restrict access from any outside host.
 
-The development environment includes Python, Visual Studio Code, Git, Faker, Psycopg, PyMongo and python-dotenv.
+The credentials for the database are handled using environment variables in the `.env` file on the local machine. The `.env.example` file kept under version control acts as a template for the configurations but doesn’t reveal the credentials.
 
-The project uses GitHub for version control, documentation and collaboration between group members.
+
+```mermaid
+flowchart TB
+    PY["Python seeding and validation scripts"]
+    subgraph DC["Local Docker Compose environment"]
+        PG["PostgreSQL 17<br/>tvde · 7 relational tables"]
+        MG["MongoDB 8.0<br/>tvde_operations · 3 collections"]
+        PV[("postgres_data")]
+        MV[("mongo_data")]
+        PG --- PV
+        MG --- MV
+    end
+    PY -->|"Psycopg · localhost:5432"| PG
+    PY -->|"PyMongo · localhost:27017"| MG
+```
+
+*Figure — Containerized implementation architecture for the TVDE platform.*
+
+**Implementation and evidence:** [docker-compose.yml](../../docker-compose.yml), [requirements.txt](../../requirements.txt), [container status](../../evidence/schema_and_seeding/01_containers.txt), [persistent volumes](../../evidence/schema_and_seeding/03_volumes.txt), [PostgreSQL version](../../evidence/schema_and_seeding/05_postgresql_version.txt), [MongoDB version](../../evidence/schema_and_seeding/06_mongodb_version.txt).
 
 ## 2. PostgreSQL Schema Implementation
 
 ### 2.1 Final Relational Model
 
-The PostgreSQL relational model was implemented according to the conceptual model defined during Iteration 1.
+The relational schema of PostgreSQL contains all the seven entities created during Iteration 1 and forms the definitive data model that holds the essential transactional data for the TVDE system. Relational persistence was chosen for these entities since their relationships, identity constraints, and business rules need to be updated transactionally.
 
-The database acts as the authoritative source for the core transactional entities of the TVDE platform.
-
-The schema contains seven relational tables:
-
-- passenger
-- driver
-- vehicle
-- driver_vehicle
-- trip
-- payment
-- rating
-
-The schema implementation is available in:
-
-`database/postgresql/01_schema.sql`
+Physical schema exists in [01_schema.sql](../../database/postgresql/01_schema.sql). The schema that has been created is found in [08_postgresql_schema.sql](../../evidence/schema_and_seeding/08_postgresql_schema.sql).
 
 ### 2.2 Tables and Relationships
 
-The passenger table stores passenger profiles, contact information and account status.
+| Table | Responsibility |
+|---|---|
+| `passenger` | Passenger profiles, contact information and account status. |
+| `driver` | Driver profiles, contact information, driving licence details and status. |
+| `vehicle` | Registration, manufacturer, model, manufacturing year, passenger capacity and status. |
+| `driver_vehicle` | Driver-vehicle associations, authorization validity periods and active status. |
+| `trip` | Central transactional entity containing participants, coordinates, lifecycle timestamps, status and prices. |
+| `payment` | Payment amount, method, status, provider reference and timestamps. |
+| `rating` | Passenger and driver feedback, scores and optional comments associated with completed trips. |
 
-The driver table stores driver profiles, contact information, driving licence details and authorization status.
-
-The vehicle table stores vehicle registration information, manufacturer, model, manufacturing year and passenger capacity.
-
-The driver_vehicle table implements the many-to-many relationship between drivers and vehicles, including the validity period of each association.
-
-The trip table represents the central transactional entity of the platform and maintains the authoritative trip status, participants, geographic coordinates, timestamps and prices.
-
-The payment table stores the payment information associated with completed trips in the generated dataset.
-
-The rating table stores passenger and driver feedback associated with completed trips.
+The many-to-many association table named “driver_vehicle” is used for maintaining the association between drivers and vehicles along with the validity period of that association. The synthetic data contains one association for each pair of driver and vehicle; however, multiple associations can be maintained.
 
 ### 2.3 Primary and Foreign Keys
 
-Each relational table contains a primary key based on a BIGINT identity column.
+All tables use primary keys defined by the `BIGINT GENERATED BY DEFAULT AS IDENTITY`. The `BIGINT` type allows automatic identifier creation and expansion of the database in the future. Seven foreign keys establish referential integrity between tables.
 
-Seven foreign-key relationships were implemented to enforce referential integrity between the relational entities.
+| Parent entity | Child entity | Cardinality from parent to child | Parent references per child |
+|---|---|---|---|
+| Passenger | Trip | 1:0..N | 1 |
+| Driver | Trip | 1:0..N | 0..1 |
+| Vehicle | Trip | 1:0..N | 0..1 |
+| Driver | DriverVehicle | 1:0..N | 1 |
+| Vehicle | DriverVehicle | 1:0..N | 1 |
+| Trip | Payment | 1:0..1 | 1 |
+| Trip | Rating | 1:0..2 | 1 |
 
-The implemented relationships include:
+The trip can exist initially without any association for a particular driver and vehicle. Another restriction is that both fields should either be populated together or be null. The unique constraint on `payment.trip_id` ensures that only one entry is made for a particular trip in terms of payment, whereas `rating(trip_id, rater_type)` allows for one rating per participant type.
 
-| Parent Entity | Child Entity | Cardinality |
-|---|---|---|
-| Passenger | Trip | 1:N |
-| Driver | Trip | 1:N |
-| Vehicle | Trip | 1:N |
-| Driver | DriverVehicle | 1:N |
-| Vehicle | DriverVehicle | 1:N |
-| Trip | Payment | 1:0..1 |
-| Trip | Rating | 1:0..2 |
+```mermaid
+erDiagram
+    PASSENGER ||--o{ TRIP : requests
+    DRIVER o|--o{ TRIP : serves
+    VEHICLE o|--o{ TRIP : uses
+    DRIVER ||--o{ DRIVER_VEHICLE : authorized
+    VEHICLE ||--o{ DRIVER_VEHICLE : linked
+    TRIP ||--o| PAYMENT : has
+    TRIP ||--o{ RATING : receives
+```
 
-The driver_vehicle associative table supports the many-to-many relationship between drivers and vehicles.
+*Figure — Relational entity relationships. A maximum of two ratings per trip is enforced by the composite unique constraint and the two permitted rater types.*
 
 ### 2.4 Integrity Constraints
 
-The relational model implements multiple database integrity mechanisms:
+Physical constraints involve both declarative constraints and other procedural constraints. The declarative constraints impose structural constraints in PostgreSQL itself, irrespective of the application using the database.
 
-- Primary-key constraints.
-- Foreign-key constraints.
-- NOT NULL constraints.
-- UNIQUE constraints.
-- Composite UNIQUE constraints.
-- CHECK constraints.
-- Default values.
-- Geographic coordinate boundaries.
-- Temporal consistency constraints.
+| Integrity mechanism | Implementation example | Purpose |
+|---|---|---|
+| Primary key | `trip.trip_id` | Uniquely identifies each trip. |
+| Foreign key | `trip.passenger_id` | Prevents trips associated with non-existent passengers. |
+| NOT NULL | `trip.requested_at` | Ensures mandatory attributes are present. |
+| UNIQUE | `passenger.email`, `vehicle.registration_number` | Prevents duplicate email addresses and registrations. |
+| Composite UNIQUE | `rating(trip_id, rater_type)` | Prevents multiple ratings by the same participant type for a trip. |
+| CHECK | `rating.score BETWEEN 1 AND 5` | Restricts ratings to the permitted range. |
+| CHECK | Positive vehicle capacity and non-negative trip prices | Prevents physically or financially invalid values. |
+| Geographic bounds | Latitude between -90 and 90; longitude between -180 and 180 | Prevents out-of-range coordinates. |
+| Temporal constraints | `completed_at >= started_at` | Enforces chronological consistency when the corresponding timestamps exist. |
+| Default values | Account status and creation timestamps | Provides consistent initial values. |
 
-These mechanisms restrict invalid data insertion and preserve the integrity of transactional records.
+TIMESTAMPTZ is selected for temporal attributes to help interpret timestamps uniformly between the two systems. DECIMAL data types are used for monetary values to prevent binary floating point approximation issues.
 
 ### 2.5 Triggers and Business Rules
 
-Additional business rules were implemented in:
+The business rules that cannot be fully enforced using row-level CHECK constraints and foreign key constraints are enforced using [02_constraints.sql](../../database/postgresql/02_constraints.sql), which defines six functions, six triggers and two more CHECK constraints.
 
-`database/postgresql/02_constraints.sql`
+| Function | Mechanism and responsibility |
+|---|---|
+| `update_timestamp()` | Updates `updated_at` on passenger and driver modifications (two triggers). |
+| `validate_rating_trip()` | Rejects ratings for trips that are not completed. |
+| `validate_driver_vehicle()` | Checks whether the driver is authorized to use the vehicle at the assignment timestamp. |
+| `validate_trip_status()` | Rejects non-permitted trip status transitions during updates. |
+| `protect_trip_participants()` | Prevents reassignment of an assigned trip, changes to completed trip participants and changes that would invalidate ratings. |
+| `assign_trip()` | Performs an atomic conditional assignment of a requested and unassigned trip. |
 
-The implementation includes six PostgreSQL functions, six triggers and two additional CHECK constraints.
+The extra check conditions `chk_trip_status_timestamps` and `chk_trip_assignment_timestamp` help maintain consistency among trip status, assignments and timestamp information.
 
-The implemented functions support:
+The conditional UPDATE statement in `assign_trip()` assigns a driver and vehicle to the trip only if the selected trip is currently requested and unassigned. It returns a Boolean value, which indicates success or failure in assigning the trip. In other words, it makes sure that the same trip is not assigned through this function more than once.
 
-- Automatic modification timestamp updates.
-- Rating eligibility validation.
-- Driver-vehicle authorization validation.
-- Trip lifecycle transition validation.
-- Protection of existing trip participants and ratings.
-- Transactional trip assignment.
+```mermaid
+flowchart TD
+    R["REQUESTED"] --> A["DRIVER_ASSIGNED"]
+    A --> D["DRIVER_ARRIVING"]
+    D --> I["IN_PROGRESS"]
+    I --> C["COMPLETED"]
+    R -.-> X["CANCELLED"]
+    A -.-> X
+    D -.-> X
+```
 
-The assign_trip function performs an atomic conditional update to prevent repeated assignment of the same trip.
+*Figure — Implemented trip lifecycle and permitted cancellation transitions.*
 
-The proposed cancellation policy allows trip cancellation before the trip starts.
+The current version allows cancelation before a trip begins, prevents direct reassignment of an assigned trip, and considers the completed and canceled states as terminal for status transitions. Past history records may be entered during seeding process as long as they meet the required insertion constraints; the status transition trigger is applied for future updates.
 
-Direct reassignment of an already assigned trip is not permitted by the current prototype.
-
-Historical completed trips may be inserted directly during synthetic data generation, while subsequent status updates must respect the defined lifecycle.
+**Evidence:** [installed tables](../../evidence/schema_and_seeding/07_postgresql_tables.txt), [functions](../../evidence/schema_and_seeding/09_postgresql_functions.txt), [triggers](../../evidence/schema_and_seeding/10_postgresql_triggers.txt), [trip constraints](../../evidence/schema_and_seeding/11_trip_constraints.txt), [rating constraints](../../evidence/schema_and_seeding/12_rating_constraints.txt).
 
 ## 3. MongoDB Schema Implementation
 
 ### 3.1 Final Document Model
 
-MongoDB was implemented as the operational database of the TVDE platform.
+Operational data having different record generation frequencies and heterogeneous meta-data are stored in MongoDB. The document-oriented approach used by MongoDB makes the evolution of operational structures independent of the relational schema used by PostgreSQL without transferring ownership of the trip status to MongoDB.
 
-Three collections were created:
+| Collection | Responsibility | PostgreSQL references |
+|---|---|---|
+| `driver_locations` | Historical driver locations and availability observations. | `driver_id` |
+| `trip_events` | Operational events associated with the trip lifecycle. | `trip_id` |
+| `notifications` | Passenger and driver notifications. | `recipient_id`, optional `related_trip_id` |
 
-- driver_locations
-- trip_events
-- notifications
-
-The collection schemas are implemented in:
-
-`database/mongodb/01_collections.js`
-
-Additional validation rules are implemented in:
-
-`database/mongodb/02_validation.js`
+The collections and their validators are implemented in [01_collections.js](../../database/mongodb/01_collections.js) and [02_validation.js](../../database/mongodb/02_validation.js).
 
 ### 3.2 Driver Locations
 
-The driver_locations collection stores historical observations of driver locations and operational availability.
+Every document includes the driver identifier, GeoJSON Point, availability status, and timestamp. The available availability statuses are AVAILABLE, BUSY, and OFFLINE. The coordinates in GeoJSON are longitude and latitude, which is different from the usual order of latitude and longitude in geographic representation.
 
-Each document contains a reference to a PostgreSQL driver identifier, a GeoJSON Point, an availability state and a timestamp.
+Structure of an illustrative document (synthetic example):
 
-The supported availability states are AVAILABLE, BUSY and OFFLINE.
+```javascript
+{
+    driver_id: NumberLong("12"),
+    location: {
+        type: "Point",
+        coordinates: [-8.629105, 41.157944]
+    },
+    availability: "AVAILABLE",
+    timestamp: ISODate("2026-10-26T08:00:00Z")
+}
+```
 
-Geographic coordinates are stored using the GeoJSON longitude-latitude convention.
+The validator requires exactly two numeric coordinates, with longitude between -180 and 180 and latitude between -90 and 90.
 
 ### 3.3 Trip Events
 
-The trip_events collection stores operational events derived from trips maintained in PostgreSQL.
+Each trip event is identified by the following information – trip id, event type, and event timestamp. Location data and metadata are optional and flexible. Events are created based on authoritative trips with their timestamps in PostgreSQL.
 
-Each event contains a trip identifier, event type and timestamp. Optional location information and flexible metadata are also supported.
+Seven event types that are created include – TRIP_REQUESTED, DRIVER_ASSIGNED, DRIVER_ARRIVING, TRIP_STARTED, TRIP_COMPLETED, TRIP_CANCELLED and PAYMENT_REGISTERED.
 
-Events are generated according to the authoritative trip state and available timestamps in PostgreSQL.
-
-MongoDB does not replace PostgreSQL as the authoritative source of trip status.
+The local MongoDB document validator only validates the type `event_type` of each event as string but does not limit its values in any way. The generation of events of these types and their consistent timestamps is guaranteed by application level validation logic.
 
 ### 3.4 Notifications
 
-The notifications collection stores messages associated with passengers and drivers.
+Notifications include a recipient type, recipient ID, notification type, message, status, and creation time stamp. There may be a related trip ID and a read time stamp.
 
-Each notification contains a recipient type, recipient identifier, notification type, message, status and creation timestamp.
+Recipient types include only PASSENGER or DRIVER, and notification statuses UNREAD or READ. An unread notification cannot have a read time stamp, but a read notification must have a proper read time stamp which should not be less than its creation time stamp.
 
-An optional trip identifier and read timestamp are supported.
-
-Notifications are generated using existing PostgreSQL trip participants.
+Notification recipients will be created from PostgreSQL trip participant records.
 
 ### 3.5 Document Validation
 
-MongoDB collection validation was implemented using JSON Schema and additional expression-based rules.
+MongoDB uses JSON Schema validation for document structure and BSON data types, combined with expression-based validation for additional geographic and temporal rules.
 
-The implemented validation mechanisms include:
+| Collection | Structural validation | Additional expression-based rules |
+|---|---|---|
+| `driver_locations` | Mandatory attributes, numeric identifier, GeoJSON Point, enumerated availability and BSON date. | Valid longitude and latitude limits. |
+| `trip_events` | Mandatory trip identifier, string event type and timestamp; optional location and metadata. | A supplied non-null location must be a valid geographic Point. |
+| `notifications` | Mandatory recipient, message, type, status and creation timestamp; enumerated recipient and status values. | Coherence between status, creation timestamp and read timestamp. |
 
-- Mandatory document attributes.
-- BSON data type restrictions.
-- Enumeration constraints.
-- Geographic coordinate boundaries.
-- GeoJSON structure validation.
-- Notification status consistency.
-- Temporal consistency between creation and read timestamps.
+The collections use `validationLevel: "strict"` and `validationAction: "error"`. Invalid ordinary inserts and updates are rejected. Local validators cannot establish references to entities in PostgreSQL.
 
-Strict validation and error-based rejection are used to prevent invalid document insertions and updates.
+**Evidence:** [created collections](../../evidence/schema_and_seeding/14_mongodb_collections.txt), [driver location validator](../../evidence/schema_and_seeding/15_mongodb_driver_locations_validator.txt), [trip event validator](../../evidence/schema_and_seeding/16_mongodb_trip_events_validator.txt), [notification validator](../../evidence/schema_and_seeding/17_mongodb_notifications_validator.txt).
 
 ## 4. Cross-Database Data Integrity
 
-The TVDE platform implements a polyglot persistence architecture in which PostgreSQL and MongoDB have distinct data ownership responsibilities.
+PostgreSQL and MongoDB have different data ownership concerns. The documents in MongoDB refer to relational data using PostgreSQL IDs rather than replicating the transactional data.
 
-MongoDB documents reference PostgreSQL entities through their identifiers.
-
-The cross-database references include:
-
-| MongoDB Reference | PostgreSQL Entity |
+| MongoDB reference | PostgreSQL target |
 |---|---|
-| driver_locations.driver_id | Driver |
-| trip_events.trip_id | Trip |
-| notifications.recipient_id | Passenger or Driver |
-| notifications.related_trip_id | Trip |
+| `driver_locations.driver_id` | `driver.driver_id` |
+| `trip_events.trip_id` | `trip.trip_id` |
+| `notifications.recipient_id` | `passenger.passenger_id` or `driver.driver_id`, depending on recipient type |
+| `notifications.related_trip_id` | `trip.trip_id`, when supplied |
 
-Native foreign-key constraints cannot be established between the two independent database management systems.
+Native foreign keys cannot be set up among these separate databases. Cross-database integrity is hence achieved during creation through checking existing relational keys and later validating through [validate_data.py](../../scripts/validate_data.py). This script further checks whether the notification recipients belong to the respective trip participants.
 
-Consequently, cross-database consistency is maintained during the data generation process and verified through application-level validation.
+### 4.1 Representative Cross-Database Example
 
-The validation script also checks that notification recipients correspond to the appropriate participants of their associated trips.
+Trip 433 was selected from the generated dataset to illustrate the relationship between the transactional payment record in PostgreSQL and operational events in MongoDB.
 
-These mechanisms demonstrate consistency of the generated dataset but do not constitute distributed transactional guarantees.
+| PostgreSQL payment attribute | Recorded value |
+|---|---|
+| Trip identifier | 433 |
+| Payment identifier | 361 |
+| Amount | EUR 44.10 |
+| Method | CARD |
+| Status | PAID |
+| Created at (UTC) | 2026-10-26 09:04:00 |
+| Paid at (UTC) | 2026-10-26 09:05:18 |
+
+The corresponding MongoDB events are:
+
+| Trip identifier | Event type | Timestamp (UTC, 2026-10-26) |
+|---:|---|---|
+| 433 | TRIP_REQUESTED | 08:05:00 |
+| 433 | DRIVER_ASSIGNED | 08:08:00 |
+| 433 | DRIVER_ARRIVING | 08:12:30 |
+| 433 | TRIP_STARTED | 08:17:00 |
+| 433 | TRIP_COMPLETED | 09:04:00 |
+| 433 | PAYMENT_REGISTERED | 09:04:00 |
+
+However, the timestamp for the payment registration event is the same as that for the relational payment record creation and not that of the payment event. All six operations share the same trip ID, indicating the relationship between PostgreSQL transaction records and MongoDB operational records.
+
+The example shows consistency in the generated records but does not mean consistent synchronization or transactions.
+
+**Evidence:** [27_cross_database_trip_example.txt](../../evidence/schema_and_seeding/27_cross_database_trip_example.txt).
 
 ## 5. Synthetic Data Generation
 
 ### 5.1 Data Generation Tools
 
-Synthetic data generation was implemented using Python.
+Synthetic data has been created through the use of Python. This data creation purposely generates connected entities instead of independently generated random data, allowing integrity, performance, and database administration testing to utilize these connections.
 
-The following libraries were used:
+| Library | Responsibility |
+|---|---|
+| Faker | Fictional personal information using the Portuguese locale. |
+| Psycopg | PostgreSQL connections and batch insertion. |
+| PyMongo | MongoDB connections and batch document insertion. |
+| python-dotenv | Environment-based configuration. |
 
-- Faker for fictional personal information.
-- Psycopg for PostgreSQL connectivity and batch insertion.
-- PyMongo for MongoDB connectivity and document insertion.
-- python-dotenv for environment configuration.
-
-The data generation scripts are:
-
-- scripts/seed_config.py
-- scripts/seed_postgresql.py
-- scripts/seed_mongodb.py
-- scripts/seed_all.py
+| Script | Responsibility |
+|---|---|
+| [seed_config.py](../../scripts/seed_config.py) | Shared connection settings, random seeds, reference date, geographic areas and dataset profiles. |
+| [seed_postgresql.py](../../scripts/seed_postgresql.py) | Generates relational records in dependency order. |
+| [seed_mongodb.py](../../scripts/seed_mongodb.py) | Generates operational documents using existing PostgreSQL identifiers and trip data. |
+| [seed_all.py](../../scripts/seed_all.py) | Coordinates PostgreSQL and MongoDB seeding. |
 
 ### 5.2 Reproducibility and Random Seed
 
-The generation process uses a fixed random seed of 42 for PostgreSQL and a derived seed of 43 for MongoDB.
+A fixed seed value of 42 is used for PostgreSQL and a calculated seed value of 43 is used for MongoDB. Faker is setup to use the `pt_PT` locale and a fixed date value of 2026-11-01T00:00 UTC. Batch size used is 1,000 records.
 
-Faker is configured using the pt_PT locale.
-
-A fixed reference date of November 1, 2026, at 00:00 UTC is used for synthetic temporal data generation.
-
-These configurations improve reproducibility and reduce variations between equivalent dataset generation runs.
-
-Reproducibility depends on maintaining equivalent library versions, configuration, generation code and initial database conditions.
-
-Automatically generated database identifiers may differ between installations.
+This decreases variability of generation runs which are alike. Reproducibility is dependent upon like versions of the libraries, configurations, generation code and initial state of databases. Generated IDs from database sequences and MongoDB ObjectIDs, storage sizes and runtimes do not have to be alike between installations.
 
 ### 5.3 Dataset Volume
 
-Three dataset profiles were implemented to support different testing requirements:
+Three dataset profiles support different testing requirements.
 
-| Profile | PostgreSQL Trips | MongoDB Driver Locations |
-|---|---:|---:|
-| Minimum | 10,000 | 40,000 |
-| Recommended | 50,000 | 200,000 |
-| Extended | 250,000 | 1,000,000 |
+| Profile | Passengers | Drivers | Vehicles | PostgreSQL trips | MongoDB driver locations |
+|---|---:|---:|---:|---:|---:|
+| Minimum | 2,000 | 300 | 300 | 10,000 | 40,000 |
+| Recommended | 10,000 | 1,000 | 1,000 | 50,000 | 200,000 |
+| Extended | 50,000 | 5,000 | 5,000 | 250,000 | 1,000,000 |
 
-The implemented dataset profile used for the current evaluation was:
+Profile Minimum has been chosen for the deployment and validation of the system’s integrity. This statement is supported by the number of entities created, such as 10,000 trips and 40,000 driver location objects, which meet the minimum number of entities needed.
 
-[INSERT ACTUAL PROFILE]
-
-The numbers of payments, ratings, trip events and notifications are derived from the generated trips.
-
-This approach preserves consistency between the transactional and operational datasets.
+Overall, the created data set contains **33,575 PostgreSQL records and 111,650 MongoDB documents**. The numbers of payments, ratings, events, and notifications have been calculated based on the created trips and not predefined.
 
 ### 5.4 Data Distribution
 
-The generated dataset includes multiple trip lifecycle states, payment methods, payment statuses, passenger account states, geographic locations and rating values.
+#### Trip lifecycle states
 
-The proposed trip status distribution was adjusted according to the number of available drivers and vehicles.
+For the first design of the generation process, 80% were for completed trips, 12% for cancelled trips, 2% for requested trips, and 6% for active trips (assigned or on the way). However, with just 300 driver-car matches for the minimal profile, it is not possible to generate 600 active trips due to the chosen generation approach.
 
-This adjustment prevents simultaneous incompatible active trip assignments.
+Due to the limitation imposed by the seeding script of the number of active trips based on the driver-car matches, the number of completed trips will be 83%, while that of active trips will be 3%.
 
-Completed historical trips for the same driver are generated on separate days.
+| Trip status | Proposed percentage | Actual records | Actual percentage |
+|---|---:|---:|---:|
+| COMPLETED | 80% | 8,300 | 83.0% |
+| CANCELLED | 12% | 1,200 | 12.0% |
+| IN_PROGRESS | 3% | 150 | 1.5% |
+| DRIVER_ASSIGNED | 2% | 100 | 1.0% |
+| REQUESTED | 2% | 200 | 2.0% |
+| DRIVER_ARRIVING | 1% | 50 | 0.5% |
+| **Total** | **100%** | **10,000** | **100.0%** |
 
-Driver location availability is derived from trip assignment periods whenever applicable.
+Historical trips for the same driver are created on different dates. The active trips are created around the fixed reference date through different pairs of drivers and vehicles. Overlapping trips and multiple active assignments were examined in the created data set.
 
-The geographic data represents synthetic urban observations and interpolated positions rather than actual road network trajectories.
+#### Payments and ratings
 
-The generated distributions are intended for academic database testing and do not represent empirical statistics from commercial TVDE services.
+The dataset consists of 8,300 transaction entries, each transaction corresponding to a completed journey in the synthetic dataset, including CARD, CASH, MBWAY, and PAYPAL payment methods and PENDING, PAID, FAILED, and REFUNDED states.
+
+The feedback generation process is probabilistic in nature and thus generates an unequal number of ratings for each completed journey.
+
+| Rating score | Actual ratings |
+|---:|---:|
+| 1 | 228 |
+| 2 | 376 |
+| 3 | 1,201 |
+| 4 | 3,698 |
+| 5 | 6,872 |
+| **Total** | **12,375** |
+
+#### Geographic and temporal distribution
+
+Synthetic geographical coordinates were produced near six urban Portuguese cities namely Porto, Lisbon, Braga, Aveiro, Coimbra and Faro. Historical request data are allocated to different days and hours with higher probabilities for generation during mornings and evenings.
+
+Driver positions are connected to driver IDs and if applicable, to the period of trip assignment. The availability profile is:
+
+| Availability | Documents |
+|---|---:|
+| BUSY | 25,706 |
+| AVAILABLE | 12,146 |
+| OFFLINE | 2,148 |
+| **Total** | **40,000** |
+
+Geographic observations and interpolated positions are synthetic, not actual road-network trajectories.
+
+#### Operational events and notifications
+
+Operational events are derived from the state and timestamps of the corresponding PostgreSQL trips.
+
+| Event type | Actual documents |
+|---|---:|
+| TRIP_REQUESTED | 10,000 |
+| DRIVER_ASSIGNED | 8,600 |
+| DRIVER_ARRIVING | 8,500 |
+| TRIP_STARTED | 8,450 |
+| TRIP_COMPLETED | 8,300 |
+| PAYMENT_REGISTERED | 8,300 |
+| TRIP_CANCELLED | 1,200 |
+| **Total** | **53,350** |
+
+Every trip that is generated has a request event. The trips that are completed also have the other generated life cycle events and the payment registration event, whereas the rest of the trips only have the relevant events.
+
+The generated notifications consist of 14,378 READ and 3,922 UNREAD documents, totaling 18,300 notifications.
+
+All the distributions are intended for database testing purposes and not empirical statistics of any commercial TVDE services.
+
+**Evidence:** [trip distribution](../../evidence/schema_and_seeding/20_postgresql_trip_distribution.txt), [payment distribution](../../evidence/schema_and_seeding/21_postgresql_payment_distribution.txt), [rating distribution](../../evidence/schema_and_seeding/22_postgresql_rating_distribution.txt), [event distribution](../../evidence/schema_and_seeding/24_mongodb_event_distribution.txt), [availability distribution](../../evidence/schema_and_seeding/25_mongodb_availability_distribution.txt), [notification distribution](../../evidence/schema_and_seeding/26_mongodb_notification_distribution.txt).
 
 ### 5.5 Seeding Execution Procedure
 
-The relational database is populated before MongoDB because the operational documents depend on PostgreSQL identifiers.
+After setting up the containers, the local environment, the Python dependencies, and the PostgreSQL and MongoDB schema and validation scripts, the entire generation process can be done from the root of the repository:
 
-The complete generation process can be executed using:
+```bash
+python scripts/seed_all.py --profile minimum
+python scripts/validate_data.py
+```
 
-    python scripts/seed_all.py --profile minimum
+```mermaid
+flowchart TD
+    A["Initialize empty schemas and validators"] --> B["Seed PostgreSQL"]
+    B --> C["Read existing relational identifiers and trips"]
+    C --> D["Seed MongoDB operational documents"]
+    D --> E["Validate data and cross-database references"]
+    E --> F["Collect database statistics"]
+```
 
-Alternative dataset profiles may be selected using the corresponding command-line argument.
+*Figure — Data generation and verification workflow.*
 
-Both generation scripts check for existing data before beginning insertion to prevent accidental duplication.
+PostgreSQL should have been seeded before MongoDB as the operation requires relational identifiers to be present. Both scripts verify the presence of data to avoid duplicating any existing records.
 
-PostgreSQL data insertion is executed within a database transaction.
+PostgreSQL seeding operations are atomic whereas MongoDB seeds records in batches, however the standalone deployment does not allow for transactions that would cover all the operations of seeding. Failure of MongoDB seeding after PostgreSQL seeding completion would make it necessary to either recover or initialize the environment in order to reseed.
 
-MongoDB documents are inserted in batches. The standalone MongoDB configuration does not provide a single multidocument transaction covering the complete seeding process.
+The `recommended` and `extended` profiles may be chosen via the same command line argument.
 
 ## 6. Data Validation
 
+The verification phase consisted of the use of both positive and negative integrity tests together with post-seeding verification of the generated data set. Positive tests demonstrate that valid transactions are accepted, whereas negative tests demonstrate that invalid transactions are rejected or identified.
+
 ### 6.1 PostgreSQL Integrity Tests
 
-Initial PostgreSQL integrity testing was performed to verify trip lifecycle transitions, driver-vehicle authorization, rating eligibility, duplicate rating prevention and transaction rollback.
+Integrity testing at first checked rating eligibility, transition, authorization, valid and repeat trip assignments, duplicates, protection of old ratings, and transaction rollback. All ten tests were successful.
 
-The initial test results were:
+The second set of negative tests is located in [04_negative_tests.sql](../../database/postgresql/04_negative_tests.sql). The result was:
 
-- Tests executed: 10.
-- Tests passed: 10.
-- Tests failed: 0.
+| ID (additional suite) | Test | Expected rejection mechanism | Recorded SQLSTATE | Result |
+|---|---|---|---|---|
+| T01 | Duplicate passenger email | UNIQUE constraint | 23505 | PASS |
+| T02 | Non-existent passenger | Foreign key | 23503 | PASS |
+| T03 | Rating score above maximum | CHECK constraint | 23514 | PASS |
+| T04 | Negative vehicle capacity | CHECK constraint | 23514 | PASS |
+| T05 | Duplicate trip payment | UNIQUE constraint | 23505 | PASS |
+| T06 | Rating a non-completed trip | Trigger exception | P0001 | PASS |
+| T07 | Negative trip price | CHECK constraint | 23514 | PASS |
+| T08 | Invalid trip timestamps | CHECK constraint | 23514 | PASS |
 
-Additional negative tests were implemented to verify:
+| Test suite | Executed | Passed | Failed |
+|---|---:|---:|---:|
+| Initial integrity tests | 10 | 10 | 0 |
+| Additional negative tests | 8 | 8 | 0 |
+| **Total test executions** | **18** | **18** | **0** |
 
-- Duplicate email rejection.
-- Foreign-key violations.
-- Invalid rating scores.
-- Negative vehicle capacity.
-- Duplicate payments.
-- Ratings associated with non-completed trips.
-- Negative trip prices.
-- Inconsistent trip timestamps.
+These test transactions were rolled back so that the temporary modifications would not be retained. Extra test results show the expected SQLSTATE values for the violations.
 
-Additional negative test results:
+There were also zero cases of invalid ratings, inconsistent payments, unauthorized assignments, and overlapping trips found after seeding SQL. There were no drivers assigned multiple trips.
 
-[INSERT ACTUAL RESULTS FROM EVIDENCE 30]
+**Evidence:** [13_integrity_tests.txt](../../evidence/schema_and_seeding/13_integrity_tests.txt), [28_postgresql_data_validation.txt](../../evidence/schema_and_seeding/28_postgresql_data_validation.txt), [30_postgresql_negative_tests.txt](../../evidence/schema_and_seeding/30_postgresql_negative_tests.txt).
 
 ### 6.2 MongoDB Validation Tests
 
-Initial MongoDB integrity tests were performed to validate mandatory attributes, BSON data types, enumeration values, geographic boundaries and notification consistency.
+Mandatory fields validation, BSON data type validation, enumerated values, geographic constraints, and notification status consistency have been verified by the integrity tests of MongoDB. All fifteen initial tests have passed.
 
-The initial test results were:
+The extended negative test suite is implemented in [03_negative_tests.js](../../database/mongodb/03_negative_tests.js).
 
-- Tests executed: 15.
-- Tests passed: 15.
-- Tests failed: 0.
+| ID (additional suite) | Test | Recorded error code | Result |
+|---|---|---:|---|
+| T09 | Missing driver identifier | 121 | PASS |
+| T10 | Invalid availability | 121 | PASS |
+| T11 | Missing trip identifier | 121 | PASS |
+| T12 | Missing notification recipient | 121 | PASS |
 
-Additional negative tests were implemented for missing driver identifiers, invalid availability values, missing trip identifiers and missing notification recipients.
+All four invalid document insertions were rejected with error code 121 (Document failed validation). Temporary documents associated with the initial tests were removed through targeted delete operations.
 
-Additional negative test results:
+| Test suite | Executed | Passed | Failed |
+|---|---:|---:|---:|
+| Initial validation tests | 15 | 15 | 0 |
+| Additional negative tests | 4 | 4 | 0 |
+| **Total test executions** | **19** | **19** | **0** |
 
-[INSERT ACTUAL RESULTS FROM EVIDENCE 31]
+Post-seeding validation also found zero documents violating the installed validators in each of the three collections.
+
+**Evidence:** [18_mongodb_integrity_tests.txt](../../evidence/schema_and_seeding/18_mongodb_integrity_tests.txt), [29_mongodb_data_validation.txt](../../evidence/schema_and_seeding/29_mongodb_data_validation.txt), [31_mongodb_negative_tests.txt](../../evidence/schema_and_seeding/31_mongodb_negative_tests.txt).
 
 ### 6.3 Cross-Database Consistency Tests
 
-Cross-database validation was implemented in:
+Validation script [validate_data.py](../../scripts/validate_data.py) checks both databases. It checks the data set size constraints, the business rules of the database, presence of drivers and trips, notification receivers and their associated trips, type of event and timestamp for events, timestamp for notifications, and missing and duplicate events and notifications.
 
-`scripts/validate_data.py`
+| Validation category | Recorded result in standard execution |
+|---|---|
+| PostgreSQL business-rule checks | PASS; no violations reported |
+| Minimum dataset volumes | PASS |
+| Cross-database reference checks | PASS; no invalid references reported |
+| Event consistency | PASS; no missing, unexpected, duplicate or timestamp-inconsistent generated events reported |
+| Notification consistency | PASS; no invalid, missing, unexpected, duplicate or timestamp-inconsistent generated notifications reported |
 
-The validation process verifies:
+Normal validation is executed using:
 
-- Existing PostgreSQL driver references.
-- Existing PostgreSQL trip references.
-- Valid notification recipients.
-- Correct trip participants.
-- Expected trip events.
-- Event timestamp consistency.
-- Missing and duplicate generated events.
-- Notification timestamp consistency.
-- Missing and duplicate generated notifications.
+```bash
+python scripts/validate_data.py
+```
 
-A negative cross-database test was implemented by inserting a structurally valid MongoDB document containing a non-existent PostgreSQL driver identifier.
+The negative cross-database test is executed using:
 
-The purpose of this test is to demonstrate that cross-database inconsistencies can be detected through application-level validation.
+```bash
+python scripts/validate_data.py --negative-test
+```
 
-The temporary document is removed after test execution.
+For test T13, a structurally correct location document for MongoDB driver that contained an invalid PostgreSQL driver ID number 302 was intentionally inserted. It was accepted by MongoDB because all the local validation rules were satisfied. Afterward, the application-level validator found only one invalid driver location reference. The temporary document was deleted, and the final check revealed no other invalid driver locations.
 
-Validation results:
+| Validation execution | Checks executed | Passed | Failed | Overall result |
+|---|---:|---:|---:|---|
+| Standard dataset validation | 24 | 24 | 0 | PASS |
+| Validation including T13 and cleanup | 27 | 27 | 0 | PASS |
 
-[INSERT ACTUAL RESULTS FROM EVIDENCE 32 AND 33]
+The two automated executions share common validations and cannot be summed up as separate test cases. The temporary fail encountered in T13 refers to the expected validation for the inconsistency that was intentionally introduced into the database.
+
+These findings indicate consistency in the test dataset and the ability of the validator to validate the orphan reference that was intentionally introduced. These do not prove native cross-database referential integrity and consistency in concurrent processing.
+
+**Evidence:** [32_cross_database_validation.txt](../../evidence/schema_and_seeding/32_cross_database_validation.txt), [33_cross_database_negative_test.txt](../../evidence/schema_and_seeding/33_cross_database_negative_test.txt).
 
 ## 7. Database Statistics
 
 ### 7.1 Record Counts
 
-Database record counts were obtained directly from the PostgreSQL and MongoDB servers.
+The counts of records were determined directly from the PostgreSQL and MongoDB servers using SQL COUNT statements and MongoDB countDocuments operations. The expected counts given below represent the minimum profile as per the seeding configuration and statistics script.
 
-PostgreSQL counts were obtained using SQL COUNT queries.
+| DBMS | Table/collection | Expected records (minimum) | Actual records |
+|---|---|---:|---:|
+| PostgreSQL | passenger | 2,000 | 2,000 |
+| PostgreSQL | driver | 300 | 300 |
+| PostgreSQL | vehicle | 300 | 300 |
+| PostgreSQL | driver_vehicle | 300 | 300 |
+| PostgreSQL | trip | 10,000 | 10,000 |
+| PostgreSQL | payment | 8,300 | 8,300 |
+| PostgreSQL | rating | approximately 12,450 | 12,375 |
+| **PostgreSQL total** | | **approximately 33,650** | **33,575** |
+| MongoDB | driver_locations | 40,000 | 40,000 |
+| MongoDB | trip_events | 53,350 | 53,350 |
+| MongoDB | notifications | 18,300 | 18,300 |
+| **MongoDB total** | | **111,650** | **111,650** |
 
-MongoDB document counts were obtained using countDocuments operations.
+The expected number of ratings is simply an approximation of 1.5 ratings per trip taken. The observed difference in 75 ratings is in line with the probability distribution involved in collecting feedback.
 
-The collected statistics were compared against the expected values of the selected dataset profile.
+Both sets of figures meet the minimum set of data criteria. The results from the distributions and the validations prove that the data created is correlated and not random.
 
-[INSERT ACTUAL RECORD COUNT TABLE]
+**Evidence:** [19_postgresql_dataset_counts.txt](../../evidence/schema_and_seeding/19_postgresql_dataset_counts.txt), [23_mongodb_dataset_counts.txt](../../evidence/schema_and_seeding/23_mongodb_dataset_counts.txt).
 
 ### 7.2 Database and Collection Sizes
 
-PostgreSQL storage measurements were collected using:
+Storage measures for PostgreSQL were obtained by pg_database_size, pg_table_size, pg_indexes_size, and pg_total_relation_size. Storage measures for MongoDB include logical document size, collection storage space, index storage space, and total storage space allocated.
 
-- pg_database_size.
-- pg_table_size.
-- pg_indexes_size.
-- pg_total_relation_size.
+Database level measurements that were recorded on 2026-12-03 00:25:14 UTC were:
 
-MongoDB storage measurements include:
+| DBMS | Storage metric | Recorded size (MiB) |
+|---|---|---:|
+| PostgreSQL | Total database size | 13.459 |
+| MongoDB | Logical document data | 19.285 |
+| MongoDB | Allocated collection storage | 4.676 |
+| MongoDB | Index storage | 1.492 |
+| MongoDB | Total allocated storage | 6.168 |
 
-- Logical document size.
-- Allocated collection storage.
-- Index storage.
-- Total allocated storage.
+| DBMS | Table/collection | Actual records | Logical MiB | Storage MiB | Index MiB | Total MiB |
+|---|---|---:|---:|---:|---:|---:|
+| PostgreSQL | passenger | 2,000 | N/A | 0.273 | 0.312 | 0.586 |
+| PostgreSQL | driver | 300 | N/A | 0.078 | 0.117 | 0.195 |
+| PostgreSQL | vehicle | 300 | N/A | 0.055 | 0.047 | 0.102 |
+| PostgreSQL | driver_vehicle | 300 | N/A | 0.047 | 0.016 | 0.062 |
+| PostgreSQL | trip | 10,000 | N/A | 1.570 | 0.234 | 1.805 |
+| PostgreSQL | payment | 8,300 | N/A | 0.828 | 0.391 | 1.219 |
+| PostgreSQL | rating | 12,375 | N/A | 1.039 | 0.727 | 1.766 |
+| MongoDB | driver_locations | 40,000 | 5.939 | 1.770 | 0.777 | 2.547 |
+| MongoDB | trip_events | 53,350 | 9.541 | 2.074 | 0.523 | 2.598 |
+| MongoDB | notifications | 18,300 | 3.805 | 0.832 | 0.191 | 1.023 |
 
-The automated statistics collection process is implemented in:
+All numbers are in MiB (1 MiB = 1,048,576 bytes). Independent rounding of individual components does not result in exact sums. PostgreSQL total size of all relations in a database is not simply a sum of seven table sizes presented here and includes database-level objects. In relational tables, `trip` and `rating` are the two largest tables by total relation size.
 
-`scripts/database_stats.py`
+Within the NoSQL collections, `trip_events` and `driver_locations` are the two collections which take up the largest space. These values represent a base value for further indexing, performance and backups/restore experiments. It does not prove anything about which particular database is storage-efficient since they store information differently and have different data storage mechanism.
 
-The script generates TXT, CSV, JSON and Markdown evidence files.
+**Measure note:** Originally provided statistics output states that a comparison profile that was chosen is `recommended`, even though number of records there corresponds to minimum profile. Section 7.1 relies on expected values based on minimum dataset; numbers presented above remain previously recorded values, not created now. Here is a SQL command to repeat this evidence with correct comparison profile:
 
-All size measurements are presented in MiB.
+```bash
+python scripts/database_stats.py --profile minimum
+```
 
-[INSERT TABLE FROM 43_database_statistics.md]
+The statistical script will provide exports in CSV, JSON, and Markdown formats. The output from the console of the script can be saved in the TXT format. New measurements must be added along with the measurement date.
 
-These measurements establish a baseline for subsequent performance optimization, indexing, backup and recovery experiments.
+**Implementation and evidence:** [database_stats.py](../../scripts/database_stats.py), [40_database_statistics.txt](../../evidence/schema_and_seeding/40_database_statistics.txt), [41_database_statistics.json](../../evidence/schema_and_seeding/41_database_statistics.json), [42_database_statistics.csv](../../evidence/schema_and_seeding/42_database_statistics.csv), [43_database_statistics.md](../../evidence/schema_and_seeding/43_database_statistics.md).
 
 ## 8. Changes from Iteration 1
 
-The implementation maintained the seven relational entities and three operational collections originally proposed.
+The execution kept all the seven relationships, three operational sets and database ownership roles suggested in Iteration 1. Iteration 2 converted the model into actual database schemes, generator programs and ensured the mechanisms of integrity.
 
-The following implementation details were introduced or refined during Iteration 2:
+| Aspect | Iteration 1 | Iteration 2 |
+|---|---|---|
+| Relational model | Conceptual and logical design | Physical implementation of seven tables |
+| MongoDB model | Proposed document structures | Three collections with structural and expression-based validators |
+| Referential integrity | Defined entity relationships | Explicit PostgreSQL primary keys, foreign keys and uniqueness constraints |
+| Business rules | Conceptual integrity requirements | CHECK constraints, triggers and transactional assignment function |
+| Trip lifecycle | Defined status transitions | Controlled status updates, temporal consistency and simplified cancellation policy |
+| Cross-database integrity | Application-level responsibility | Generation from existing SQL references and automated consistency checks |
+| Data generation | Proposed testing dataset | Reproducible generation with three workload profiles and adjusted state distributions |
+| Data validation | Planned validation mechanisms | Executed positive and negative integrity tests |
+| Storage analysis | Design stage | Recorded database, table, collection and index measurements |
+| Deployment | Proposed prototyping environment | Operational Docker Compose environment with persistent volumes |
 
-- Physical PostgreSQL table definitions.
-- Explicit primary and foreign keys.
-- Additional temporal integrity constraints.
-- Database triggers and transactional assignment logic.
-- MongoDB JSON Schema validation.
-- Geographic coordinate validation.
-- Notification timestamp validation.
-- Reproducible synthetic data generation.
-- Dataset profiles for different workload volumes.
-- Automated cross-database consistency validation.
-- Automated database statistics collection.
-
-The main database ownership responsibilities remain consistent with the architecture proposed during Iteration 1.
+The physical model incorporates implementation-dependent considerations such as cancellation prior to the beginning of the trip, absence of direct reassignments, temporal reference point for data creation, and capacity-constrained assignment of active trips.
 
 ## 9. Limitations and Conclusions
 
-The implemented prototype provides a relational and document-oriented persistence architecture for the TVDE platform.
+### 9.1 Limitations
 
-The PostgreSQL schema supports the transactional entities and their integrity constraints, while MongoDB provides flexible storage for operational data.
+The current prototype meets the conditions of the validated scheme and dataset; nonetheless, the following shortcomings must be kept in mind when scaling the system:
 
-The synthetic data generation process creates related transactional and operational records, supporting subsequent database administration experiments.
+- **Cross-database atomicity:** MongoDB works on its own. There is no native foreign keys enforcement or distributed transaction mechanism for cross-database references. There will be a situation where the failure in seeding MongoDB might lead to committed data in PostgreSQL with only partial MongoDB collections.
+- **Concurrency:** Atomic function to make a trip assignment doesn’t allow to make duplicate assignment of the trip using this function. This is not a guarantee of making sure that a single driver or a single vehicle is not assigned to two separate active trips simultaneously. It does not assure atomicity of the assignment operation; dataset checks provide record consistency, not atomicity. Independent sessions are required to test this case.
+- **Authorization update:** Driver-Vehicle authorization is done while writing relevant trip data. Further alterations in driver-vehicle association might affect validity of such operations.
+- **Business rules:** Cancellation and assignment constraints are easier. Payment entry is limited to trips already generated by the generation process, but there is no such cross-table business rule enforced by a dedicated payment trigger in the schema. MongoDB event type validator ensures that field is of correct BSON data type, and semantics of events are validated separately by Python validator.
+- **Synthetic realism:** Geolocation data points used are artificial and do not reflect any real world route or commercial ride hailing service data points.
+- **Validation scope:** It is important to validate on top of stable data. Repeatable-read transaction from PostgreSQL is not a single snapshot for PostgreSQL and MongoDB.
+- **Reproducibility and measurement:** Sizes of data points in bytes and identifying fields can be different depending on particular installation. LARGER dataset profiles exist too, but do not constitute validated minimum profile yet.
 
-The current implementation has several limitations.
+More experiments on concurrency, performance, security, availability, auditing, backup and restore follow this implementation and are part of database administration tasks that come next.
 
-The MongoDB deployment is a standalone instance. Cross-database referential integrity is validated by application-level logic rather than native foreign keys or distributed transactions.
+### 9.2 Conclusion
 
-The generated geographic observations are synthetic and do not represent actual vehicle trajectories.
+Schema implementation and data seeding resulted in the development of an operational Polyglot Persistence system suitable for the proposed TVDE solution.
 
-Trip cancellation and reassignment policies are simplified for the prototype.
+Implemented solution is based on seven PostgreSQL tables and three MongoDB collections that store 33,575 relational records and 111,650 operational documents respectively. The minimum size requirements have been met by means of generation of 10,000 trips and 40,000 driver locations documents.
 
-The validation process should be executed against a stable dataset without concurrent modifications.
+All integrity tests conducted against the created PostgreSQL and MongoDB datasets yielded the anticipated result: 18 PostgreSQL test suites and 19 MongoDB tests succeeded. Automated dataset validation checked 24 assertions and all of them were successfully fulfilled. Test suite which contained intentionally introduced invalid cross-database references was also successful with 27 of all checks fulfilled, including detection, removal and finally checking of that reference itself.
 
-The repeated trip assignment test does not, by itself, demonstrate simultaneous assignment attempts from independent database sessions.
-
-Further concurrency, performance, security, availability, backup and recovery experiments complement the schema and data generation implementation.
-
-The resulting database environment provides the foundation for the remaining database administration activities of Iteration 2.
+Those observations prove the adequateness of the created integrity controls for the mentioned cases as well as consistency of the created datasets. In combination with storage baseline and reproducible dataset generation, created DBMS serves as a basis for further database administration tasks during Iteration 2.
