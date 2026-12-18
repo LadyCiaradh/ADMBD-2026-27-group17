@@ -1,0 +1,8 @@
+flowchart LR
+    R["REQUESTED"] --> A["DRIVER_ASSIGNED"]
+    A --> D["DRIVER_ARRIVING"]
+    D --> I["IN_PROGRESS"]
+    I --> C["COMPLETED"]
+    R -.-> X["CANCELLED"]
+    A -.-> X
+    D -.-> X

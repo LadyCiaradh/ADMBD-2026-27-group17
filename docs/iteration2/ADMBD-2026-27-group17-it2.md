@@ -36,14 +36,9 @@ Detailed procedures and raw outputs are kept in the repository and referenced in
 | Part 6 – Incident response and data recovery plan | 13 | `scripts/recovery_drill.py`; `evidence/incident_response/` |
 | Part 7 – README, execution instructions, repository, tag | 15.2 | `README.md`, `instructions.md` |
 | Use of Generative AI | 14 | — |
-<<<<<<< HEAD
-| Member contributions and group self-evaluation | 15.3, 15.4 | — |
-| Improvements to Iteration 1 and response to its feedback | Appendix A | — |
-=======
 | Member contributions and group self-evaluation | 15.3 | — |
-| Improvements to Iteration 1 | Appendix A | — |
+| Improvements to Iteration 1 and response to its feedback | Appendix A | — |
 | Response to Iteration 1 feedback (architecture diagram, on-premises vs cloud with costs and metrics, load–growth–scaling link, thresholds and trade-offs) | Appendix B | `docs/iteration2/diagrams/` (Figures B.1–B.3 and their Graphviz sources) |
->>>>>>> 6dd0e28025975b0f71f069aa631c586356931740
 
 # 1. Project Description and Requirements
 
@@ -232,7 +227,7 @@ The cloud was chosen because the load of a ride-hailing platform varies strongly
 
 Iteration 1 also required: stateless application instances, no single PostgreSQL server holding the business state, a MongoDB replica set, HTTPS between clients and the application, database access only from the application and administrators, least privilege, no secrets in Git and encrypted database connections.
 
-**Revision after feedback.** The feedback asked for a clearer diagram and a comparison supported by costs and metrics. **Appendix B.1 and B.4 replace this section as the reference**: three new diagrams (target, on-premises equivalent, prototype as implemented) and a comparison of both options for the same availability target and load, with cost estimates. The implemented environment is described in Section 7.1.
+**Revision after feedback.** The feedback asked for a clearer diagram and a comparison supported by costs and metrics. **Appendix B.1 replaces this section as the reference**: three new diagrams (target, on-premises equivalent, prototype as implemented) and a comparison of both options for the same availability target and load, with cost estimates. The implemented environment is described in Section 7.1.
 
 # 5. Backup Policy Specification (Summary)
 
@@ -286,7 +281,7 @@ Iteration 1 identified two different growth profiles. PostgreSQL receives fewer 
 | Django horizontal scaling | Application capacity can follow demand | More DB connections and infrastructure coordination |
 | Cloud elasticity | Resources can be adjusted to workload | Cost can vary; requires monitoring and scaling policies |
 
-**Revision after feedback.** The feedback asked for a concrete link between load, growth and scaling, with thresholds and limitations. **Appendix B.2, B.3 and B.5 replace this plan as the reference**: three quantified load scenarios, growth estimates from measured record sizes, and a table of metrics, thresholds, actions and limitations per component.
+**Revision after feedback.** The feedback asked for a concrete link between load, growth and scaling, with thresholds and limitations. **Appendix B.2 replaces this plan as the reference**: three quantified load scenarios, growth estimates from measured record sizes, and a table of metrics, thresholds, actions and limitations per component.
 
 # 7. Iteration 2 — Implemented Solution Overview
 
@@ -395,16 +390,7 @@ The extra check conditions `chk_trip_status_timestamps` and `chk_trip_assignment
 
 The conditional UPDATE statement in `assign_trip()` assigns a driver and vehicle to the trip only if the selected trip is currently requested and unassigned. It returns a Boolean value, which indicates success or failure in assigning the trip. In other words, it makes sure that the same trip is not assigned through this function more than once.
 
-```mermaid
-flowchart TD
-    R["REQUESTED"] --> A["DRIVER_ASSIGNED"]
-    A --> D["DRIVER_ARRIVING"]
-    D --> I["IN_PROGRESS"]
-    I --> C["COMPLETED"]
-    R -.-> X["CANCELLED"]
-    A -.-> X
-    D -.-> X
-```
+![Implemented trip lifecycle](diagrams/trip-lifecycle.png)
 
 *Figure — Implemented trip lifecycle and permitted cancellation transitions.*
 
@@ -944,7 +930,6 @@ The security test script additionally demonstrates successful login, failed logi
 The following timeline was reconstructed from the server logs, the audit records and the test results of 2026-12-18. All times are UTC.
 
 | Time | DBMS | Actor | Action | Resource | Outcome | Source |
-<<<<<<< HEAD
 |---|---|---|---|---|---|---|
 | 21:55:42.436 | PostgreSQL | `tvde_app` | Login | `tvde` | Success | Server log |
 | 21:55:42.460 | PostgreSQL | `tvde_app` | Login with a wrong password | `tvde` | Failed | Server log |
@@ -958,21 +943,6 @@ The following timeline was reconstructed from the server logs, the audit records
 | 21:55:56.892 | PostgreSQL | `tvde_app` | `DELETE` | `audit_records` | Denied | Server log |
 | 21:55:56.970 | MongoDB | `tvde_app` | `UPDATE` of `status`, `READ` to `UNREAD` | `notifications/6b1d81f8d69b28f9e5a522d0` | Success | `audit_records` document, request `d1743583-f8ef-4edc-80a3-15a67afaec58` |
 | 21:55:57.002 | MongoDB | `tvde_app` | `delete` | `audit_records` | Denied (code 13) | Server log; `audit_records` document, request `411529ef-eb59-4357-89fc-8a2ec35041c7` |
-=======
-|------------|-------|---------|------------------------|----------------------------|----------|-----------------------------|
-| 00:18:31.119 | PostgreSQL | `tvde_app` | Login | `tvde` | Success | Server log |
-| 00:18:31.144 | PostgreSQL | `tvde_app` | Login with a wrong password | `tvde` | Failed | Server log |
-| 00:18:31.255 | PostgreSQL | `tvde_app` | `DELETE` | `payment` | Denied | Server log |
-| 00:18:31.468–31.471 | PostgreSQL | `tvde_admin` | `CREATE ROLE`, `GRANT`, `REVOKE` | Temporary role `tvde_probe_b06a63751e2d`, table `rating` | Success | Server log |
-| 00:18:32.069 | MongoDB | `tvde_app` | Login | `tvde_operations` | Success | Server log |
-| 00:18:32.101 | MongoDB | `tvde_app` | Login with a wrong password | `tvde_operations` | Failed (code 18) | Server log |
-| 00:18:32.285 | MongoDB | `tvde_app` | `delete` | `trip_events` | Denied (code 13) | Server log |
-| 00:18:32.614 | MongoDB | `tvde_admin` | Create user, grant and revoke role, drop user | Temporary user | Success | `access_tests.json`, `MG-ADM-01` |
-| 00:21:20.893 | PostgreSQL | `tvde_app` | `UPDATE` of `status`, `PAID` to `PENDING` | `payment/1` | Success | `audit_records`, session 86 |
-| 00:21:20.964 | PostgreSQL | `tvde_app` | `DELETE` | `audit_records` | Denied | Server log |
-| 00:21:21.061 | MongoDB | `tvde_app` | `UPDATE` of `status` | `notifications/6b1d81f8d69b28f9e5a522d0` | Success | `logging_audit_events.json`, request `2d5bc824-3353-4cb7-9739-117ff912b4d9` |
-| 00:21:21.061 | MongoDB | `tvde_app` | `delete` | `audit_records` | Denied (code 13) | Server log |
->>>>>>> 6dd0e28025975b0f71f069aa631c586356931740
 
 **Reading the timeline.** The application account tried to delete business data and audit records in both DBMSs, and every attempt was denied. Its two audited changes, one payment and one notification, were restored by the test afterwards. The server log times come from `part4_log_excerpt.txt`. The time of the MongoDB update is the `timestamp` of its `audit_records` document, written by the instrumented client immediately after the operation. The stored audit records of both DBMSs (the PostgreSQL row and the two MongoDB documents) are exported in the `audit_record` fields of `logging_audit_events.json`.
 
@@ -1261,15 +1231,10 @@ The full prompt used for the diagram digitisation is kept in the extended docume
 **[TO COMPLETE: add a row for any other GenAI tool used by a member during Iteration 2, and fill in the validation column.]**
 
 | Tool | Purpose | Project artefacts or tasks | Review and validation by the team |
-<<<<<<< HEAD
 |---|---|---|---|
-| Claude (Anthropic), through Claude Code in VS Code | Consolidation of the final report and review of it against the Iteration 2 requirements and the stored evidence | `docs/iteration2/ADMBD-2026-27-group17-it2.md`; `README.md` (execution commands); `instructions.md` (step 8) | **[TO COMPLETE: how the team checked the output, e.g. figures, dates and profiles compared with the files in `evidence/`]** |
+| Claude (Anthropic), through Claude Code in VS Code | Consolidation of the final report and review of it against the Iteration 2 requirements and the stored evidence | `docs/iteration2/ADMBD-2026-27-group17-it2.md`; `README.md` (execution commands); `instructions.md` (step 8); evidence dates and incident timeline (Sections 10.6 and 11.4); `evidence/logging_auditing/part4_log_excerpt.txt`; resolution of merge conflicts in this report | **[TO COMPLETE: how the team checked the output, e.g. figures, dates and profiles compared with the files in `evidence/`]** |
 | Claude (Anthropic), through Claude Code in VS Code | Code change: export of the MongoDB `audit_records` document in the logging evidence | `scripts/logging_audit.py` | **[TO COMPLETE: e.g. code reviewed and script re-run on the local environment]** |
-=======
-|--------------------|-----------------------------------------|-----------------|------------------------------------------|
 | Claude (Anthropic) | Drafting support for the response to the Iteration 1 feedback: structure of Appendix B, sizing calculations from the measured values, search of public price and SLA pages, Graphviz sources of Figures B.1–B.3 | Appendix B; `docs/iteration2/diagrams/` | The team checked every derived number against the evidence files of Sections 8, 9 and 12, checked prices and SLAs against the cited sources, and adjusted the assumptions of the load scenarios |
-| **[TO COMPLETE: other tools used by the team]** | | | |
->>>>>>> 6dd0e28025975b0f71f069aa631c586356931740
 
 The responsibility statement of Section 14.1 also applies to Iteration 2: all submitted code, queries, configurations, measurements and documentation were reviewed by the team, and every member must be able to explain them.
 
@@ -1288,78 +1253,25 @@ The responsibility statement of Section 14.1 also applies to Iteration 2: all su
 **URL:** [https://github.com/LadyCiaradh/ADMBD-2026-27-group17](https://github.com/LadyCiaradh/ADMBD-2026-27-group17)
 
 - **Tags:** `iteration1` identifies the version submitted for Iteration 1; `iteration2` identifies the version submitted with this report.
-<<<<<<< HEAD
-- **Submitted files:** `ADMBD-2026-27-group17-it2.zip` (repository archive downloaded from GitHub for the tag `iteration2`) and `ADMBD-2026-27-group17-it2.pdf` (this report, generated from the Markdown sources of the same tagged version).
-- **Documentation sources:** Markdown files in `docs/iteration1/` (with diagrams in `docs/iteration1/diagrams/`) and `docs/iteration2/`.
-- **Execution instructions:** `instructions.md` contains the deployment, seeding, testing, log inspection, backup and restore commands referred to in Sections 9, 10 and 12. The `README.md` lists the prerequisites, DBMS and dependency versions, the configuration (`.env` from `.env.example`), the approximate resource requirements and, in execution order, the commands to install, load data, run the tests, inspect the logs, and back up and restore, with references to the corresponding steps of `instructions.md`.
-=======
+- **Teaching staff access:** The teaching staff (Paulo Matos and Ricardo Almeida) were granted access to the repository.
 - **Submitted files:** `ADMBD-2026-27-group17-it2.zip` (repository archive downloaded from GitHub for the tag `iteration2`) and `ADMBD-2026-27-group17-it2.pdf` (this report, generated from `docs/iteration2/ADMBD-2026-27-group17-it2.md` in the same tagged version).
 - **Documentation sources:** Markdown files in `docs/iteration1/` and `docs/iteration2/` (one file per part, `01_*.md` to `06_*.md`). Diagrams are in `docs/iteration1/diagrams/` and `docs/iteration2/diagrams/`.
-- **Execution instructions:** `README.md` lists the prerequisites, DBMS and dependency versions, the configuration (`.env` from `.env.example`), the execution order and the approximate resource requirements. `instructions.md` contains the full commands to deploy, seed, test, inspect logs and audit records, back up and restore.
->>>>>>> 6dd0e28025975b0f71f069aa631c586356931740
+- **Execution instructions:** `instructions.md` contains the deployment, seeding, testing, log inspection, backup and restore commands referred to in Sections 9, 10 and 12. The `README.md` lists the prerequisites, DBMS and dependency versions, the configuration (`.env` from `.env.example`), the approximate resource requirements and, in execution order, the commands to install, load data, run the tests, inspect the logs, and back up and restore, with references to the corresponding steps of `instructions.md`.
 - **Not included in the repository:** generated datasets (reproducible with `scripts/seed_all.py`), backup files (`backups/`, `*.dump`), raw server logs (`*.log`) and the local `.env` file. Sanitised log excerpts and test results are committed under `evidence/`.
 
 ## 15.3 Group Self-Evaluation
 
-<<<<<<< HEAD
-**Iteration 1**
+| Student number | Name | Rating | Tasks the student was responsible for in Iteration 2 | Element (Section 13.1) |
+|---|---|---|---|---|
+| 1221715 | Jorge Cruz | Average | Query testing and server tuning (Part 2) | Element 2 |
+| 1131504 | Joana Soares | Average | Schema implementation and data seeding (Part 1) | Element 1 |
+| 1201806 | João Veríssimo | Average | Backup and recovery; incident response and data recovery plan (Parts 5 and 6) | Element 5 |
+| 1250522 | João Fonseca | Average | Security and access management (Part 3) | Element 3 |
+| 1211622 | Rafael Fonseca | Average | Logging and auditing (Part 4) | Element 4 |
 
-| Student number | Name | Main responsibility |
-|---|---|---|
-| 1221715 | Jorge Cruz | Database technology comparison and selection |
-| 1131504 | Joana Soares | Database model specification |
-| 1201806 | João Veríssimo | Deployment architecture analysis |
-| 1250522 | João Fonseca | Backup and recovery policy specification |
-| 1211622 | Rafael Fonseca | Scalability and elasticity planning |
+Scale: "Did not work"; "Far below average"; "Slightly below average"; "Average"; "Slightly above average"; "Far above average"; "Did all the work". The ratings compare each member with the other members of the team: if one member is rated above average, at least one other must be rated below average. The roles "Element 1" to "Element 5" of the incident response plan (Section 13.1) correspond to the members as shown in the last column of the table.
 
-**Iteration 2**
-
-The incident response plan (Section 13.2) assigns roles to "Element 1" to "Element 5".
-
-| Student number | Name | Element (Section 13.2) | Main responsibility in Iteration 2 |
-|---|---|---|---|
-| 1221715 | Jorge Cruz | Element 2 | Query testing and tuning |
-| 1131504 | Joana Soares | Element 1 | Schema and seeding |
-| 1201806 | João Veríssimo | Element 5 | Backup and recovery |
-| 1250522 | João Fonseca | Element 3 | Security and access management |
-| 1211622 | Rafael Fonseca | Element 4 | Logging and auditing |
-=======
-| Student number | Name | Rating — select one option from the scale | Tasks the student was responsible for |
-|---|---|---|---|
-| 1221715 | Jorge Cruz | **[TO COMPLETE]** | **[TO COMPLETE]** |
-| 1131504 | Joana Soares | **[TO COMPLETE]** | **[TO COMPLETE]** |
-| 1201806 | João Veríssimo | **[TO COMPLETE]** | Backup and recovery; incident response and data recovery plan (Element 5) **[TO CONFIRM]** |
-| 1250522 | João Fonseca | **[TO COMPLETE]** | **[TO COMPLETE]** |
-| 1211622 | Rafael Fonseca | **[TO COMPLETE]** | **[TO COMPLETE]** |
->>>>>>> 6dd0e28025975b0f71f069aa631c586356931740
-
-Scale: "Did not work"; "Far below average"; "Slightly below average"; "Average"; "Slightly above average"; "Far above average"; "Did all the work". The ratings compare each member with the other members of the team: if one member is rated above average, at least one other must be rated below average. The roles "Element 1" to "Element 5" of the incident response plan (Section 13.1) correspond to the members as follows: **[TO COMPLETE]**.
-
-<<<<<<< HEAD
-Scale: "Did not work", "Far below average", "Slightly below average", "Average", "Slightly above average", "Far above average", "Did all the work". The ratings compare each member with the other members of the team; if some members are rated above average, others must be rated below average.
-
-**Iteration 1 (as submitted)**
-
-| Student number | Name | Rating |
-|---|---|---|
-| 1221715 | Jorge Cruz | Average |
-| 1131504 | Joana Soares | Average |
-| 1201806 | João Veríssimo | Average |
-| 1250522 | João Fonseca | Average |
-| 1211622 | Rafael Fonseca | Average |
-
-**Iteration 2**
-
-| Student number | Name | Rating |
-|---|---|---|
-| 1221715 | Jorge Cruz | Average |
-| 1131504 | Joana Soares | Average |
-| 1201806 | João Veríssimo | Average |
-| 1250522 | João Fonseca | Average |
-| 1211622 | Rafael Fonseca | Average |
-=======
 For reference, the Iteration 1 self-evaluation rated all members "Average", with the following areas: Jorge Cruz – database technologies; Joana Soares – database models; João Veríssimo – deployment architecture; João Fonseca – backup policy; Rafael Fonseca – scalability plan.
->>>>>>> 6dd0e28025975b0f71f069aa631c586356931740
 
 # Appendix A. Improvements to the Iteration 1 Submission
 
@@ -1397,9 +1309,9 @@ The Iteration 1 feedback on Sections 4 and 6 is answered in **Appendix B**:
 
 - the architecture diagram was redrawn as three separate figures: target cloud architecture, comparable on-premises architecture and implemented prototype (B.1);
 - three explicit load scenarios replace the relative workload description, and the expected reads and writes per second are derived from them (B.2);
-- data growth is estimated from the measured size per record, and its effect on memory and recovery time is shown (B.3);
-- on-premises and cloud are compared for the same availability target and load, with cost estimates and availability figures (B.4);
-- each scaling action now has a metric, a threshold, an order of application and a stated limitation (B.5).
+- data growth is estimated from the measured size per record, and its effect on memory and recovery time is shown (B.2);
+- on-premises and cloud are compared for the same availability target and load, with cost estimates and availability figures (B.1);
+- each scaling action now has a metric, a threshold, an order of application and a stated limitation (B.2).
 
 ## A.5 Deployment and Security Requirements (Section 4)
 
@@ -1407,15 +1319,21 @@ The security requirements of Section 4 were implemented in the prototype (least 
 
 ## A.6 Iteration 1 Report Items
 
-**[TO CONFIRM before submission]** The Iteration 1 report did not include the confirmation of teaching staff access or a reference to the `iteration1` tag (Section 7 of the Iteration 1 requirements). Both are now given in Section 15.2.
+## A.6 Iteration 1 Report Items
 
-<<<<<<< HEAD
-## A.6 Feedback Received on Iteration 1
+The Iteration 1 report did not include the confirmation of teaching staff access or a reference to the `iteration1` tag (Section 7 of the Iteration 1 requirements). Both are now given in Section 15.2.
 
-O diagrama de arquitetura e a comparação entre as opções on-premises e cloud podem ser mais claros. A fundamentação da opção escolhida pode beneficiar de estimativas de custos e métricas para cenários comparáveis de disponibilidade e carga.
+## A.7 Feedback Received on Iteration 1
 
-A relação entre as cargas previstas, o crescimento e as estratégias de escala pode ser mais concreta. Os limiares de atuação, as limitações e os compromissos de cada opção podem ser explicitados com maior clareza. A documentação da entrega pode tornar mais explícitos o endereço e o acesso ao repositório, a tag de entrega e a correspondência entre a documentação editável, o PDF e o ZIP. As contribuições e a declaração de utilização de IA também podem ficar mais claras.
-=======
+| Comment received (translated) | Response | Section |
+|------------------------------------------|------------------------------------------|----------|
+| The architecture diagram and the comparison between the on-premises and cloud options could be clearer. | The diagram was replaced by three separate figures, and both options are compared for the same load and availability target. | B.1 |
+| The justification of the chosen option could benefit from cost estimates and metrics for comparable availability and load scenarios. | Cost estimates and availability figures are given for both options. | B.1 |
+| The relation between expected loads, growth and scaling strategies could be more concrete. | Three load scenarios were defined, with the expected reads and writes per second and the data growth derived from them. | B.2 |
+| Action thresholds, limitations and trade-offs of each option could be stated more clearly. | Every scaling action has a metric, a threshold and a stated limitation or trade-off. | B.2 |
+| The delivery documentation could be more explicit about the repository address and access, the delivery tag, and the correspondence between the editable documentation, the PDF and the ZIP. | The repository address and access, the tags, the submitted files and their Markdown source are listed explicitly. | 15.2 |
+| The contributions and the declaration of AI use could also be clearer. | The tasks of each member are listed with the self-evaluation. The use of AI is declared per tool, purpose, artefact and validation. | 14.2, 15.3 |
+
 # Appendix B. Response to the Iteration 1 Feedback (Deployment and Scalability)
 
 <div class="keybox"><div class="keytitle">Summary</div><ul><li>Three new diagrams: target cloud, comparable on-premises and implemented prototype.</li><li>For the same load and ≥ 99.9% availability, cloud costs about half of on-premises and has no initial investment.</li><li>Data growth of <code>driver_locations</code>, not write rate, is the first limit: a 7-day retention is the first scaling action.</li><li>Every scaling action now has a metric, a threshold and a stated limitation.</li></ul></div>
@@ -1508,4 +1426,3 @@ Two consequences. (1) **Retention is the first scaling action for MongoDB**: wit
 
 **Sources (accessed December 2026).** Azure PostgreSQL HA and SLA: <https://learn.microsoft.com/en-us/azure/postgresql/high-availability/concepts-high-availability>; Container Apps SLA: <https://www.azure.cn/en-us/support/sla/container-apps/v1_0/>; Container Apps billing: <https://learn.microsoft.com/azure/container-apps/billing>; DocumentDB pricing and HA: <https://azure.microsoft.com/pricing/details/document-db/>; DocumentDB compute guidance (70% CPU): <https://learn.microsoft.com/en-us/azure/cosmos-db/mongodb/vcore/compute-storage>; PostgreSQL vCore price in West Europe: <https://learn.microsoft.com/en-us/answers/questions/6098598/azure-database-for-postgresql-flexible-server-new>; storage and HA billing example: <https://datapace.ai/blog/azure-database-for-postgresql-pricing>; reserved vs on-demand: <https://www.bytebase.com/dbcost/azure-flexible-server-pricing/>; DocumentDB tier prices: <https://azurelessons.com/azure-documentdb-price/>; server list price (Dell R660xs, Ireland): <https://www.dell.com/en-ie/shop/servers-storage-and-networking/poweredge-r660xs-rack-server/spd/poweredge-r660xs/per660xs4a>.
 
->>>>>>> 6dd0e28025975b0f71f069aa631c586356931740
