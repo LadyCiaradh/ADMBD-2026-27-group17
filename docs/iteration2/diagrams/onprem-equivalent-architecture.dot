@@ -1,0 +1,26 @@
+digraph G {
+  graph [rankdir=TB, fontname="Helvetica", fontsize=12, nodesep=0.35, ranksep=0.55, pad=0.3];
+  node  [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=10, fillcolor="#FFFFFF", color="#555555"];
+  edge  [fontname="Helvetica", fontsize=9, color="#444444"];
+  clients [label="Client apps", fillcolor="#EEF3FB"];
+  subgraph cluster_dc {
+    label="Primary data centre (colocation rack, dual power, two ISPs)"; style="rounded"; color="#1F5FAD"; fontcolor="#1F5FAD"; fontsize=11;
+    fw [label="2 x firewall + load balancer\n(active/passive, HAProxy)", fillcolor="#FFF7E6"];
+    subgraph cluster_app { label="Application hosts"; style="rounded,filled"; fillcolor="#F3F8EE"; color="#5C8A3A"; fontcolor="#3D6324";
+      a1 [label="App server 1\nDjango containers"]; a2 [label="App server 2\nDjango containers"]; }
+    subgraph cluster_db { label="Database hosts (private VLAN)"; style="rounded,filled"; fillcolor="#FBF0F0"; color="#A33A3A"; fontcolor="#7A2323";
+      p1 [label="PostgreSQL primary\n(Patroni + etcd)"]; p2 [label="PostgreSQL sync standby\n(Patroni)"];
+      m1 [label="MongoDB node 1\n(primary)"]; m2 [label="MongoDB node 2\n(secondary)"]; m3 [label="MongoDB node 3\n(secondary)"]; }
+    mon [label="Prometheus + Grafana\nLoki / log server", fillcolor="#F5F0FB"];
+    nas [label="Backup server / NAS\nWAL archive, mongodump", fillcolor="#F5F0FB"];
+  }
+  off [label="Off-site copy\n(second site or object storage)", fillcolor="#F2F2F2"];
+  clients -> fw [label="HTTPS"]; fw -> a1; fw -> a2;
+  a1 -> p1 [label="transactions"]; a2 -> p1;
+  a1 -> m1 [label="GPS, events"]; a2 -> m1;
+  p1 -> p2 [label="sync replication", color="#A33A3A"];
+  m1 -> m2 [color="#A33A3A"]; m1 -> m3 [color="#A33A3A", label="replica set"];
+  p1 -> nas [style=dotted, label="WAL + base backup"]; m2 -> nas [style=dotted];
+  nas -> off [style=dotted, label="daily copy"];
+  m3 -> mon [style=invis];
+}

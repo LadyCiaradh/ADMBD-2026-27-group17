@@ -1,0 +1,43 @@
+digraph G {
+  graph [rankdir=TB, fontname="Helvetica", fontsize=12, nodesep=0.35, ranksep=0.55, pad=0.3];
+  node  [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=10, fillcolor="#FFFFFF", color="#555555"];
+  edge  [fontname="Helvetica", fontsize=9, color="#444444"];
+
+  clients [label="Client apps\nPassenger | Driver | Admin\n(mobile / web)", fillcolor="#EEF3FB"];
+  subgraph cluster_region {
+    label="Azure region: West Europe (3 availability zones)"; style="rounded"; color="#1F5FAD"; fontcolor="#1F5FAD"; fontsize=11;
+    edge_gw [label="Azure Front Door + WAF\n(HTTPS only, TLS termination)", fillcolor="#FFF7E6"];
+    subgraph cluster_vnet {
+      label="Virtual network (private)"; style="dashed"; color="#888888"; fontcolor="#555555";
+      subgraph cluster_app {
+        label="Application subnet - Azure Container Apps (zone-redundant)"; style="rounded,filled"; fillcolor="#F3F8EE"; color="#5C8A3A"; fontcolor="#3D6324";
+        app1 [label="Django replica\n(zone 1)"]; app2 [label="Django replica\n(zone 2)"]; appn [label="Django replica n\n(autoscaled 2..10)"];
+      }
+      subgraph cluster_data {
+        label="Data subnet - private endpoints only, no public access"; style="rounded,filled"; fillcolor="#FBF0F0"; color="#A33A3A"; fontcolor="#7A2323";
+        pgp [label="PostgreSQL Flexible Server\nPRIMARY (zone 1)\nD4ds_v5, 4 vCores, 16 GiB\ntrips, payments, ratings, users", fillcolor="#FFFFFF"];
+        pgs [label="PostgreSQL STANDBY (zone 2)\nsynchronous, automatic failover\n(not readable)"];
+        pgr [label="PostgreSQL READ REPLICA\n(optional, async)\nhistory and reports only", style="rounded,dashed,filled"];
+        mgp [label="Azure DocumentDB (MongoDB API)\nM40 cluster, HA on\ndriver_locations, trip_events,\nnotifications", fillcolor="#FFFFFF"];
+        mgs [label="DocumentDB standby replica\n(other zone)"];
+      }
+    }
+    subgraph cluster_shared { label="Shared platform services (used by all components)"; style="rounded"; color="#7A5FA8"; fontcolor="#5A3F88";
+    kv  [label="Azure Key Vault\n(DB credentials, keys)", fillcolor="#F5F0FB"];
+    mon [label="Azure Monitor + Log Analytics\n(metrics, logs, audit, alerts)", fillcolor="#F5F0FB"];
+    bkp [label="Automated backups (ZRS)\nPITR: PostgreSQL 7-35 days\nDocumentDB continuous backup", fillcolor="#F5F0FB"];
+    }
+  }
+  geo [label="Paired region: North Europe\ngeo-redundant backup copy\n(regional disaster recovery)", fillcolor="#F2F2F2"];
+
+  clients -> edge_gw [label="HTTPS"];
+  edge_gw -> app1; edge_gw -> app2; edge_gw -> appn;
+  app1 -> pgp [label="transactions (TLS)"]; app2 -> pgp; appn -> pgp;
+  app1 -> mgp [label="GPS, events (TLS)"]; app2 -> mgp; appn -> mgp;
+  appn -> pgr [style=dashed, label="reports"];
+  pgp -> pgs [label="sync replication", color="#A33A3A"];
+  pgp -> pgr [style=dashed, label="async", color="#A33A3A"];
+  mgp -> mgs [label="replication", color="#A33A3A"];
+  mgs -> bkp [style=invis];
+  bkp -> geo [style=dotted, label="geo copy"];
+}

@@ -1,0 +1,17 @@
+digraph G {
+  graph [rankdir=LR, fontname="Helvetica", fontsize=12, nodesep=0.35, ranksep=0.5, pad=0.3];
+  node  [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=10, fillcolor="#FFFFFF", color="#555555"];
+  edge  [fontname="Helvetica", fontsize=9, color="#444444"];
+  subgraph cluster_host { label="Windows 11 laptop - Docker Desktop (WSL 2)"; style="rounded"; color="#1F5FAD"; fontcolor="#1F5FAD";
+    scripts [label="Python scripts (play the role of Django)\nseed_*, benchmark, security_tests,\nlogging_audit, backup_restore, recovery_drill", fillcolor="#F3F8EE"];
+    subgraph cluster_net { label="Docker bridge network; ports published on 127.0.0.1 only"; style="dashed"; color="#888888";
+      pg [label="tvde_postgres\nPostgreSQL 17, db tvde\nvolume postgres_data", fillcolor="#FBF0F0"];
+      mg [label="tvde_mongodb\nMongoDB 8.0 standalone\ndb tvde_operations\nvolume mongo_data", fillcolor="#FBF0F0"]; }
+    bk [label="backups/ folder\n(.dump, .archive.gz, manifest SHA-256)", fillcolor="#F5F0FB"];
+    lg [label="Docker json-file logs\n+ audit_records table / collection", fillcolor="#F5F0FB"];
+  }
+  scripts -> pg [label="psycopg 3\n(tvde_app, tvde_admin, ...)"];
+  scripts -> mg [label="PyMongo"];
+  pg -> bk [style=dotted, label="pg_dump"]; mg -> bk [style=dotted, label="mongodump"];
+  pg -> lg [style=dotted, arrowhead=none]; mg -> lg [style=dotted, arrowhead=none];
+}
