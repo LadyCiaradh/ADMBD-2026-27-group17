@@ -213,13 +213,13 @@ Choose **one** profile on an empty, initialized database:
 | recommended | 10,000 | 1,000 | 1,000 | 50,000 | 200,000 |
 | extended | 50,000 | 5,000 | 5,000 | 250,000 | 1,000,000 |
 
-Payments, ratings, events and notifications are derived from trips. Use `recommended` for a first functional installation, or the agreed performance baseline. All members comparing performance should use the same profile and commit.
+Payments, ratings, events and notifications are derived from trips. Use `minimum` for a quick first functional installation. Use `recommended` to reproduce the stored evidence of Sections 9–13 of the report (query tuning, security, logging, backup and drill). All members comparing performance should use the same profile and commit.
 
 ```bash
-python scripts/seed_all.py --profile recommended
+python scripts/seed_all.py --profile minimum
 ```
 
-Alternatively, for a larger fresh dataset:
+Alternatively, for the larger dataset used in the stored evidence:
 
 ```bash
 python scripts/seed_all.py --profile recommended
@@ -230,7 +230,7 @@ Do not execute both commands on the same populated database. The script runs Pos
 If PostgreSQL completed successfully but MongoDB failed before inserting any documents, resolve the error and run only:
 
 ```bash
-python scripts/seed_mongodb.py --profile minimum
+python scripts/seed_mongodb.py --profile minimum   # or --profile recommended
 ```
 
 Use the original profile. If MongoDB contains partially inserted documents, stop and inspect or restore the local dataset before retrying.

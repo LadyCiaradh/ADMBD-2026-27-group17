@@ -30,6 +30,21 @@ def utc_now():
     return datetime.now(timezone.utc).isoformat(timespec="milliseconds")
 
 
+def mongo_doc_to_json(doc):
+    """Convert a MongoDB document into JSON-serialisable values."""
+    if isinstance(doc, dict):
+        return {key: mongo_doc_to_json(value) for key, value in doc.items()}
+    if isinstance(doc, list):
+        return [mongo_doc_to_json(value) for value in doc]
+    if isinstance(doc, datetime):
+        if doc.tzinfo is None:
+            doc = doc.replace(tzinfo=timezone.utc)
+        return doc.isoformat(timespec="milliseconds")
+    if isinstance(doc, (str, int, float, bool)) or doc is None:
+        return doc
+    return str(doc)
+
+
 def pg_app_connection():
     password = os.environ.get("TVDE_PG_APP_PASSWORD")
     if not password:
@@ -237,6 +252,7 @@ def run_mongodb_tests(results):
         "resource": f"notifications/{doc['_id']}",
         "outcome": "SUCCESS",
         "request_id": request_id,
+        "audit_record": mongo_doc_to_json(audit_doc),
     })
     print("[PASS] MongoDB update captured by instrumented audit record")
 
@@ -266,6 +282,9 @@ def run_mongodb_tests(results):
         "resource": "audit_records",
         "outcome": "DENIED" if denied else "UNEXPECTED_SUCCESS",
         "request_id": denied_request_id,
+        "audit_record": mongo_doc_to_json(
+            admin_db.audit_records.find_one({"request_id": denied_request_id})
+        ),
     })
     print("[PASS]" if denied else "[FAIL]",
           "MongoDB application delete from audit records")

@@ -75,17 +75,92 @@ Full commands are in [instructions.md](instructions.md). Summary:
 
 **Configuration:** copy `.env.example` to `.env` and set the passwords. `.env` is ignored by Git.
 
-**Execution order:**
+**Execution order.** Run the commands from the repository root. Wherever `-p` is passed to `mongosh`, it prompts for the MongoDB `tvde_admin` password. Step numbers refer to [instructions.md](instructions.md).
 
-1. `docker compose up -d` (start both databases)
-2. Install the PostgreSQL schema and the MongoDB collections (`database/postgresql/01_schema.sql`, `02_constraints.sql`; `database/mongodb/01_collections.js`, `02_validation.js`)
-3. Create the Python environment and install `requirements.txt`
-4. `python scripts/seed_all.py --profile recommended` (generate data; the default profile is `minimum`)
-5. Create the indexes (`06_indexes.sql`, `05_indexes.js`), then `python scripts/validate_data.py`. Optional: `scripts/benchmark.py`
-6. Security: `scripts/security_setup.py` and `scripts/security_tests.py`
-7. Logging and auditing: apply `09_logging_audit.sql` and `07_logging_audit.js`, then `scripts/logging_audit.py`
-8. Backup and restore: `scripts/backup_restore.py`
-9. Incident drill: `scripts/recovery_drill.py`
+### 1. Install and start the databases (steps 3–7)
+
+```bash
+cp .env.example .env        # then edit .env and set every password
+docker compose up -d
+docker compose ps
+
+# PostgreSQL schema
+docker cp database/postgresql/01_schema.sql tvde_postgres:/tmp/01_schema.sql
+docker exec tvde_postgres psql -v ON_ERROR_STOP=1 -U tvde_admin -d tvde -f /tmp/01_schema.sql
+docker cp database/postgresql/02_constraints.sql tvde_postgres:/tmp/02_constraints.sql
+docker exec tvde_postgres psql -v ON_ERROR_STOP=1 -U tvde_admin -d tvde -f /tmp/02_constraints.sql
+
+# MongoDB collections and validators
+docker cp database/mongodb/01_collections.js tvde_mongodb:/tmp/01_collections.js
+docker exec -it tvde_mongodb mongosh -u tvde_admin --authenticationDatabase admin --file /tmp/01_collections.js -p
+docker cp database/mongodb/02_validation.js tvde_mongodb:/tmp/02_validation.js
+docker exec -it tvde_mongodb mongosh -u tvde_admin --authenticationDatabase admin --file /tmp/02_validation.js -p
+
+# Python environment (Windows: .\.venv\Scripts\Activate.ps1)
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+```
+
+### 2. Load the data and create the indexes (steps 8–10)
+
+```bash
+python scripts/seed_all.py --profile minimum        # or --profile recommended (profile used in the stored evidence)
+
+docker cp database/postgresql/06_indexes.sql tvde_postgres:/tmp/06_indexes.sql
+docker exec tvde_postgres psql -v ON_ERROR_STOP=1 -U tvde_admin -d tvde -f /tmp/06_indexes.sql
+docker cp database/mongodb/05_indexes.js tvde_mongodb:/tmp/05_indexes.js
+docker exec -it tvde_mongodb mongosh -u tvde_admin --authenticationDatabase admin --file /tmp/05_indexes.js -p
+
+python scripts/validate_data.py                     # expected: Overall result: PASSED
+```
+
+### 3. Run the tests (steps 11–15)
+
+```bash
+python scripts/validate_data.py --negative-test     # integrity tests (also 03/04 .sql and 03 .js, step 11)
+python scripts/benchmark.py --phase indexed         # query tests; full baseline/indexed procedure in step 13
+
+python scripts/security_setup.py                    # accounts, roles and grants
+python scripts/security_tests.py                    # allowed/denied access tests -> evidence/security/
+
+docker compose up -d --force-recreate postgres mongodb
+docker cp database/postgresql/09_logging_audit.sql tvde_postgres:/tmp/09_logging_audit.sql
+docker exec tvde_postgres psql -v ON_ERROR_STOP=1 -U tvde_admin -d tvde -f /tmp/09_logging_audit.sql
+docker cp database/mongodb/07_logging_audit.js tvde_mongodb:/tmp/07_logging_audit.js
+docker exec -it tvde_mongodb mongosh -u tvde_admin --authenticationDatabase admin --file /tmp/07_logging_audit.js -p
+python scripts/security_tests.py --no-evidence
+python scripts/logging_audit.py                     # logging/audit evidence -> evidence/logging_auditing/
+```
+
+### 4. Inspect the logs and audit records (step 15)
+
+```bash
+docker logs --timestamps tvde_postgres 2>&1 | grep -E "tvde_security_tests|tvde_logging_audit|duration:"
+docker logs --timestamps tvde_mongodb  2>&1 | grep -E "tvde_security_tests|tvde_logging_audit"
+
+docker exec tvde_postgres psql -U tvde_admin -d tvde -c \
+  "SELECT occurred_at, actor, operation, table_name, record_id, details FROM audit_records ORDER BY occurred_at DESC LIMIT 20;"
+docker exec -it tvde_mongodb mongosh -u tvde_admin --authenticationDatabase admin -p \
+  --eval 'db.getSiblingDB("tvde_operations").audit_records.find().sort({timestamp:-1}).limit(20)'
+```
+
+In PowerShell, replace `grep -E "a|b"` with `Select-String "a","b"` and the trailing `\` with a backtick.
+
+### 5. Backup, restore and recovery drill (steps 16–17)
+
+```bash
+python scripts/backup_restore.py all                # backup with tvde_backup, restore into *_restore_test, validate
+python scripts/backup_restore.py backup             # or run the steps one by one
+python scripts/backup_restore.py restore            # latest backup, or --backup-id <id>
+python scripts/backup_restore.py validate
+python scripts/backup_restore.py list
+python scripts/backup_restore.py prune --keep 7
+
+python scripts/recovery_drill.py                    # controlled data loss and recovery; expected: Drill result: PASSED
+```
+
+Backups are written to `backups/<backup_id>/` (ignored by Git). The main databases are never overwritten; restores go to separate test databases.
 
 ## 5. Iteration 1 — Documentation
 

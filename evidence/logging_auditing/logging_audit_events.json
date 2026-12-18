@@ -1,27 +1,27 @@
 {
-  "generated_at_utc": "2026-12-13T00:21:21.244+00:00",
+  "generated_at_utc": "2026-12-18T21:55:57.188+00:00",
   "application_name": "tvde_logging_audit",
   "events": [
     {
-      "timestamp_utc": "2026-12-13T00:21:20.942+00:00",
+      "timestamp_utc": "2026-12-18T21:55:56.781+00:00",
       "dbms": "PostgreSQL",
       "actor": "tvde_app",
       "operation": "UPDATE payment.status",
       "resource": "payment/1",
       "outcome": "SUCCESS",
       "audit_record": {
-        "audit_id": 9,
-        "occurred_at": "2026-12-13T00:21:20.893256+00:00",
+        "audit_id": 12,
+        "occurred_at": "2026-12-18T21:55:56.712975+00:00",
         "actor": "tvde_app",
         "operation": "UPDATE",
         "table_name": "payment",
         "record_id": "1",
-        "session_id": "86",
+        "session_id": "79",
         "details": "{\"trip_id\" : 1, \"old_status\" : \"PAID\", \"new_status\" : \"PENDING\"}"
       }
     },
     {
-      "timestamp_utc": "2026-12-13T00:21:20.967+00:00",
+      "timestamp_utc": "2026-12-18T21:55:56.896+00:00",
       "dbms": "PostgreSQL",
       "actor": "tvde_app",
       "operation": "DELETE FROM audit_records",
@@ -29,22 +29,49 @@
       "outcome": "DENIED"
     },
     {
-      "timestamp_utc": "2026-12-13T00:21:21.061+00:00",
+      "timestamp_utc": "2026-12-18T21:55:57.003+00:00",
       "dbms": "MongoDB",
       "actor": "tvde_app",
       "operation": "UPDATE notifications.status",
       "resource": "notifications/6b1d81f8d69b28f9e5a522d0",
       "outcome": "SUCCESS",
-      "request_id": "2d5bc824-3353-4cb7-9739-117ff912b4d9"
+      "request_id": "d1743583-f8ef-4edc-80a3-15a67afaec58",
+      "audit_record": {
+        "_id": "6b25abec43792373c2b8ada0",
+        "timestamp": "2026-12-18T21:55:56.970+00:00",
+        "actor": "tvde_app",
+        "operation": "UPDATE notifications.status",
+        "database": "tvde_operations",
+        "resource": "notifications/6b1d81f8d69b28f9e5a522d0",
+        "outcome": "SUCCESS",
+        "request_id": "d1743583-f8ef-4edc-80a3-15a67afaec58",
+        "details": {
+          "old_status": "READ",
+          "new_status": "UNREAD"
+        }
+      }
     },
     {
-      "timestamp_utc": "2026-12-13T00:21:21.064+00:00",
+      "timestamp_utc": "2026-12-18T21:55:57.006+00:00",
       "dbms": "MongoDB",
       "actor": "tvde_app",
       "operation": "DELETE audit_records",
       "resource": "audit_records",
       "outcome": "DENIED",
-      "request_id": "edd00263-5482-4a4c-a5ec-947ddf4bd6b0"
+      "request_id": "411529ef-eb59-4357-89fc-8a2ec35041c7",
+      "audit_record": {
+        "_id": "6b25abed43792373c2b8ada1",
+        "timestamp": "2026-12-18T21:55:57.004+00:00",
+        "actor": "tvde_app",
+        "operation": "DELETE audit_records",
+        "database": "tvde_operations",
+        "resource": "audit_records",
+        "outcome": "DENIED",
+        "request_id": "411529ef-eb59-4357-89fc-8a2ec35041c7",
+        "details": {
+          "mongodb_error_code": 13
+        }
+      }
     }
   ]
 }

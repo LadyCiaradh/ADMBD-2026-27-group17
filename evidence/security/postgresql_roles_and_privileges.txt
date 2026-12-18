@@ -1,5 +1,5 @@
 # PostgreSQL 17.12 (Debian 17.12-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
-# Generated at 2026-12-13T00:18:32.897+00:00
+# Generated at 2026-12-18T21:55:44.354+00:00
 
 ## Roles (attributes, no password data)
 rolname | rolsuper | rolinherit | rolcreaterole | rolcreatedb | rolcanlogin | rolreplication | rolbypassrls | rolconnlimit | member_of | rolconfig

@@ -1,5 +1,5 @@
 # MongoDB 8.0.40
-# Generated at 2026-12-13T00:18:32.962+00:00
+# Generated at 2026-12-18T21:55:44.435+00:00
 
 ## Server options (security / network)
 {

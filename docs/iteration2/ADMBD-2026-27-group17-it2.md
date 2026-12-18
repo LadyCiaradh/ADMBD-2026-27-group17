@@ -51,7 +51,7 @@ This report consolidates both iterations of the project.
 | Part 7 – README, execution instructions, repository, tag | 15.2 | `README.md`, `instructions.md` |
 | Use of Generative AI | 14 | — |
 | Member contributions and group self-evaluation | 15.3, 15.4 | — |
-| Improvements to Iteration 1 | Appendix A | — |
+| Improvements to Iteration 1 and response to its feedback | Appendix A | — |
 
 # 1. Project Description and Requirements
 
@@ -2876,7 +2876,7 @@ PG-ADM-01 and MG-ADM-01 show that the administrative account can still create a 
 - **One application account for all application actors.** Row-level separation between passengers or drivers is the responsibility of the application. PostgreSQL row level security was not used, because the application connects with a single account.
 - **No source-address restrictions.** All host connections arrive from the Docker bridge gateway, so restricting `pg_hba.conf` or MongoDB `authenticationRestrictions` by IP address would not distinguish clients.
 - **Re-run after schema changes.** If the schema is recreated, `security_setup.py` must be run again to transfer ownership and re-apply the grants. Default privileges cover new tables for the support role only. New application tables must be granted explicitly, which is intentional.
-- **Test environment.** The stored evidence (run `b06a63751e2d`) was generated on 2026-12-13 at 00:18 UTC on a Windows 11 host with Docker Desktop, using the project images (`postgres:17`, PostgreSQL 17.12, and `mongo:8.0`, MongoDB 8.0.40), the schema scripts, the Section 9 indexes and the `recommended` dataset profile (50,000 trips, 10,000 passengers, 200,000 driver locations). The results apply to this single-host prototype, not to a managed cloud deployment. Each member can regenerate them locally with `python scripts/security_tests.py`.
+- **Test environment.** The stored evidence (run `4ba1a5cad62d`) was generated on 2026-12-18 at 21:55 UTC on a Windows 11 host with Docker Desktop, using the project images (`postgres:17`, PostgreSQL 17.12, and `mongo:8.0`, MongoDB 8.0.40), the schema scripts, the Section 9 indexes and the `recommended` dataset profile (50,000 trips, 10,000 passengers, 200,000 driver locations). The results apply to this single-host prototype, not to a managed cloud deployment. Each member can regenerate them locally with `python scripts/security_tests.py`.
 
 ## 10.9 Relation to Logging and Auditing (Section 11) and Recovery (Sections 12 and 13)
 
@@ -3069,24 +3069,24 @@ The repeatable exercise performs the following sequence:
 
 The security test script additionally demonstrates successful login, failed login and denied operations. Its privilege-change test creates and removes temporary PostgreSQL and MongoDB roles/users.
 
-The following timeline was reconstructed from the server logs, the audit records and the test results of 2026-12-13. All times are UTC.
+The following timeline was reconstructed from the server logs, the audit records and the test results of 2026-12-18. All times are UTC.
 
 | Time | DBMS | Actor | Action | Resource | Outcome | Source |
 |---|---|---|---|---|---|---|
-| 00:18:31.119 | PostgreSQL | `tvde_app` | Login | `tvde` | Success | Server log |
-| 00:18:31.144 | PostgreSQL | `tvde_app` | Login with a wrong password | `tvde` | Failed | Server log |
-| 00:18:31.255 | PostgreSQL | `tvde_app` | `DELETE` | `payment` | Denied | Server log |
-| 00:18:31.468–31.471 | PostgreSQL | `tvde_admin` | `CREATE ROLE`, `GRANT`, `REVOKE` | Temporary role `tvde_probe_b06a63751e2d`, table `rating` | Success | Server log |
-| 00:18:32.069 | MongoDB | `tvde_app` | Login | `tvde_operations` | Success | Server log |
-| 00:18:32.101 | MongoDB | `tvde_app` | Login with a wrong password | `tvde_operations` | Failed (code 18) | Server log |
-| 00:18:32.285 | MongoDB | `tvde_app` | `delete` | `trip_events` | Denied (code 13) | Server log |
-| 00:18:32.614 | MongoDB | `tvde_admin` | Create user, grant and revoke role, drop user | Temporary user | Success | `access_tests.json`, `MG-ADM-01` |
-| 00:21:20.893 | PostgreSQL | `tvde_app` | `UPDATE` of `status`, `PAID` to `PENDING` | `payment/1` | Success | `audit_records`, session 86 |
-| 00:21:20.964 | PostgreSQL | `tvde_app` | `DELETE` | `audit_records` | Denied | Server log |
-| 00:21:21.061 | MongoDB | `tvde_app` | `UPDATE` of `status` | `notifications/6b1d81f8d69b28f9e5a522d0` | Success | `logging_audit_events.json`, request `2d5bc824-3353-4cb7-9739-117ff912b4d9` |
-| 00:21:21.061 | MongoDB | `tvde_app` | `delete` | `audit_records` | Denied (code 13) | Server log |
+| 21:55:42.436 | PostgreSQL | `tvde_app` | Login | `tvde` | Success | Server log |
+| 21:55:42.460 | PostgreSQL | `tvde_app` | Login with a wrong password | `tvde` | Failed | Server log |
+| 21:55:42.566 | PostgreSQL | `tvde_app` | `DELETE` | `payment` | Denied | Server log |
+| 21:55:42.778–42.785 | PostgreSQL | `tvde_admin` | `CREATE ROLE`, `GRANT`, `REVOKE`, `DROP ROLE` | Temporary role `tvde_probe_4ba1a5cad62d`, table `rating` | Success | Server log |
+| 21:55:43.489 | MongoDB | `tvde_app` | Login | `tvde_operations` | Success | Server log |
+| 21:55:43.539 | MongoDB | `tvde_app` | Login with a wrong password | `tvde_operations` | Failed (code 18) | Server log |
+| 21:55:43.647 | MongoDB | `tvde_app` | `delete` | `trip_events` | Denied (code 13) | Server log |
+| 21:55:43.998 | MongoDB | `tvde_admin` | Create user, grant and revoke role, drop user | Temporary user | Success | `access_tests.json`, `MG-ADM-01` |
+| 21:55:56.713 | PostgreSQL | `tvde_app` | `UPDATE` of `status`, `PAID` to `PENDING` | `payment/1` | Success | `audit_records`, session 79 |
+| 21:55:56.892 | PostgreSQL | `tvde_app` | `DELETE` | `audit_records` | Denied | Server log |
+| 21:55:56.970 | MongoDB | `tvde_app` | `UPDATE` of `status`, `READ` to `UNREAD` | `notifications/6b1d81f8d69b28f9e5a522d0` | Success | `audit_records` document, request `d1743583-f8ef-4edc-80a3-15a67afaec58` |
+| 21:55:57.002 | MongoDB | `tvde_app` | `delete` | `audit_records` | Denied (code 13) | Server log; `audit_records` document, request `411529ef-eb59-4357-89fc-8a2ec35041c7` |
 
-**Reading the timeline.** The application account tried to delete business data and audit records in both DBMSs, and every attempt was denied. Its only successful changes were one payment and one notification, which the test restored afterwards. The server log times come from `part4_log_excerpt.txt`. The time of the MongoDB update is the time at which the test registered the result, shortly after the operation, so it can coincide with the next event.
+**Reading the timeline.** The application account tried to delete business data and audit records in both DBMSs, and every attempt was denied. Its two audited changes, one payment and one notification, were restored by the test afterwards. The server log times come from `part4_log_excerpt.txt`. The time of the MongoDB update is the `timestamp` of its `audit_records` document, written by the instrumented client immediately after the operation. The stored audit records of both DBMSs (the PostgreSQL row and the two MongoDB documents) are exported in the `audit_record` fields of `logging_audit_events.json`.
 
 | Required action | PostgreSQL evidence | MongoDB evidence |
 |---|---|---|
@@ -3574,11 +3574,12 @@ ChatGPT was used as an additional source. The ultimate decision-making process c
 
 ## 14.2 Iteration 2
 
-**[TO COMPLETE: declare every GenAI tool used during Iteration 2, or state explicitly that none was used.]**
+**[TO COMPLETE: add a row for any other GenAI tool used by a member during Iteration 2, and fill in the validation column.]**
 
 | Tool | Purpose | Project artefacts or tasks | Review and validation by the team |
 |---|---|---|---|
-| **[TO COMPLETE]** | | | |
+| Claude (Anthropic), through Claude Code in VS Code | Consolidation of the final report and review of it against the Iteration 2 requirements and the stored evidence | `docs/iteration2/ADMBD-2026-27-group17-it2.md`; `README.md` (execution commands); `instructions.md` (step 8) | **[TO COMPLETE: how the team checked the output, e.g. figures, dates and profiles compared with the files in `evidence/`]** |
+| Claude (Anthropic), through Claude Code in VS Code | Code change: export of the MongoDB `audit_records` document in the logging evidence | `scripts/logging_audit.py` | **[TO COMPLETE: e.g. code reviewed and script re-run on the local environment]** |
 
 The responsibility statement of Section 14.1 also applies to Iteration 2: all submitted code, queries, configurations, measurements and documentation were reviewed by the team, and every member must be able to explain them.
 
@@ -3596,11 +3597,10 @@ The responsibility statement of Section 14.1 also applies to Iteration 2: all su
 
 **URL:** [https://github.com/LadyCiaradh/ADMBD-2026-27-group17](https://github.com/LadyCiaradh/ADMBD-2026-27-group17)
 
-- **Teaching staff access:** **[TO CONFIRM: "The teaching staff were granted access to the repository using their institutional GitHub accounts/email addresses on <date>."]**
 - **Tags:** `iteration1` identifies the version submitted for Iteration 1; `iteration2` identifies the version submitted with this report.
 - **Submitted files:** `ADMBD-2026-27-group17-it2.zip` (repository archive downloaded from GitHub for the tag `iteration2`) and `ADMBD-2026-27-group17-it2.pdf` (this report, generated from the Markdown sources of the same tagged version).
 - **Documentation sources:** Markdown files in `docs/iteration1/` (with diagrams in `docs/iteration1/diagrams/`) and `docs/iteration2/`.
-- **Execution instructions:** `instructions.md` contains the deployment, seeding, testing, log inspection, backup and restore commands referred to in Sections 9, 10 and 12. **[TO CONFIRM: the `README.md` lists the prerequisites, DBMS and dependency versions, configuration (`.env` from `.env.example`), the expected execution order and the approximate resource requirements, or links to `instructions.md`.]**
+- **Execution instructions:** `instructions.md` contains the deployment, seeding, testing, log inspection, backup and restore commands referred to in Sections 9, 10 and 12. The `README.md` lists the prerequisites, DBMS and dependency versions, the configuration (`.env` from `.env.example`), the approximate resource requirements and, in execution order, the commands to install, load data, run the tests, inspect the logs, and back up and restore, with references to the corresponding steps of `instructions.md`.
 - **Not included in the repository:** generated datasets (reproducible with `scripts/seed_all.py`), backup files (`backups/`, `*.dump`), raw server logs (`*.log`) and the local `.env` file. Sanitised log excerpts and test results are committed under `evidence/`.
 
 ## 15.3 Member Contributions
@@ -3617,15 +3617,15 @@ The responsibility statement of Section 14.1 also applies to Iteration 2: all su
 
 **Iteration 2**
 
-The incident response plan (Section 13.2) assigns roles to "Element 1" to "Element 5". **[TO COMPLETE: map each Element to a member and list each member's Iteration 2 tasks.]**
+The incident response plan (Section 13.2) assigns roles to "Element 1" to "Element 5".
 
 | Student number | Name | Element (Section 13.2) | Main responsibility in Iteration 2 |
 |---|---|---|---|
-| 1221715 | Jorge Cruz | **[TO COMPLETE]** | **[TO COMPLETE]** |
-| 1131504 | Joana Soares | **[TO COMPLETE]** | **[TO COMPLETE]** |
-| 1201806 | João Veríssimo | **[TO COMPLETE]** | **[TO COMPLETE]** |
-| 1250522 | João Fonseca | **[TO COMPLETE]** | **[TO COMPLETE]** |
-| 1211622 | Rafael Fonseca | **[TO COMPLETE]** | **[TO COMPLETE]** |
+| 1221715 | Jorge Cruz | Element 2 | Query testing and tuning |
+| 1131504 | Joana Soares | Element 1 | Schema and seeding |
+| 1201806 | João Veríssimo | Element 5 | Backup and recovery |
+| 1250522 | João Fonseca | Element 3 | Security and access management |
+| 1211622 | Rafael Fonseca | Element 4 | Logging and auditing |
 
 ## 15.4 Group Self-Evaluation
 
@@ -3645,11 +3645,11 @@ Scale: "Did not work", "Far below average", "Slightly below average", "Average",
 
 | Student number | Name | Rating |
 |---|---|---|
-| 1221715 | Jorge Cruz | **[TO COMPLETE]** |
-| 1131504 | Joana Soares | **[TO COMPLETE]** |
-| 1201806 | João Veríssimo | **[TO COMPLETE]** |
-| 1250522 | João Fonseca | **[TO COMPLETE]** |
-| 1211622 | Rafael Fonseca | **[TO COMPLETE]** |
+| 1221715 | Jorge Cruz | Average |
+| 1131504 | Joana Soares | Average |
+| 1201806 | João Veríssimo | Average |
+| 1250522 | João Fonseca | Average |
+| 1211622 | Rafael Fonseca | Average |
 
 # Appendix A. Improvements to the Iteration 1 Submission
 
@@ -3688,3 +3688,9 @@ The security requirements of Section 4.6.5 were implemented in the prototype (le
 ## A.5 Iteration 1 Report Items
 
 **[TO CONFIRM before submission]** The Iteration 1 report did not include the confirmation of teaching staff access or a reference to the `iteration1` tag (Section 7 of the Iteration 1 requirements). Both are now given in Section 15.2.
+
+## A.6 Feedback Received on Iteration 1
+
+O diagrama de arquitetura e a comparação entre as opções on-premises e cloud podem ser mais claros. A fundamentação da opção escolhida pode beneficiar de estimativas de custos e métricas para cenários comparáveis de disponibilidade e carga.
+
+A relação entre as cargas previstas, o crescimento e as estratégias de escala pode ser mais concreta. Os limiares de atuação, as limitações e os compromissos de cada opção podem ser explicitados com maior clareza. A documentação da entrega pode tornar mais explícitos o endereço e o acesso ao repositório, a tag de entrega e a correspondência entre a documentação editável, o PDF e o ZIP. As contribuições e a declaração de utilização de IA também podem ficar mais claras.

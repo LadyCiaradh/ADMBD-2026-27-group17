@@ -183,24 +183,24 @@ The repeatable exercise performs the following sequence:
 
 The security test script additionally demonstrates successful login, failed login and denied operations. Its privilege-change test creates and removes temporary PostgreSQL and MongoDB roles/users.
 
-The following timeline was reconstructed from the server logs, the audit records and the test results of 2026-12-13. All times are UTC.
+The following timeline was reconstructed from the server logs, the audit records and the test results of 2026-12-18. All times are UTC.
 
 | Time | DBMS | Actor | Action | Resource | Outcome | Source |
 |---|---|---|---|---|---|---|
-| 00:18:31.119 | PostgreSQL | `tvde_app` | Login | `tvde` | Success | Server log |
-| 00:18:31.144 | PostgreSQL | `tvde_app` | Login with a wrong password | `tvde` | Failed | Server log |
-| 00:18:31.255 | PostgreSQL | `tvde_app` | `DELETE` | `payment` | Denied | Server log |
-| 00:18:31.468–31.471 | PostgreSQL | `tvde_admin` | `CREATE ROLE`, `GRANT`, `REVOKE` | Temporary role `tvde_probe_b06a63751e2d`, table `rating` | Success | Server log |
-| 00:18:32.069 | MongoDB | `tvde_app` | Login | `tvde_operations` | Success | Server log |
-| 00:18:32.101 | MongoDB | `tvde_app` | Login with a wrong password | `tvde_operations` | Failed (code 18) | Server log |
-| 00:18:32.285 | MongoDB | `tvde_app` | `delete` | `trip_events` | Denied (code 13) | Server log |
-| 00:18:32.614 | MongoDB | `tvde_admin` | Create user, grant and revoke role, drop user | Temporary user | Success | `access_tests.json`, `MG-ADM-01` |
-| 00:21:20.893 | PostgreSQL | `tvde_app` | `UPDATE` of `status`, `PAID` to `PENDING` | `payment/1` | Success | `audit_records`, session 86 |
-| 00:21:20.964 | PostgreSQL | `tvde_app` | `DELETE` | `audit_records` | Denied | Server log |
-| 00:21:21.061 | MongoDB | `tvde_app` | `UPDATE` of `status` | `notifications/6b1d81f8d69b28f9e5a522d0` | Success | `logging_audit_events.json`, request `2d5bc824-3353-4cb7-9739-117ff912b4d9` |
-| 00:21:21.061 | MongoDB | `tvde_app` | `delete` | `audit_records` | Denied (code 13) | Server log |
+| 21:55:42.436 | PostgreSQL | `tvde_app` | Login | `tvde` | Success | Server log |
+| 21:55:42.460 | PostgreSQL | `tvde_app` | Login with a wrong password | `tvde` | Failed | Server log |
+| 21:55:42.566 | PostgreSQL | `tvde_app` | `DELETE` | `payment` | Denied | Server log |
+| 21:55:42.778–42.785 | PostgreSQL | `tvde_admin` | `CREATE ROLE`, `GRANT`, `REVOKE`, `DROP ROLE` | Temporary role `tvde_probe_4ba1a5cad62d`, table `rating` | Success | Server log |
+| 21:55:43.489 | MongoDB | `tvde_app` | Login | `tvde_operations` | Success | Server log |
+| 21:55:43.539 | MongoDB | `tvde_app` | Login with a wrong password | `tvde_operations` | Failed (code 18) | Server log |
+| 21:55:43.647 | MongoDB | `tvde_app` | `delete` | `trip_events` | Denied (code 13) | Server log |
+| 21:55:43.998 | MongoDB | `tvde_admin` | Create user, grant and revoke role, drop user | Temporary user | Success | `access_tests.json`, `MG-ADM-01` |
+| 21:55:56.713 | PostgreSQL | `tvde_app` | `UPDATE` of `status`, `PAID` to `PENDING` | `payment/1` | Success | `audit_records`, session 79 |
+| 21:55:56.892 | PostgreSQL | `tvde_app` | `DELETE` | `audit_records` | Denied | Server log |
+| 21:55:56.970 | MongoDB | `tvde_app` | `UPDATE` of `status`, `READ` to `UNREAD` | `notifications/6b1d81f8d69b28f9e5a522d0` | Success | `audit_records` document, request `d1743583-f8ef-4edc-80a3-15a67afaec58` |
+| 21:55:57.002 | MongoDB | `tvde_app` | `delete` | `audit_records` | Denied (code 13) | Server log; `audit_records` document, request `411529ef-eb59-4357-89fc-8a2ec35041c7` |
 
-**Reading the timeline.** The application account tried to delete business data and audit records in both DBMSs, and every attempt was denied. Its only successful changes were one payment and one notification, which the test restored afterwards. The server log times come from `part4_log_excerpt.txt`. The time of the MongoDB update is the time at which the test registered the result, shortly after the operation, so it can coincide with the next event.
+**Reading the timeline.** The application account tried to delete business data and audit records in both DBMSs, and every attempt was denied. Its two audited changes, one payment and one notification, were restored by the test afterwards. The server log times come from `part4_log_excerpt.txt`. The time of the MongoDB update is the `timestamp` of its `audit_records` document, written by the instrumented client immediately after the operation. The stored audit records of both DBMSs (the PostgreSQL row and the two MongoDB documents) are exported in the `audit_record` fields of `logging_audit_events.json`.
 
 | Required action | PostgreSQL evidence | MongoDB evidence |
 |---|---|---|
