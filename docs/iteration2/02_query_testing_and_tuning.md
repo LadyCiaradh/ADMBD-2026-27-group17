@@ -138,7 +138,7 @@ A 1 km radius around a city centre still contains thousands of historical observ
 
 ## 5. Results Before and After Indexing
 
-Full results: `evidence/query_tuning/comparison.md`. Plans: `evidence/query_tuning/{baseline,indexed}/plans/`.
+Full results: `evidence/query_tuning/comparison.md`. Plans: `evidence/query_tuning/baseline/plans/` and `evidence/query_tuning/indexed/plans/`.
 
 ### 5.1 PostgreSQL
 
@@ -186,7 +186,7 @@ Index sizes were measured right after index creation (`--phase sizes`, `evidence
 | **Total** | **4,000 (3.9 MiB)** | | **Total** | **12,560 (12.3 MiB)** |
 
 - In PostgreSQL the new indexes add about **51% of the size of the `trip` table** (7.7 MiB). The partial queue index is 97 times smaller than a full-table index on the same column, because it only stores pending trips.
-- In MongoDB the new indexes (12.3 MiB) are larger than the compressed collection data (22.1 MiB for all three collections; `driver_locations` alone is 7.3 MiB of storage). WiredTiger compresses documents heavily, but index keys much less.
+- In MongoDB the new indexes (12.3 MiB) add about 56% to the compressed collection data (22.1 MiB for all three collections; `driver_locations` alone is 7.3 MiB of storage). WiredTiger compresses documents heavily, but index keys much less, so the indexes are a large share of the total.
 - **Free space after writes.** Rolled-back inserts (PostgreSQL) and deleted documents (MongoDB) leave free space inside index files. `VACUUM` and WiredTiger make it reusable but do not return it to the operating system. During testing, indexes measured after repeated write benchmarks were up to 50% larger (for example 2,312 KiB instead of 1,552 KiB). This is why sizes are measured on freshly built indexes. Operationally, `REINDEX` / `compact` would be needed to reclaim the space.
 
 ### 5.4 Effect on Write Operations
@@ -252,7 +252,7 @@ Conclusions:
 
 ## 7. Summary and Limitations
 
-- Selective lookups benefited the most: **20–55× faster in MongoDB** (from full collection scans to examining only the matching documents) and **13–83× less server execution time for the PostgreSQL lookups P1 and P3**. The weekly revenue report (P2) improved 1.5×. Client-side gains are smaller because about 2.5 ms of each call is a fixed round-trip cost.
+- Selective lookups benefited the most: **20–55× faster in MongoDB** (from full collection scans to examining only the matching documents) and **13–83× less server execution time for the PostgreSQL lookups P1 and P3**. The weekly revenue report (P2) improved 1.4× on the client side (1.5× in server execution time). Client-side gains are smaller because about 2.5 ms of each call is a fixed round-trip cost.
 - Queries that read most of the data (P4, M4) did not improve with indexes. This was expected and confirmed by unchanged plans.
 - The cost is **+19% (PostgreSQL) and +47–76% (MongoDB) on bulk inserts**, and 3.9 MiB / 12.3 MiB of extra storage.
 - Two configuration changes gave measurable improvements: `random_page_cost = 1.1` (PostgreSQL, −18%) and the SBE engine for aggregations (MongoDB, −14%, internal parameter, not applied). Too-small memory settings were shown to cause disk spills. Parallel query, JIT and the cache size had **no benefit** at this dataset size, for the documented reasons.

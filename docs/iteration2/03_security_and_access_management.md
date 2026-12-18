@@ -43,7 +43,7 @@ Administrative access and application access are separated. Each login account i
 | Account | Type | PostgreSQL | MongoDB | Used by |
 |---|---|---|---|---|
 | `tvde_admin` | Administrative | Superuser (created by the image) | `root` on `admin` | Installation, DDL, seeding, tuning, user management, restores |
-| `tvde_app` | Application | Login, member of `tvde_app_rw` | Custom role `tvdeAppRole` | Django backend / application scripts |
+| `tvde_app` | Application | Login, member of `tvde_app_rw` | Custom role `tvdeAppRole` | Application scripts (stand-in for the proposed Django backend) |
 | `tvde_support` | Read-only | Login, member of `tvde_support_ro`, read-only sessions | Built-in `read` on `tvde_operations` | Support operator and reporting (UC20, UC21) |
 | `tvde_backup` | Backup | Login, member of `pg_read_all_data`, read-only sessions | Built-in `backup` on `admin` | `pg_dump` / `mongodump` (Part 5) |
 | `tvde_owner` | Object owner | `NOLOGIN`, owns all tables, sequences and functions | – | Nobody logs in as owner |
@@ -58,7 +58,7 @@ Design decisions:
 - **No deletes by the application.** The domain never deletes business records: accounts and vehicles are suspended, trips are cancelled and payments are refunded. `DELETE` and `TRUNCATE` are therefore not granted. Payment amounts and ratings are immutable after creation, and trip events in MongoDB are append-only.
 - **The restore role is not granted to the backup account.** A stolen backup credential can read data but cannot overwrite it. Restores are performed by `tvde_admin`.
 
-The application actors of Iteration 1 (passenger, driver, administrator and support operator) are users of the application, not database accounts. Passengers, drivers and platform administrators act through the Django backend, which uses `tvde_app`. Their authorization (for example, a passenger can only see their own trips) is enforced by the application. Support operators who query the data directly use `tvde_support`.
+The application actors of Iteration 1 (passenger, driver, administrator and support operator) are users of the application, not database accounts. In the target architecture, passengers, drivers and platform administrators act through the application backend (Django, proposed in Iteration 1 but not implemented); in this prototype its role is played by the scripts, which use `tvde_app`. Their authorization (for example, a passenger can only see their own trips) is enforced by the application. Support operators who query the data directly use `tvde_support`.
 
 ## 4. Permissions Matrix
 
@@ -72,6 +72,7 @@ S = SELECT, I = INSERT, U = UPDATE, D = DELETE, T = TRUNCATE, X = EXECUTE, – =
 | `trip` | All | S I U | S | S |
 | `payment` | All | S I, U only on `status`, `provider_reference`, `paid_at` | S | S |
 | `rating` | All | S I | S | S |
+| `audit_records` (written only by the trigger on `payment`) | All | – | S | S (through `pg_read_all_data`) |
 | DELETE / TRUNCATE on any table | Yes | – | – | – |
 | `assign_trip(bigint, bigint, bigint)` | X | X | – | – |
 | Trigger functions | Owner | Fired automatically, not callable | – | – |
@@ -90,7 +91,8 @@ S = SELECT, I = INSERT, U = UPDATE, D = DELETE, T = TRUNCATE, X = EXECUTE, – =
 | `trip_events` | All | find, insert (append-only) | find | find |
 | `notifications` | All | find, insert, update | find | find |
 | Remove documents | Yes | – | – | – |
-| Any other collection (e.g. a future audit collection) | Yes | – | find | find |
+| `audit_records` (written by the instrumented administrator client) | All | – | find | find |
+| Any other collection | Yes | – | find | find |
 | createIndex, drop, collMod | Yes | – | – | – |
 | createUser, grantRolesToUser | Yes | – | – | – |
 | Server log, `system.users` | Yes | – | – | – |
@@ -155,7 +157,7 @@ PG-ADM-01 and MG-ADM-01 show that the administrative account can still create a 
 - **One application account for all application actors.** Row-level separation between passengers or drivers is the responsibility of the application. PostgreSQL row level security was not used, because the application connects with a single account.
 - **No source-address restrictions.** All host connections arrive from the Docker bridge gateway, so restricting `pg_hba.conf` or MongoDB `authenticationRestrictions` by IP address would not distinguish clients.
 - **Re-run after schema changes.** If the schema is recreated, `security_setup.py` must be run again to transfer ownership and re-apply the grants. Default privileges cover new tables for the support role only. New application tables must be granted explicitly, which is intentional.
-- **Test environment.** The stored evidence was generated on 2026-12-10 on a Windows 11 host with Docker Desktop (Docker Engine 29.0.1), using the project images (`postgres:17`, PostgreSQL 17.12, and `mongo:8.0`, MongoDB 8.0.40), the schema scripts, the Part 2 indexes and the `minimum` dataset profile (10,000 trips, 2,000 passengers, 40,000 driver locations). The results apply to this single-host prototype, not to a managed cloud deployment. Each member can regenerate them locally with `python scripts/security_tests.py`.
+- **Test environment.** The stored evidence (run `b06a63751e2d`) was generated on 2026-12-13 at 00:18 UTC on a Windows 11 host with Docker Desktop, using the project images (`postgres:17`, PostgreSQL 17.12, and `mongo:8.0`, MongoDB 8.0.40), the schema scripts, the Part 2 indexes and the `recommended` dataset profile (50,000 trips, 10,000 passengers, 200,000 driver locations). The results apply to this single-host prototype, not to a managed cloud deployment. Each member can regenerate them locally with `python scripts/security_tests.py`.
 
 ## 9. Relation to Logging and Auditing (Part 4) and Recovery (Parts 5 and 6)
 

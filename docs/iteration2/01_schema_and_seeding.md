@@ -556,7 +556,7 @@ All numbers are in MiB (1 MiB = 1,048,576 bytes). Independent rounding of indivi
 
 Within the NoSQL collections, `trip_events` and `driver_locations` are the two collections which take up the largest space. These values represent a base value for further indexing, performance and backups/restore experiments. It does not prove anything about which particular database is storage-efficient since they store information differently and have different data storage mechanism.
 
-**Measure note:** Originally provided statistics output states that a comparison profile that was chosen is `recommended`, even though number of records there corresponds to minimum profile. Section 7.1 relies on expected values based on minimum dataset; numbers presented above remain previously recorded values, not created now. Here is a SQL command to repeat this evidence with correct comparison profile:
+**Measure note:** The statistics output above was recorded with the label `recommended`, but its record counts correspond to the `minimum` profile. Section 7.1 uses the expected values of the `minimum` profile, and the numbers above are the values recorded at the time, not regenerated. To repeat this evidence with the correct profile label, run:
 
 ```bash
 python scripts/database_stats.py --profile minimum

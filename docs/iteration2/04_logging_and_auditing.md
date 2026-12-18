@@ -183,7 +183,24 @@ The repeatable exercise performs the following sequence:
 
 The security test script additionally demonstrates successful login, failed login and denied operations. Its privilege-change test creates and removes temporary PostgreSQL and MongoDB roles/users.
 
-The timestamps in `evidence/security/access_tests.json` and `evidence/logging_auditing/logging_audit_events.json` can be compared to the Docker logs.
+The following timeline was reconstructed from the server logs, the audit records and the test results of 2026-12-13. All times are UTC.
+
+| Time | DBMS | Actor | Action | Resource | Outcome | Source |
+|---|---|---|---|---|---|---|
+| 00:18:31.119 | PostgreSQL | `tvde_app` | Login | `tvde` | Success | Server log |
+| 00:18:31.144 | PostgreSQL | `tvde_app` | Login with a wrong password | `tvde` | Failed | Server log |
+| 00:18:31.255 | PostgreSQL | `tvde_app` | `DELETE` | `payment` | Denied | Server log |
+| 00:18:31.468–31.471 | PostgreSQL | `tvde_admin` | `CREATE ROLE`, `GRANT`, `REVOKE` | Temporary role `tvde_probe_b06a63751e2d`, table `rating` | Success | Server log |
+| 00:18:32.069 | MongoDB | `tvde_app` | Login | `tvde_operations` | Success | Server log |
+| 00:18:32.101 | MongoDB | `tvde_app` | Login with a wrong password | `tvde_operations` | Failed (code 18) | Server log |
+| 00:18:32.285 | MongoDB | `tvde_app` | `delete` | `trip_events` | Denied (code 13) | Server log |
+| 00:18:32.614 | MongoDB | `tvde_admin` | Create user, grant and revoke role, drop user | Temporary user | Success | `access_tests.json`, `MG-ADM-01` |
+| 00:21:20.893 | PostgreSQL | `tvde_app` | `UPDATE` of `status`, `PAID` to `PENDING` | `payment/1` | Success | `audit_records`, session 86 |
+| 00:21:20.964 | PostgreSQL | `tvde_app` | `DELETE` | `audit_records` | Denied | Server log |
+| 00:21:21.061 | MongoDB | `tvde_app` | `UPDATE` of `status` | `notifications/6b1d81f8d69b28f9e5a522d0` | Success | `logging_audit_events.json`, request `2d5bc824-3353-4cb7-9739-117ff912b4d9` |
+| 00:21:21.061 | MongoDB | `tvde_app` | `delete` | `audit_records` | Denied (code 13) | Server log |
+
+**Reading the timeline.** The application account tried to delete business data and audit records in both DBMSs, and every attempt was denied. Its only successful changes were one payment and one notification, which the test restored afterwards. The server log times come from `part4_log_excerpt.txt`. The time of the MongoDB update is the time at which the test registered the result, shortly after the operation, so it can coincide with the next event.
 
 | Required action | PostgreSQL evidence | MongoDB evidence |
 |---|---|---|
@@ -195,9 +212,9 @@ The timestamps in `evidence/security/access_tests.json` and `evidence/logging_au
 
 ## 9. Protection and Retention
 
-PostgreSQL `audit_records` is owned by `tvde_owner`. `tvde_app` has no SELECT, INSERT, UPDATE or DELETE privilege on it. Trigger inserts are possible through the trigger function's security context. `tvde_support` is read-only; `tvde_backup` cannot read or modify the table unless granted explicitly. `tvde_admin` retains all privileges and can still disable or modify the audit mechanism.
+PostgreSQL `audit_records` is owned by `tvde_owner`. `tvde_app` has no SELECT, INSERT, UPDATE or DELETE privilege on it. Trigger inserts are possible through the trigger function's security context. `tvde_support` can only read it. `tvde_backup` has no direct grant on the table, but can read it because it is a member of `pg_read_all_data`, which is needed to include the audit trail in the backups; it cannot modify it. `tvde_admin` retains all privileges and can still disable or modify the audit mechanism.
 
-MongoDB `audit_records` is not included in `tvdeAppRole`. `tvde_app` cannot read, insert, update or delete it. `tvde_support` has read access to normal application collections but no explicit audit role, and `tvde_backup` can only back up authorized data. `tvde_admin`/`root` can tamper with or delete the collection.
+MongoDB `audit_records` is not included in `tvdeAppRole`. `tvde_app` cannot read, insert, update or delete it. `tvde_support` can read it, because the built-in `read` role covers every collection of `tvde_operations`, and `tvde_backup` can read it through the built-in `backup` role. Neither account can modify it. `tvde_admin`/`root` can tamper with or delete the collection.
 
 Docker Compose configures the `json-file` logging driver for both containers with `max-size = 10m` and `max-file = 3`. This limits each service's Docker log files to approximately 30 MiB, rotating the oldest file when the limit is reached. The database audit data themselves remain in their database volumes.
 
@@ -221,7 +238,7 @@ Performance measurements should use documented settings. The query-tuning sectio
 - PostgreSQL `logging_collector = off`;
 - MongoDB profiler level 0 with `slowms = 100`.
 
-Those values differ from the Part 4 logging configuration. Measurements are therefore not repeated with logging enabled; enabling logging would add I/O overhead and would not be the same workload or environment. Before final evidence is generated, the team should clearly state whether the servers use the tuned settings or the auditing settings.
+Those values differ from the Part 4 logging configuration. Measurements are therefore not repeated with logging enabled; enabling logging would add I/O overhead and would not be the same workload or environment. The final configuration uses the auditing settings of this part: PostgreSQL `log_statement = ddl` and `log_min_duration_statement = 100`, set in `docker-compose.yml`, and MongoDB profiler level 1, set by `database/mongodb/07_logging_audit.js`. The query-tuning results of Part 2 are therefore valid for the tuned settings above and must be repeated with logging disabled before being compared with new measurements.
 
 ## 11. Logging Overhead and Limitations
 
