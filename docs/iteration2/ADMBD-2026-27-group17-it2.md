@@ -1263,7 +1263,13 @@ For example, `docs/iteration1/diagrams/deployment-architecture.png` was generate
 
 ## 14.2 Iteration 2
 
-During the development of this project, the group used the generative Artificial Intelligence tools Claude (Anthropic) and ChatGPT (OpenAI) as coding assistance.
+Generative Artificial Intelligence tools were used to support this work in two distinct areas.
+
+**Writing.** We used ChatGPT (OpenAI) and Claude (Anthropic) to help write texts in English and translate technical documentation. All texts were reviewed and corrected by the authors to ensure that they remained faithful to the original content.
+
+**Development.** We used Claude Code (Anthropic) and Codex (OpenAI) as programming assistants. These tools supported us in writing code, creating and running tests, analysing and reviewing the code developed, and checking compliance with good programming practices, contributing to the technical rigour of the solution. All code was analysed, tested and validated by the group members, who understand how it works and take full responsibility for it.
+
+The AI tools were used to support the work, not to replace it: the design decisions, analysis, arguments and conclusions presented are the sole work of the group members.
 
 # 15. Project Repository and Group Self-Evaluation
 
@@ -1337,7 +1343,7 @@ The Iteration 1 feedback on Sections 4 and 6 is answered in **Appendix B**:
 - the architecture diagram was redrawn as three separate figures: target cloud architecture, comparable on-premises architecture and implemented prototype (B.1);
 - three explicit load scenarios replace the relative workload description, and the expected reads and writes per second are derived from them (B.2);
 - data growth is estimated from the measured size per record, and its effect on memory and recovery time is shown (B.2);
-- on-premises and cloud are compared for the same availability target and load, with cost estimates and availability figures (B.1);
+- on-premises and cloud are compared for the same availability target and load, with cost estimates, the composite SLA of the cloud option and the failures covered by each option (B.1);
 - each scaling action now has a metric, a threshold, an order of application and a stated limitation (B.2).
 
 ## A.5 Deployment and Security Requirements (Section 4)
@@ -1353,17 +1359,17 @@ The Iteration 1 report did not include the confirmation of teaching staff access
 | Comment received (translated) | Response | Section |
 |------------------------------------------|------------------------------------------|----------|
 | The architecture diagram and the comparison between the on-premises and cloud options could be clearer. | The diagram was replaced by three separate figures, and both options are compared for the same load and availability target. | B.1 |
-| The justification of the chosen option could benefit from cost estimates and metrics for comparable availability and load scenarios. | Cost estimates and availability figures are given for both options. | B.1 |
+| The justification of the chosen option could benefit from cost estimates and metrics for comparable availability and load scenarios. | Cost estimates are given for both options at the same load. Availability is quantified for the cloud option (composite SLA); on-premises has no contractual SLA, so the failures covered by each option are compared instead. | B.1 |
 | The relation between expected loads, growth and scaling strategies could be more concrete. | Three load scenarios were defined, with the expected reads and writes per second and the data growth derived from them. | B.2 |
 | Action thresholds, limitations and trade-offs of each option could be stated more clearly. | Every scaling action has a metric, a threshold and a stated limitation or trade-off. | B.2 |
 | The delivery documentation could be more explicit about the repository address and access, the delivery tag, and the correspondence between the editable documentation, the PDF and the ZIP. | The repository address and access, the tags, the submitted files and their Markdown source are listed explicitly. | 15.2 |
-| The contributions and the declaration of AI use could also be clearer. | The tasks of each member are listed with the self-evaluation. The use of AI is declared per tool, purpose, artefact and validation. | 14.2, 15.3 |
+| The contributions and the declaration of AI use could also be clearer. | The tasks of each member are listed with the self-evaluation. The use of AI is declared by area, with the tools, their purpose and how the output was validated. | 14.2, 15.3 |
 
 # Appendix B. Response to the Iteration 1 Feedback (Deployment and Scalability)
 
 <div class="keybox"><div class="keytitle">Summary</div><ul><li>Three new diagrams: target cloud, comparable on-premises and implemented prototype.</li><li>For the same load and ≥ 99.9% availability, cloud costs about half of on-premises and has no initial investment.</li><li>Data growth of <code>driver_locations</code>, not write rate, is the first limit: a 7-day retention is the first scaling action.</li><li>Every scaling action now has a metric, a threshold and a stated limitation.</li></ul></div>
 
-This appendix answers the two points of the Iteration 1 feedback. Sections 4 and 6 are kept as a summary of what was submitted; the content below is the revised reference design. Figures are generated from Graphviz sources in `docs/iteration2/diagrams/`.
+This appendix answers the Iteration 1 feedback on deployment and scalability (the first four comments in Section A.7). Sections 4 and 6 are kept as a summary of what was submitted; the content below is the revised reference design. Figures are generated from Graphviz sources in `docs/iteration2/diagrams/`.
 
 ## B.1 Deployment: Clearer Diagrams and On-Premises vs Cloud Comparison
 
@@ -1383,11 +1389,11 @@ The single Iteration 1 diagram was replaced by three figures, each with one purp
 
 **Figure B.3 – Implemented prototype** (Section 7.1).
 
-**Comparison basis.** Both options serve the same load (scenario S2 in B.2: 3,000 drivers online at peak, 40,000 trips per day) with at least **99.9%** monthly availability, and both survive the loss of one server.
+**Comparison basis.** Both options serve the same load (scenario S2 in B.2: 3,000 drivers online at peak, 40,000 trips per day) with a design target of at least **99.9%** monthly availability, and both survive the loss of one server.
 
 | Criterion | Cloud (Figure B.1) | On-premises (Figure B.2) |
 |----------------------------|-----------------------------------------------|---------------------------------------------|
-| Availability | Composite SLA ≈ **99.93%** (≈ 6 h/year): Container Apps 99.95% × PostgreSQL zone-redundant HA 99.99% × DocumentDB 99.99% (conservative) | No contractual SLA; depends on the team. One site is exposed to site-level power or network failure |
+| Availability | Composite SLA ≈ **99.93%** (≈ 6 h/year): Container Apps 99.95% × PostgreSQL zone-redundant HA 99.99% × DocumentDB 99.99% (conservative); Front Door is not included | No contractual SLA; depends on the team. One site is exposed to site-level power or network failure |
 | Failures covered | Server, rack, availability zone | Server only; a second site doubles the hardware |
 | Initial investment | None | ≈ 80,000 € (7 servers, network, backup server, rack) |
 | Monthly infrastructure cost | ≈ 1,640–1,950 USD pay-as-you-go; ≈ 1,250–1,450 with 1-year reserved databases | ≈ 2,200 € (hardware over 5 years ≈ 1,330 + colocation ≈ 600 + support ≈ 250) |
