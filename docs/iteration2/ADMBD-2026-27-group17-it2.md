@@ -299,7 +299,7 @@ The prototype runs locally with Docker Compose. As allowed by the project requir
 | Relational DBMS | Azure Database for PostgreSQL, primary and replica(s) | PostgreSQL 17.12, single instance, container `tvde_postgres`, database `tvde` | Local, reproducible environment; replication and high availability are optional in Iteration 2 |
 | Non-relational DBMS | Azure Cosmos DB for MongoDB, replica set, sharding considered | MongoDB 8.0 Community Edition, standalone, WiredTiger, container `tvde_mongodb`, database `tvde_operations` | Same reasons. Consequences of the standalone Community deployment: no multi-document transactions across the seeding batches (Section 8.5), no native auditing (Section 11.2), no oplog-based backup (Section 12.7) |
 | Deployment | Cloud (Microsoft Azure) | Windows 11 laptop, Docker Desktop with WSL 2, named volumes `postgres_data` and `mongo_data` (hardware in Section 9.1.1) | The cloud deployment remains the justified target (Section 4); the requirements allow local or container deployment |
-| Network exposure | Private network, no public database access, TLS required | Ports published only on `127.0.0.1`; Docker bridge network; no TLS | Section 10.6 and 10.6 |
+| Network exposure | Private network, no public database access, TLS required | Ports published only on `127.0.0.1`; Docker bridge network; no TLS | Sections 10.5 and 10.6 |
 | Backup | Logical dumps, WAL archiving and PITR for PostgreSQL; snapshots or continuous backup for MongoDB; separate encrypted storage | `pg_dump --format=custom` and `mongodump --archive --gzip`, restored and validated in separate databases; files kept on the host disk | Section 12.1 |
 | Logging and monitoring | Azure Monitor and Application Insights | Native server logs (Docker `json-file` driver with rotation), PostgreSQL audit trigger, MongoDB profiler and instrumented audit collection | Section 11 |
 | Scalability | Vertical scaling, read replicas, partitioning, sharding (plan) | Not implemented (optional in Iteration 2). Section 9 provides the measured baseline: index effects, write overhead, storage cost and server settings | The revised plan in Appendix B (load scenarios, growth estimates and thresholds) replaces Section 6 as the design reference |
@@ -331,7 +331,7 @@ PostgreSQL is the authoritative source for passengers, drivers, vehicles, trips,
 | Notifications | "Potentially" in MongoDB (Section 2.2) | Implemented as a MongoDB collection with JSON Schema and expression-based validation | Flexible, high-volume operational data, independent of the transactional core | 8.3 |
 | MongoDB validation | Required fields | `validationLevel: "strict"`, `validationAction: "error"`, geographic bounds and read/creation timestamp coherence; `event_type` is not enumerated | Keeps the event model extensible; event semantics are checked by `validate_data.py` | 8.3.1 |
 | Indexing | Planned for Iteration 2 | 5 PostgreSQL indexes (2 partial) and 4 MongoDB indexes (including a compound `2dsphere` index) | Chosen from measured query plans | 9.3 |
-| Database accounts | Least privilege, separate administrative and application accounts | Accounts `tvde_admin`, `tvde_app`, `tvde_support`, `tvde_backup`; NOLOGIN owner `tvde_owner`; replacement `pg_hba.conf` | Dedicated backup account and owner role were added; the image's local `trust` rules were found during implementation | 10.3, 10.10 |
+| Database accounts | Least privilege, separate administrative and application accounts | Accounts `tvde_admin`, `tvde_app`, `tvde_support`, `tvde_backup`; NOLOGIN owner `tvde_owner`; replacement `pg_hba.conf` | Dedicated backup account and owner role were added; the image's local `trust` rules were found during implementation | 10.1, 10.2 |
 | Audit storage | Not part of the data model | `audit_records` table (trigger on `payment`) and `audit_records` collection (instrumented client) | Required audit trail; MongoDB Community has no native auditing | 11 |
 | MongoDB backup format | `mongodump --out` (folder) | `mongodump --archive --gzip` (single file) | One file is easier to copy, hash and restore under another database name | 12.1 |
 | Backup order across DBMSs | Restore PostgreSQL before MongoDB | Backup MongoDB first, then PostgreSQL; restore PostgreSQL first, then MongoDB | Every identifier in the MongoDB backup exists in the later PostgreSQL backup | 12.3 |
@@ -342,22 +342,22 @@ PostgreSQL is the authoritative source for passengers, drivers, vehicles, trips,
 
 | Feature | Status | Evidence |
 |---------------------------------------------------------|---------------------------------------------------|-------------|
-| Relational model with keys, constraints and triggers | Implemented and tested (18/18 tests) | 8.2, 8.6.1 |
-| Document model with validators | Implemented and tested (19/19 tests) | 8.3, 8.6.2 |
+| Relational model with keys, constraints and triggers | Implemented and tested (18/18 tests) | 8.2, 8.6 |
+| Document model with validators | Implemented and tested (19/19 tests) | 8.3, 8.6 |
 | Cross-database reference validation | Implemented and tested at application level (24/24 and 27/27 checks) | 8.6 |
-| Atomic trip assignment (`assign_trip()`) | Implemented and tested in a single session; concurrent sessions not tested | 8.2.5, 8.9.1 |
+| Atomic trip assignment (`assign_trip()`) | Implemented and tested in a single session; concurrent sessions not tested | 8.2.1, 8.6, 8.8 |
 | Representative operations, indexing and server settings | Implemented and measured | 9 |
 | Least-privilege accounts and permissions matrix | Implemented and tested (46/46 tests) | 10 |
 | Encrypted database connections (TLS) | Proposed only | 10.6 |
 | Diagnostic logging and audit trail | Implemented; MongoDB audit limited to instrumented paths | 11 |
 | Logical backup, isolated restore and validation | Implemented and tested (30/30 checks) | 12 |
-| WAL archiving and PITR (PostgreSQL); continuous backup (MongoDB) | Proposed only | 5.3.2, 5.4.2, 12.8 |
-| Encrypted, separate backup storage | Proposed only | 5.5, 12.10 |
+| WAL archiving and PITR (PostgreSQL); continuous backup (MongoDB) | Proposed only | 5.1, 5.2, 12.6 |
+| Encrypted, separate backup storage | Proposed only | 5.2, 12.7 |
 | Daily/weekly/monthly retention | Partly implemented (daily retention by count) | 12.2 |
 | Incident response plan (4 scenarios) and controlled data-loss drill | Implemented; drill passed (5/5 checks) | 13 |
-| Replication, high availability, partitioning, sharding, autoscaling | Proposed only (optional in Iteration 2) | 4.6, 6 |
+| Replication, high availability, partitioning, sharding, autoscaling | Proposed only (optional in Iteration 2) | 4, 6 |
 | Cloud deployment on Microsoft Azure | Proposed only | 4 |
-| Django application | Proposed only | 2.2.3, 4 |
+| Django application | Proposed only | 4, 7.1 |
 
 # 8. Schema Implementation and Data Seeding
 
@@ -826,6 +826,23 @@ Representative results:
 
 | Test | DBMS | Account | Operation | Expected | Observed |
 |---|---|---|---|---|---|
+| PG-AUTH-01 | PostgreSQL | `tvde_app` | Login with the correct password | Allowed | Connected |
+| PG-AUTH-02 | PostgreSQL | `tvde_app` | Login with a wrong password | Denied | `28P01` password authentication failed |
+| PG-APP-02 | PostgreSQL | `tvde_app` | `INSERT INTO passenger ...` | Allowed | 1 row (rolled back) |
+| PG-APP-03 | PostgreSQL | `tvde_app` | `UPDATE payment SET status ...` | Allowed | 1 row (rolled back) |
+| PG-APP-D1 | PostgreSQL | `tvde_app` | `DELETE FROM payment ...` | Denied | `42501` permission denied for table payment |
+| PG-APP-D2 | PostgreSQL | `tvde_app` | `UPDATE payment SET amount ...` | Denied | `42501` (column-level privilege) |
+| PG-APP-D5 | PostgreSQL | `tvde_app` | `DROP TABLE rating` | Denied | `42501` must be owner of table rating |
+| PG-APP-D9 | PostgreSQL | `tvde_app` | `SET log_statement = 'none'` | Denied | `42501` permission denied to set parameter |
+| PG-SUP-D2 | PostgreSQL | `tvde_support` | `UPDATE trip` after `SET TRANSACTION READ WRITE` | Denied | `42501` permission denied for table trip |
+| PG-NET-01 | PostgreSQL | `tvde_app` | `docker exec ... psql -U tvde_app` without a password | Denied | `fe_sendauth: no password supplied` |
+| MG-AUTH-02 | MongoDB | `tvde_app` | Login with a wrong password | Denied | code 18 Authentication failed |
+| MG-APP-02 | MongoDB | `tvde_app` | `trip_events.insertOne(...)` | Allowed | Inserted (removed by admin) |
+| MG-APP-D1 | MongoDB | `tvde_app` | `trip_events.deleteMany(...)` | Denied | code 13 not authorized |
+| MG-APP-D3 | MongoDB | `tvde_app` | `notifications.drop()` | Denied | code 13 not authorized |
+| MG-APP-D5 | MongoDB | `tvde_app` | Insert into `audit_records` | Denied | code 13 not authorized |
+| MG-SUP-D1 | MongoDB | `tvde_support` | `notifications.insertOne(...)` | Denied | code 13 not authorized |
+| MG-BKP-D1 | MongoDB | `tvde_backup` | `notifications.insertOne(...)` | Denied | code 13 not authorized |
 
 The tests also confirm that the backup accounts are sufficient for their purpose: `pg_dump -U tvde_backup` and `mongodump -u tvde_backup` completed successfully on the same environment (Section 10.6).
 
@@ -1143,7 +1160,7 @@ The recovery targets come from the Iteration 1 policy: PostgreSQL RTO 1 h / RPO 
 1. **Detect.** Alert, failed check, or user report. Write down the time in UTC.
 2. **Assess.** Which DBMS, which tables or collections, which period, which accounts. Set the severity.
 3. **Contain.** Stop the damage from growing. Do not delete or overwrite evidence.
-4. **Preserve evidence.** Save logs and audit records **before** any restore (commands in Section 13.3).
+4. **Preserve evidence.** Save logs and audit records **before** any restore (commands in `06_incident_response_plan.md`).
 5. **Recover.** Restore into a separate database first, then copy back or switch over.
 6. **Validate.** Counts, integrity checks, representative queries, cross-database references.
 7. **Communicate.** Short updates at the start, after containment and at the end.
@@ -1224,18 +1241,29 @@ The following table summarises the tasks supported by ChatGPT and how its output
 | Diagram digitization: converting manually drawn diagrams into a digital format without changing their structure. | Digital versions of manually drawn project diagrams. | The team compared the digital diagrams with the original sketches to verify that their structure was preserved. |
 
 
-The full prompt used for the diagram digitisation is kept in the extended documentation (`ADMBD-2026-27-group17-it2-extended.md`, Section 14.1).
+For example, `docs/iteration1/diagrams/deployment-architecture.png` was generated from the manual drawing `docs/iteration1/diagrams/deployment-architecture_draw.jpeg` with the following prompt:
+
+> "With Diagram.io style on mind create a professional technical architecture diagram for TVDE (Ride-Hailing Platform). Three client applications should be included in the diagram: Passenger App (Web/Mobile), Driver App (Web/Mobile), and Admin/Support (Web).
+>
+> These three client applications send and receive communication requests to/from Django REST API backend using HTTPS protocol.
+>
+> Django backend is in charge of performing business logic, performing authentication, and working as a data access layer.
+>
+> Django backend is connected to two types of databases:
+>
+> PostgreSQL (SQL) stores relational entities such as Passenger, Driver, Vehicle, DriverVehicle, Trip, Payment, and Rating.
+>
+> MongoDB (NoSQL) stores document collections such as driver_locations, trip_events, and notifications.
+>
+> Label the communication with PostgreSQL database as "SQL" and communication with MongoDB database as "MongoDB Driver".
+>
+> Make sure your diagram uses hierarchical structure with client applications on the top level, Django backend at the center, and two databases on the bottom level. Use directional arrows, different component colors, and academic-style design."
+
+**Responsibility.** The use of ChatGPT does not replace the team's responsibility for the design, development, documentation and verification of the project. The team is fully responsible for the quality, safety, correctness, consistency and technical adequacy of all submitted artefacts, whether or not they were generated or improved with GenAI tools.
 
 ## 14.2 Iteration 2
 
-**[TO COMPLETE: add a row for any other GenAI tool used by a member during Iteration 2, and fill in the validation column.]**
-
-| Tool | Purpose | Project artefacts or tasks | Review and validation by the team |
-|---|---|---|---|
-| Claude (Anthropic), through Claude Code in VS Code | Consolidation of the final report and review of it against the Iteration 2 requirements and the stored evidence | `docs/iteration2/ADMBD-2026-27-group17-it2.md`; `README.md` (execution commands); `instructions.md` (step 8); evidence dates and incident timeline (Sections 10.6 and 11.4); `evidence/logging_auditing/part4_log_excerpt.txt`; resolution of merge conflicts in this report | **[TO COMPLETE: how the team checked the output, e.g. figures, dates and profiles compared with the files in `evidence/`]** |
-| Claude (Anthropic) | Drafting support for the response to the Iteration 1 feedback: structure of Appendix B, sizing calculations from the measured values, search of public price and SLA pages, Graphviz sources of Figures B.1–B.3 | Appendix B; `docs/iteration2/diagrams/` | The team checked every derived number against the evidence files of Sections 8, 9 and 12, checked prices and SLAs against the cited sources, and adjusted the assumptions of the load scenarios |
-
-The responsibility statement of Section 14.1 also applies to Iteration 2: all submitted code, queries, configurations, measurements and documentation were reviewed by the team, and every member must be able to explain them.
+During the development of this project, the group used the generative Artificial Intelligence tools Claude (Anthropic) and ChatGPT (OpenAI) as coding assistance.
 
 # 15. Project Repository and Group Self-Evaluation
 
@@ -1290,7 +1318,7 @@ This appendix lists how Iteration 2 extended or corrected the Iteration 1 compon
 
 ## A.2 Backup Policy (Section 5)
 
-- The prototype strategy of Sections 5.2 and 5.2 was executed, restored into separate databases and validated with 30 automatic checks (Section 12.4).
+- The prototype strategy of Section 5.2 was executed, restored into separate databases and validated with 30 automatic checks (Section 12.4).
 - The recovery objectives of Section 5.2 are now compared with measured values: the prototype meets the RTO (1.8 s and 5.3 s of restore and validation) but not the RPO (up to 24 hours with daily logical backups). The gap was also demonstrated in the recovery drill (Sections 12.6 and 13.6).
 - New decisions not present in Iteration 1: backup order across the two DBMSs (Section 12.3), SHA-256 integrity check of every backup file before restore, and a read-only backup account (Section 12.2).
 
@@ -1315,8 +1343,6 @@ The Iteration 1 feedback on Sections 4 and 6 is answered in **Appendix B**:
 ## A.5 Deployment and Security Requirements (Section 4)
 
 The security requirements of Section 4 were implemented in the prototype (least privilege, separate administrative and application accounts, no credentials in the repository, no public database access), except encrypted connections, which are documented as a limitation (Section 10.6).
-
-## A.6 Iteration 1 Report Items
 
 ## A.6 Iteration 1 Report Items
 
